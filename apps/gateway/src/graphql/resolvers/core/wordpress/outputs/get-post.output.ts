@@ -60,4 +60,7 @@ export class GetPostOutput {
 
   @Field(() => String, {nullable: true})
   content: NullOrData<string>;
+
+  @Field(() => String, {nullable: true})
+  readingTime: NullOrData<string>;
 }
