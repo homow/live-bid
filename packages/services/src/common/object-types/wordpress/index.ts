@@ -1,1 +1,1 @@
-export * from './author.output';
+export * from './post';
