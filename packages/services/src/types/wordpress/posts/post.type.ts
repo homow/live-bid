@@ -1,43 +1,74 @@
+import type {NullOrData} from "../../gateway";
 import type {PostToCategoryConnectionWP, PostToTagConnectionWP, PostToCommentConnectionWP, NodeWithAuthorToUserConnectionEdgeWP, NodeWithFeaturedImageToMediaItemConnectionEdgeWP} from './post-edges.type';
 
 export interface PostWP {
   id: string;
   databaseId: number;
-  title: string | null;
-  content: string | null;
-  excerpt: string | null;
-  slug: string | null;
-  date: string | null;
-  dateGmt: string | null;
-  modified: string | null;
-  modifiedGmt: string | null;
-  status: string | null;
-  commentCount: number | null;
-  commentStatus: string | null;
-  authorDatabaseId: number | null;
-  authorId: string | null;
-  featuredImageDatabaseId: number | null;
-  featuredImageId: string | null;
-  guid: string | null;
-  link: string | null;
-  uri: string | null;
+  title: NullOrData<string>;
+  content: NullOrData<string>;
+  excerpt: NullOrData<string>;
+  slug: NullOrData<string>;
+  date: NullOrData<string>;
+  dateGmt: NullOrData<string>;
+  modified: NullOrData<string>;
+  modifiedGmt: NullOrData<string>;
+  status: NullOrData<string>;
+  commentCount: NullOrData<number>;
+  commentStatus: NullOrData<string>;
+  authorDatabaseId: NullOrData<number>;
+  authorId: NullOrData<string>;
+  featuredImageDatabaseId: NullOrData<number>;
+  featuredImageId: NullOrData<string>;
+  guid: NullOrData<string>;
+  link: NullOrData<string>;
+  uri: NullOrData<string>;
   isSticky: boolean;
-  hasPassword: boolean | null;
-  author: NodeWithAuthorToUserConnectionEdgeWP | null;
-  categories: PostToCategoryConnectionWP | null;
-  tags: PostToTagConnectionWP | null;
-  comments: PostToCommentConnectionWP | null;
-  featuredImage: NodeWithFeaturedImageToMediaItemConnectionEdgeWP | null;
+  hasPassword: NullOrData<boolean>;
+  author: NullOrData<NodeWithAuthorToUserConnectionEdgeWP>;
+  categories: NullOrData<PostToCategoryConnectionWP>;
+  tags: NullOrData<PostToTagConnectionWP>;
+  comments: NullOrData<PostToCommentConnectionWP>;
+  featuredImage: NullOrData<NodeWithFeaturedImageToMediaItemConnectionEdgeWP>;
 
   /** **SEO title (meta title)** defined in the LiveBid SEO WordPress plugin.
    * Used as the preferred title for search engine result pages (SERPs).
    * Returns null when no custom SEO title has been defined.
    */
-  seoTitle: string | null;
+  seoTitle: NullOrData<string>;
 
   /** **SEO meta description** defined in the LiveBid SEO WordPress plugin.
    * Provides a custom summary of the post for search engine result snippets.
    * Returns null when no custom meta description has been defined.
    */
-  seoDescription: string | null;
+  seoDescription: NullOrData<string>;
+
+  /** **Focus keyword** defined in the LiveBid SEO WordPress plugin.
+   * Represents the primary keyword targeted by the post for SEO purposes.
+   * Used as an editorial SEO reference, not as a direct ranking signal.
+   * Returns null when no focus keyword has been defined.
+   */
+  focusKeyword: string | null;
+
+  /** **Canonical URL** defined in the LiveBid SEO WordPress plugin.
+   * Specifies the preferred URL of the post for search engines.
+   * Helps prevent duplicate content issues by identifying the canonical version.
+   * Returns null when no custom canonical URL has been defined.
+   */
+  canonicalUrl: string | null;
+
+  /** **Robots index directive** defined in the LiveBid SEO WordPress plugin.
+   * Determines whether search engines are allowed to index the post.
+   * Returns true when indexing is allowed,
+   * false when indexing is explicitly disabled,
+   * and null when the default behavior should apply.
+   */
+  robotsIndex: boolean | null;
+
+  /** **Robots follow directive** defined in the LiveBid SEO WordPress plugin.
+   * Determines whether search engines are allowed to follow links on the post.
+   * Returns true when link following is allowed,
+   * false when link following is explicitly disabled,
+   * and null when the default behavior should apply.
+   */
+  robotsFollow: boolean | null;
 }

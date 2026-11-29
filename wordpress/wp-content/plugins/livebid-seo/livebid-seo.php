@@ -36,10 +36,16 @@ final class LiveBid_SEO
 
         $seo_title = get_post_meta($post->ID, '_livebid_seo_title', true);
         $seo_description = get_post_meta($post->ID, '_livebid_seo_description', true);
+        $focus_keyword = get_post_meta($post->ID, '_livebid_focus_keyword', true);
+        $canonical_url = get_post_meta($post->ID, '_livebid_canonical_url', true);
+        $robots_index = get_post_meta($post->ID, '_livebid_robots_index', true);
+        $robots_follow = get_post_meta($post->ID, '_livebid_robots_follow', true);
         ?>
 
         <p>
-            <label for="livebid_seo_title"><strong>SEO Title (تایتل سئو)</strong></label>
+            <label for="livebid_seo_title">
+                <strong>SEO Title (تایتل سئو)</strong>
+            </label>
             <input
                 type="text"
                 id="livebid_seo_title"
@@ -50,13 +56,83 @@ final class LiveBid_SEO
         </p>
 
         <p>
-            <label for="livebid_seo_description"><strong>Meta Description (توضیحات متا)</strong></label>
+            <label for="livebid_seo_description">
+                <strong>Meta Description (توضیحات متا)</strong>
+            </label>
             <textarea
                 id="livebid_seo_description"
                 name="livebid_seo_description"
                 rows="4"
                 class="widefat"
             ><?php echo esc_textarea($seo_description); ?></textarea>
+        </p>
+
+        <p>
+            <label for="livebid_focus_keyword">
+                <strong>Focus Keyword (کلمه کلیدی اصلی)</strong>
+            </label>
+            <input
+                type="text"
+                id="livebid_focus_keyword"
+                name="livebid_focus_keyword"
+                value="<?php echo esc_attr($focus_keyword); ?>"
+                class="widefat"
+            >
+        </p>
+
+        <p>
+            <label for="livebid_canonical_url">
+                <strong>Canonical URL (آدرس اصلی محتوا)</strong>
+            </label>
+            <input
+                type="url"
+                id="livebid_canonical_url"
+                name="livebid_canonical_url"
+                value="<?php echo esc_attr($canonical_url); ?>"
+                class="widefat"
+            >
+        </p>
+
+        <p>
+            <label for="livebid_robots_index">
+                <strong>Robots Index</strong>
+            </label>
+            <select
+                id="livebid_robots_index"
+                name="livebid_robots_index"
+                class="widefat"
+            >
+                <option value="" <?php selected($robots_index, ''); ?>>
+                    Default
+                </option>
+                <option value="1" <?php selected($robots_index, '1'); ?>>
+                    Index
+                </option>
+                <option value="0" <?php selected($robots_index, '0'); ?>>
+                    No Index
+                </option>
+            </select>
+        </p>
+
+        <p>
+            <label for="livebid_robots_follow">
+                <strong>Robots Follow</strong>
+            </label>
+            <select
+                id="livebid_robots_follow"
+                name="livebid_robots_follow"
+                class="widefat"
+            >
+                <option value="" <?php selected($robots_follow, ''); ?>>
+                    Default
+                </option>
+                <option value="1" <?php selected($robots_follow, '1'); ?>>
+                    Follow
+                </option>
+                <option value="0" <?php selected($robots_follow, '0'); ?>>
+                    No Follow
+                </option>
+            </select>
         </p>
 
         <?php
@@ -82,12 +158,52 @@ final class LiveBid_SEO
             return;
         }
 
-        $fields = [
+        $text_fields = [
             'livebid_seo_title' => '_livebid_seo_title',
             'livebid_seo_description' => '_livebid_seo_description',
+            'livebid_focus_keyword' => '_livebid_focus_keyword',
         ];
 
-        foreach ($fields as $input => $meta_key) {
+        foreach ($text_fields as $input => $meta_key) {
+            if (!isset($_POST[$input])) {
+                continue;
+            }
+
+            $raw_value = wp_unslash($_POST[$input]);
+
+            $value = $input === 'livebid_seo_description'
+                ? sanitize_textarea_field($raw_value)
+                : sanitize_text_field($raw_value);
+
+            if ($value === '') {
+                delete_post_meta($post_id, $meta_key);
+            } else {
+                update_post_meta($post_id, $meta_key, $value);
+            }
+        }
+
+        if (isset($_POST['livebid_canonical_url'])) {
+            $canonical_url = esc_url_raw(
+                wp_unslash($_POST['livebid_canonical_url'])
+            );
+
+            if ($canonical_url === '') {
+                delete_post_meta($post_id, '_livebid_canonical_url');
+            } else {
+                update_post_meta(
+                    $post_id,
+                    '_livebid_canonical_url',
+                    $canonical_url
+                );
+            }
+        }
+
+        $robots_fields = [
+            'livebid_robots_index' => '_livebid_robots_index',
+            'livebid_robots_follow' => '_livebid_robots_follow',
+        ];
+
+        foreach ($robots_fields as $input => $meta_key) {
             if (!isset($_POST[$input])) {
                 continue;
             }
@@ -96,7 +212,7 @@ final class LiveBid_SEO
 
             if ($value === '') {
                 delete_post_meta($post_id, $meta_key);
-            } else {
+            } elseif (in_array($value, ['0', '1'], true)) {
                 update_post_meta($post_id, $meta_key, $value);
             }
         }

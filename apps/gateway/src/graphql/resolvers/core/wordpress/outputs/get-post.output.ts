@@ -1,5 +1,5 @@
-import {Field, ObjectType, ID, Int} from "@nestjs/graphql";
 import type {NullOrData} from "@live-bid/services/types";
+import {Field, ObjectType, ID, Int} from "@nestjs/graphql";
 import {PostAuthorOutputWP, PostNodesOutputWP, PostFeaturedImageOutputWP} from "@live-bid/services/common";
 
 @ObjectType()
