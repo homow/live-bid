@@ -28,4 +28,16 @@ export interface PostWP {
   tags: PostToTagConnectionWP | null;
   comments: PostToCommentConnectionWP | null;
   featuredImage: NodeWithFeaturedImageToMediaItemConnectionEdgeWP | null;
+
+  /** **SEO title (meta title)** defined in the LiveBid SEO WordPress plugin.
+   * Used as the preferred title for search engine result pages (SERPs).
+   * Returns null when no custom SEO title has been defined.
+   */
+  seoTitle: string | null;
+
+  /** **SEO meta description** defined in the LiveBid SEO WordPress plugin.
+   * Provides a custom summary of the post for search engine result snippets.
+   * Returns null when no custom meta description has been defined.
+   */
+  seoDescription: string | null;
 }
