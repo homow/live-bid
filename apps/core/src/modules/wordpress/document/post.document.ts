@@ -50,16 +50,26 @@ const POST_TAXONOMY = `
   }
 `;
 
+const POST_SEO = `
+  seoTitle
+  seoDescription
+  focusKeyword
+  canonicalUrl
+  robotsIndex
+  robotsFollow
+`;
+
 const POST_BASE = `
   databaseId
   id
   slug
   title
+  ${AUTHOR}
+  ${POST_SEO}
   ${POST_DATES}
   ${POST_SUMMARY}
-  ${AUTHOR}
-  ${FEATURED_IMAGE}
   ${POST_TAXONOMY}
+  ${FEATURED_IMAGE}
 `;
 
 export const GET_POST = `
