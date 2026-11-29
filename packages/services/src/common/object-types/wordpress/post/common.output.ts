@@ -2,7 +2,7 @@ import type {NullOrData} from "../../../../types";
 import {Field, Int, ObjectType} from "@nestjs/graphql";
 
 @ObjectType()
-export class PostCategoryNodeOutputWP {
+export class PostNodesItemOutputWP {
   @Field(() => Int, {nullable: true})
   databaseId: NullOrData<number>;
 
@@ -14,7 +14,7 @@ export class PostCategoryNodeOutputWP {
 }
 
 @ObjectType()
-export class PostCategoryOutputWP {
-  @Field(() => [PostCategoryNodeOutputWP], {nullable: true})
-  nodes: NullOrData<PostCategoryNodeOutputWP[]>;
+export class PostNodesOutputWP {
+  @Field(() => [PostNodesItemOutputWP], {nullable: true})
+  nodes: NullOrData<PostNodesItemOutputWP[]>;
 }

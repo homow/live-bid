@@ -1,3 +1,3 @@
 export * from './author.output';
-export * from './category.output';
+export * from './common.output';
 export * from './featured-image.output';
