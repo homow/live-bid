@@ -17,6 +17,7 @@ final class LiveBid_SEO
         add_action('add_meta_boxes', [$this, 'register_meta_box']);
         add_action('save_post_post', [$this, 'save_post']);
         add_action('graphql_register_types', [$this, 'register_graphql_fields']);
+        add_action('save_post_post', [$this, 'save_reading_time'], 20, 3);
     }
 
     public function register_meta_box(): void
@@ -206,6 +207,20 @@ final class LiveBid_SEO
                 },
             ]);
         }
+
+        register_graphql_field('Post', 'readingTime', [
+            'type' => 'Int',
+            'description' => 'Estimated reading time in minutes.',
+            'resolve' => static function ($post) {
+                $value = get_post_meta(
+                    $post->databaseId,
+                    '_livebid_reading_time',
+                    true
+                );
+
+                return $value !== '' ? (int) $value : null;
+            },
+        ]);
     }
 
     public function save_post(int $post_id): void
@@ -286,6 +301,39 @@ final class LiveBid_SEO
                 update_post_meta($post_id, $meta_key, $value);
             }
         }
+    }
+
+    public function save_reading_time(
+        int $post_id,
+        \WP_Post $post,
+        bool $update
+    ): void {
+        if (
+            wp_is_post_revision($post_id) ||
+            wp_is_post_autosave($post_id)
+        ) {
+            return;
+        }
+
+        $content = strip_shortcodes($post->post_content);
+        $content = wp_strip_all_tags($content);
+
+        preg_match_all('/[\p{L}\p{N}]+/u', $content, $matches);
+
+        $word_count = count($matches[0]);
+
+        if ($word_count === 0) {
+            delete_post_meta($post_id, '_livebid_reading_time');
+            return;
+        }
+
+        $reading_time = (int) ceil($word_count / 200);
+
+        update_post_meta(
+            $post_id,
+            '_livebid_reading_time',
+            $reading_time
+        );
     }
 }
 
