@@ -16,6 +16,7 @@ final class LiveBid_SEO
     {
         add_action('add_meta_boxes', [$this, 'register_meta_box']);
         add_action('save_post_post', [$this, 'save_post']);
+        add_action('graphql_register_types', [$this, 'register_graphql_fields']);
     }
 
     public function register_meta_box(): void
@@ -136,6 +137,75 @@ final class LiveBid_SEO
         </p>
 
         <?php
+    }
+
+    public function register_graphql_fields(): void
+    {
+        $string_fields = [
+            'seoTitle' => [
+                'meta_key' => '_livebid_seo_title',
+                'description' => 'Custom SEO title for the post.',
+            ],
+            'seoDescription' => [
+                'meta_key' => '_livebid_seo_description',
+                'description' => 'Custom SEO meta description for the post.',
+            ],
+            'focusKeyword' => [
+                'meta_key' => '_livebid_focus_keyword',
+                'description' => 'Primary focus keyword for the post.',
+            ],
+            'canonicalUrl' => [
+                'meta_key' => '_livebid_canonical_url',
+                'description' => 'Canonical URL of the post.',
+            ],
+        ];
+
+        foreach ($string_fields as $field_name => $config) {
+            register_graphql_field('Post', $field_name, [
+                'type' => 'String',
+                'description' => $config['description'],
+                'resolve' => static function ($post) use ($config) {
+                    $value = get_post_meta(
+                        $post->databaseId,
+                        $config['meta_key'],
+                        true
+                    );
+
+                    return $value !== '' ? $value : null;
+                },
+            ]);
+        }
+
+        $boolean_fields = [
+            'robotsIndex' => [
+                'meta_key' => '_livebid_robots_index',
+                'description' => 'Whether search engines are allowed to index the post.',
+            ],
+            'robotsFollow' => [
+                'meta_key' => '_livebid_robots_follow',
+                'description' => 'Whether search engines are allowed to follow links on the post.',
+            ],
+        ];
+
+        foreach ($boolean_fields as $field_name => $config) {
+            register_graphql_field('Post', $field_name, [
+                'type' => 'Boolean',
+                'description' => $config['description'],
+                'resolve' => static function ($post) use ($config) {
+                    $value = get_post_meta(
+                        $post->databaseId,
+                        $config['meta_key'],
+                        true
+                    );
+
+                    if ($value === '') {
+                        return null;
+                    }
+
+                    return $value === '1';
+                },
+            ]);
+        }
     }
 
     public function save_post(int $post_id): void
