@@ -1,2 +1,3 @@
-export * from "./request.types";
-export * from "./client-info.types";
+export * from "./graphql.type";
+export * from "./request.type";
+export * from "./client-info.type";
