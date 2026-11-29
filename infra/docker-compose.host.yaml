@@ -91,6 +91,7 @@ services:
       # Only mu-plugins is bind-mounted. Mounting the whole plugins folder
       # would hide the plugins baked into the image.
       - ../wordpress/wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ../wordpress/wp-content/plugins/livebid-seo:/var/www/html/wp-content/plugins/livebid-seo
     ports:
       - "8080:80"
     healthcheck:
