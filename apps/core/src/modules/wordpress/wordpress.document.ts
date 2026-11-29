@@ -32,9 +32,124 @@ export const GET_POSTS = `
 export const GET_POST = `
   query GetPost($id: ID!, $idType: PostIdType!) {
     post(id: $id, idType: $idType) {
-      ${POST_SUMMARY}
+      id
+      databaseId
+      title
       content
+      excerpt
+      slug
+      date
+      dateGmt
+      modified
+      modifiedGmt
+      status
+      commentCount
       commentStatus
+      authorDatabaseId
+      authorId
+      featuredImageDatabaseId
+      featuredImageId
+      guid
+      link
+      uri
+      isSticky
+      hasPassword
+
+      author {
+        node {
+          id
+          databaseId
+          username
+          name
+          firstName
+          lastName
+          nickname
+          slug
+          email
+          url
+          description
+          registeredDate
+          locale
+          avatar {
+            default
+            extraAttr
+            forceDefault
+            foundAvatar
+            height
+            isRestricted
+            rating
+            scheme
+            size
+            url
+            width
+          }
+        }
+      }
+
+      featuredImage {
+        node {
+          id
+          databaseId
+          altText
+          caption
+          description
+          mediaItemUrl
+          sourceUrl
+          srcSet
+          sizes
+          file
+          filePath
+          fileSize
+          mimeType
+          mediaType
+          title
+          slug
+          date
+          modified
+          mediaDetails {
+            file
+            filePath
+            height
+            width
+            sizes {
+              file
+              filePath
+              fileSize
+              height
+              mimeType
+              name
+              sourceUrl
+              width
+            }
+          }
+        }
+      }
+
+      categories {
+        nodes {
+          id
+          databaseId
+          name
+          slug
+          description
+          count
+          link
+          uri
+        }
+      }
+
+      tags {
+        nodes {
+          id
+          databaseId
+          name
+          slug
+          description
+          count
+          link
+          uri
+        }
+      }
     }
   }
 `;
