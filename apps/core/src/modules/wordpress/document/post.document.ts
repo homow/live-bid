@@ -50,6 +50,10 @@ const POST_TAXONOMY = `
   }
 `;
 
+const POST_READING_TIME = `
+  readingTime
+`;
+
 const POST_SEO = `
   seoTitle
   seoDescription
@@ -64,12 +68,13 @@ const POST_BASE = `
   id
   slug
   title
-  ${AUTHOR}
-  ${POST_SEO}
   ${POST_DATES}
   ${POST_SUMMARY}
-  ${POST_TAXONOMY}
+  ${POST_SEO}
+  ${POST_READING_TIME}
+  ${AUTHOR}
   ${FEATURED_IMAGE}
+  ${POST_TAXONOMY}
 `;
 
 export const GET_POST = `

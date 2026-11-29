@@ -47,14 +47,14 @@ export interface PostWP {
    * Used as an editorial SEO reference, not as a direct ranking signal.
    * Returns null when no focus keyword has been defined.
    */
-  focusKeyword: string | null;
+  focusKeyword: NullOrData<string>;
 
   /** **Canonical URL** defined in the LiveBid SEO WordPress plugin.
    * Specifies the preferred URL of the post for search engines.
    * Helps prevent duplicate content issues by identifying the canonical version.
    * Returns null when no custom canonical URL has been defined.
    */
-  canonicalUrl: string | null;
+  canonicalUrl: NullOrData<string>;
 
   /** **Robots index directive** defined in the LiveBid SEO WordPress plugin.
    * Determines whether search engines are allowed to index the post.
@@ -62,7 +62,7 @@ export interface PostWP {
    * false when indexing is explicitly disabled,
    * and null when the default behavior should apply.
    */
-  robotsIndex: boolean | null;
+  robotsIndex: NullOrData<boolean>;
 
   /** **Robots follow directive** defined in the LiveBid SEO WordPress plugin.
    * Determines whether search engines are allowed to follow links on the post.
@@ -70,5 +70,13 @@ export interface PostWP {
    * false when link following is explicitly disabled,
    * and null when the default behavior should apply.
    */
-  robotsFollow: boolean | null;
+  robotsFollow: NullOrData<boolean>;
+
+  /**
+   * **Estimated reading time**
+   * The estimated time required to read the post, in minutes.
+   * Calculated and stored by the LiveBid WordPress plugin.
+   * Returns null when the post has no readable content.
+   */
+  readingTime: NullOrData<number>;
 }
