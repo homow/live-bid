@@ -10,10 +10,12 @@ import type {
   CreateCommentVariablesWP,
 } from "@live-bid/services/types";
 
+import {GET_POST} from "./document";
 import {PinoLogger} from "nestjs-pino";
 import {AppException} from "@live-bid/services/lib";
 import {Injectable, OnModuleInit} from "@nestjs/common";
-import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS, GET_POST, GET_POSTS} from "./wordpress.document";
+import type {WordpressOperation, WordpressResponse} from "@app/core/types/wordpress";
+import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS, GET_POSTS} from "./wordpress.document";
 
 const MAX_PAGE_SIZE = 100;
 const DEFAULT_PAGE_SIZE = 10;
@@ -45,7 +47,7 @@ export class WordpressService implements OnModuleInit {
    * Details of what went wrong are logged, never sent to the client.
    */
   private async request<TData>(
-    operation: string,
+    operation: WordpressOperation,
     query: string,
     variables: object = {},
     extraHeaders: Record<string, string> = {},
@@ -85,13 +87,10 @@ export class WordpressService implements OnModuleInit {
       });
     }
 
-    let body: { data?: TData; errors?: { message: string }[] };
+    let body: WordpressResponse<TData>;
 
     try {
-      body = await res.json() as {
-        data?: TData;
-        errors?: { message: string }[]
-      };
+      body = await res.json() as WordpressResponse<TData>;
     } catch {
       this.logger.error(`${operation} returned a non-JSON body`);
       throw new AppException({
@@ -117,7 +116,7 @@ export class WordpressService implements OnModuleInit {
   }
 
   getPosts(variables: GetPostsVariablesWP = {}) {
-    return this.request<GetPostsResponseWP['data']>("GetPosts", GET_POSTS, {
+    return this.request<GetPostsResponseWP['data']>('GetPosts', GET_POSTS, {
       ...variables,
       first: pageSize(variables.first ?? undefined),
       where: {orderby: [{field: "DATE", order: "DESC"}], ...variables.where},
@@ -125,17 +124,17 @@ export class WordpressService implements OnModuleInit {
   }
 
   async getPost(variables: GetPostVariablesWP) {
-    const data = await this.request<GetPostResponseWP['data']>("GetPost", GET_POST, variables);
+    const data = await this.request<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
     // A missing post is a normal case (null), not an error.
     return data?.post ?? null;
   }
 
   getCategories() {
-    return this.request<GetCategoriesResponseWP['data']>("GetCategories", GET_CATEGORIES);
+    return this.request<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
   }
 
   getComments(variables: GetCommentsVariablesWP) {
-    return this.request<GetCommentsResponseWP['data']>("GetComments", GET_COMMENTS, {
+    return this.request<GetCommentsResponseWP['data']>('GetComments', GET_COMMENTS, {
       ...variables,
       first: pageSize(variables.first ?? undefined),
       where: {parent: 0, orderby: "COMMENT_DATE", ...variables.where},
@@ -149,7 +148,7 @@ export class WordpressService implements OnModuleInit {
     if (client?.userAgent) headers["X-LiveBid-Client-User-Agent"] = client.userAgent;
 
     const data = await this.request<CreateCommentResponseWP['data']>(
-      "CreateComment", CREATE_COMMENT, variables, headers,
+      'CreateComment', CREATE_COMMENT, variables, headers,
     );
     return data?.createComment;
   }
