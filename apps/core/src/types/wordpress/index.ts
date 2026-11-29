@@ -1,2 +1,1 @@
-export * from "./post.type";
-export * from "./post-connection.type";
+export * from "./wordpress-service.type";
