@@ -14,6 +14,24 @@ export class GetPostOutput {
   slug: NullOrData<string>;
 
   @Field(() => String, {nullable: true})
+  seoTitle: NullOrData<string>;
+
+  @Field(() => String, {nullable: true})
+  seoDescription: NullOrData<string>;
+
+  @Field(() => String, {nullable: true})
+  focusKeyword: NullOrData<string>;
+
+  @Field(() => String, {nullable: true})
+  canonicalUrl: NullOrData<string>;
+
+  @Field(() => Boolean, {nullable: true})
+  robotsIndex: NullOrData<boolean>;
+
+  @Field(() => Boolean, {nullable: true})
+  robotsFollow: NullOrData<boolean>;
+
+  @Field(() => String, {nullable: true})
   title: NullOrData<string>;
 
   @Field(() => String, {nullable: true})
