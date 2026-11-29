@@ -11,7 +11,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - live_bidpostgres_host_data:/var/lib/postgresql/data
+      - live_bid_postgres_host_data:/var/lib/postgresql/data
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U user -d live_bid" ]
       interval: 5s
@@ -103,7 +103,7 @@ services:
 
 volumes:
   live_bid_redis_host_data:
-  live_bidpostgres_host_data:
+  live_bid_postgres_host_data:
   live_bid_wordpress_host_core:
   live_bid_wordpress_db_host_data:
   live_bid_wordpress_host_uploads:
