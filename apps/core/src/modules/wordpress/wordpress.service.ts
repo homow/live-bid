@@ -401,7 +401,7 @@ export class WordpressService implements OnModuleInit {
    *   },
    * });
    */
-  getComments(variables: GetCommentsVariablesWP) {
+  getComments(variables: GetCommentsVariablesWP): Promise<GetCommentsResponseWP["data"]> {
     return this.request<GetCommentsResponseWP['data']>('GetComments', GET_COMMENTS, {
       ...variables,
       first: pageSize(variables.first ?? undefined),
@@ -448,7 +448,7 @@ export class WordpressService implements OnModuleInit {
    *   },
    * );
    */
-  async createComment(variables: CreateCommentVariablesWP, client?: { ip?: string; userAgent?: string }) {
+  async createComment(variables: CreateCommentVariablesWP, client?: { ip?: string; userAgent?: string }): Promise<NonNullable<CreateCommentResponseWP['data']>['createComment'] | null | undefined> {
     // Without these, WordPress would see our own IP as the author of every comment.
     const headers: Record<string, string> = {};
     if (client?.ip) headers["X-LiveBid-Client-IP"] = client.ip;
@@ -457,6 +457,7 @@ export class WordpressService implements OnModuleInit {
     const data = await this.request<CreateCommentResponseWP['data']>(
       'CreateComment', CREATE_COMMENT, variables, headers,
     );
+
     return data?.createComment;
   }
 }
