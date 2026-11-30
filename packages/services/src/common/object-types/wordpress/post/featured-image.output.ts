@@ -22,6 +22,7 @@ export class PostFeaturedImageNodeOutputWP {
   mediaDetails: NullOrData<PostFeaturedImageMediaDetailsOutputWP>;
 }
 
+@ObjectType()
 export class PostFeaturedImageOutputWP {
   @Field(() => PostFeaturedImageNodeOutputWP, {nullable: true})
   node: NullOrData<PostFeaturedImageNodeOutputWP>;
