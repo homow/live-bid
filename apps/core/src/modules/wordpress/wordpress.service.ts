@@ -13,7 +13,7 @@ import type {
 
 import {GET_POST} from "./document";
 import {PinoLogger} from "nestjs-pino";
-import {AppException} from "@live-bid/services/lib";
+import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {Injectable, OnModuleInit} from "@nestjs/common";
 import type {WordpressOperation, WordpressResponse} from "@app/core/types/wordpress";
 import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS, GET_POSTS} from "./wordpress.document";
@@ -345,10 +345,15 @@ export class WordpressService implements OnModuleInit {
    *   id: "getting-started",
    * });
    */
-  async getPost(variables: GetPostVariablesWP): Promise<GetPostResponseService | null> {
+  async getPost(variables: GetPostVariablesWP): Promise<GetPostResponseService> {
     const data = await this.request<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
+
+    const post = data?.post;
+
+    if (!post) throwNotFound('Post', 'slug');
+
     // A missing post is a normal case (null), not an error.
-    return data?.post ?? null;
+    return post;
   }
 
   /**

@@ -68,7 +68,7 @@ export class WordpressController {
   @MessagePattern(WORDPRESS_MESSAGES.GET_POST)
   getPost(
     @Payload() slug: string,
-  ): Promise<GetPostResponseService | null> {
+  ): Promise<GetPostResponseService> {
     return this.wordpressService.getPost({
       idType: PostIdTypeWP.SLUG,
       id: slug,
