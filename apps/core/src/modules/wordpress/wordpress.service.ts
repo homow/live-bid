@@ -1,10 +1,10 @@
 import type {
-  PostWP,
   GetPostResponseWP,
   GetPostVariablesWP,
   GetPostsResponseWP,
   GetPostsVariablesWP,
   GetCommentsResponseWP,
+  GetPostResponseService,
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
@@ -345,7 +345,7 @@ export class WordpressService implements OnModuleInit {
    *   id: "getting-started",
    * });
    */
-  async getPost(variables: GetPostVariablesWP): Promise<PostWP | null> {
+  async getPost(variables: GetPostVariablesWP): Promise<GetPostResponseService | null> {
     const data = await this.request<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
     // A missing post is a normal case (null), not an error.
     return data?.post ?? null;

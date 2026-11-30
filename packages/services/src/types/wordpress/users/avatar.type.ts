@@ -1,13 +1,15 @@
+import type {NullOrData} from "../../gateway";
+
 export interface AvatarWP {
-  default: string | null;
-  extraAttr: string | null;
-  forceDefault: boolean | null;
-  foundAvatar: boolean | null;
-  height: number | null;
-  isRestricted: boolean | null;
-  rating: string | null;
-  scheme: string | null;
-  size: number | null;
-  url: string | null;
-  width: number | null;
+  default: NullOrData<string>;
+  extraAttr: NullOrData<string>;
+  forceDefault: NullOrData<boolean>;
+  foundAvatar: NullOrData<boolean>;
+  height: NullOrData<number>;
+  isRestricted: NullOrData<boolean>;
+  rating: NullOrData<string>;
+  scheme: NullOrData<string>;
+  size: NullOrData<number>;
+  url: NullOrData<string>;
+  width: NullOrData<number>;
 }

@@ -14,7 +14,7 @@ export class ComplexityCustom implements ApolloServerPlugin {
   async requestDidStart(): Promise<
     GraphQLRequestListener<BaseContext>
   > {
-    const maxComplexity = 33;
+    const maxComplexity = 40;
     const {schema} = this.gqlSchemaHost;
 
     return {

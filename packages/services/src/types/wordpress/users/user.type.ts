@@ -1,18 +1,19 @@
-import type { AvatarWP } from './avatar.type';
+import type {AvatarWP} from './avatar.type';
+import type {NullOrData} from "../../gateway";
 
 export interface UserWP {
   id: string;
   databaseId: number;
-  username: string | null;
-  name: string | null;
-  firstName: string | null;
-  lastName: string | null;
-  nickname: string | null;
-  slug: string | null;
-  email: string | null;
-  url: string | null;
-  description: string | null;
-  avatar: AvatarWP | null;
-  registeredDate: string | null;
-  locale: string | null;
+  username: NullOrData<string>;
+  name: NullOrData<string>;
+  firstName: NullOrData<string>;
+  lastName: NullOrData<string>;
+  nickname: NullOrData<string>;
+  slug: NullOrData<string>;
+  email: NullOrData<string>;
+  url: NullOrData<string>;
+  description: NullOrData<string>;
+  avatar: NullOrData<AvatarWP>;
+  registeredDate: NullOrData<string>;
+  locale: NullOrData<string>;
 }

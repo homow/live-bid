@@ -16,11 +16,11 @@ export class PostAuthorNodeOutputWP {
   slug: NullOrData<string>;
 
   @Field(() => PostAvatarOutputWP, {nullable: true})
-  avatar: PostAvatarOutputWP;
+  avatar: NullOrData<PostAvatarOutputWP>;
 }
 
 @ObjectType()
 export class PostAuthorOutputWP {
-  @Field(() => PostAuthorNodeOutputWP, {nullable: true})
+  @Field(() => PostAuthorNodeOutputWP)
   node: PostAuthorNodeOutputWP;
 }

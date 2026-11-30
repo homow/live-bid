@@ -1,9 +1,9 @@
 import {Controller} from "@nestjs/common";
-import type {PostWP} from "@live-bid/services/types";
 import {WordpressService} from "./wordpress.service";
 import {PostIdTypeWP} from "@live-bid/services/enums";
-import {WORDPRESS_MESSAGES} from "@live-bid/services/messages";
 import {MessagePattern, Payload} from "@nestjs/microservices";
+import {WORDPRESS_MESSAGES} from "@live-bid/services/messages";
+import type {GetPostResponseService} from "@live-bid/services/types";
 
 /**
  * **WordpressController**
@@ -68,7 +68,7 @@ export class WordpressController {
   @MessagePattern(WORDPRESS_MESSAGES.GET_POST)
   getPost(
     @Payload() slug: string,
-  ): Promise<PostWP | null> {
+  ): Promise<GetPostResponseService | null> {
     return this.wordpressService.getPost({
       idType: PostIdTypeWP.SLUG,
       id: slug,
