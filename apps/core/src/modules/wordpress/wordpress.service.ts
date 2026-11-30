@@ -1,4 +1,5 @@
 import type {
+  PostWP,
   GetPostResponseWP,
   GetPostVariablesWP,
   GetPostsResponseWP,
@@ -7,7 +8,7 @@ import type {
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
-  CreateCommentVariablesWP, PostWP,
+  CreateCommentVariablesWP,
 } from "@live-bid/services/types";
 
 import {GET_POST} from "./document";
