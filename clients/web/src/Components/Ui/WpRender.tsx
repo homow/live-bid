@@ -1,7 +1,10 @@
-export default function WpRender({content}: { content: string }) {
+import React from "react";
+
+export default function WpRender({content, ...props}: { content: string; } & React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement>) {
   return (
     <div
-      className='wp-content'
+      {...props}
+      className='wp-content text-white'
       dangerouslySetInnerHTML={{
         __html: content
       }}

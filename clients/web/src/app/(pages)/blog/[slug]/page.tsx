@@ -13,9 +13,5 @@ export default async function BlogPostPage(
 ) {
   const {slug} = await params;
 
-  return (
-    <main className="py-20">
-      <SinglePost slug={slug}/>
-    </main>
-  );
+  return <SinglePost slug={slug}/>;
 }
