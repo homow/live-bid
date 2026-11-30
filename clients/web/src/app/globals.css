@@ -8,6 +8,79 @@
   selector: ".wp-content";
 }
 
+@theme {
+  /* =========== /
+    breakpoints
+  \ =========== */
+  /* 336px */
+  --breakpoint-xx: 21rem;
+  /* 390px */
+  --breakpoint-xs: 24.375rem;
+  /* 576px */
+  --breakpoint-sm: 36rem;
+  /* 896px */
+  --breakpoint-md: 56rem;
+  /* 1200px */
+  --breakpoint-xl: 75rem;
+  /* 1440px */
+  --breakpoint-2xl: 90rem;
+}
+
+@layer base {
+  ::selection {
+    color: white;
+    background-color: var(--color-primary);
+  }
+
+  ::-moz-selection {
+    color: white;
+    background-color: var(--color-primary);
+  }
+}
+
+@utility container {
+  @apply mx-auto px-1 sm:px-0;
+
+  /* 336px → 344px */
+  @media (width >= 21rem) and (width < 21.5rem) {
+    @apply px-2;
+  }
+
+  /* 390px → 406px */
+  @media (width >= 24.375rem) and (width < 25.375rem) {
+    @apply px-4;
+  }
+
+  /* 576px → 592px */
+  @media (width >= 36rem) and (width < 37rem) {
+    @apply px-3.5;
+  }
+
+  /* 896px → 912px */
+  @media (width >= 56rem) and (width < 57rem) {
+    @apply px-4;
+  }
+
+  /* 1024px → 1040px */
+  @media (width >= 64rem) and (width < 65rem) {
+    @apply px-4;
+  }
+
+  /* 1200px → 1216px */
+  @media (width >= 75rem) and (width < 76rem) {
+    @apply px-5;
+  }
+
+  /* 1440px → * */
+  @media (width >= 90rem) {
+    @apply px-28;
+  }
+}
+
+@utility container-none {
+  @apply p-0 m-0 w-auto max-w-none;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
