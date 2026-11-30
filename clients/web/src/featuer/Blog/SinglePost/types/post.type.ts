@@ -27,7 +27,7 @@ export interface PostFeaturedImage {
   sourceUrl: string;
 }
 
-export interface PostWP {
+export interface Post {
   commentCount: number;
   databaseId: number;
   id: string;
@@ -65,6 +65,6 @@ export interface PostWP {
   content: string;
 }
 
-export interface GetPostBySlugData {
-  post: PostWP | null;
+export interface PostResponse {
+  post: Post;
 }

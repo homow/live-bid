@@ -1,6 +1,10 @@
-import {gql} from "@apollo/client";
+import {gql, type TypedDocumentNode} from "@apollo/client";
+import type {SinglePostProps, PostResponse} from '../../types';
 
-export const GET_POST_BY_SLUG = gql`
+export const GET_POST_BY_SLUG: TypedDocumentNode<
+  PostResponse,
+  SinglePostProps
+> = gql`
     query GetPostBySlug($slug: String!) {
         post(slug: $slug) {
             commentCount
@@ -22,6 +26,17 @@ export const GET_POST_BY_SLUG = gql`
                     databaseId
                     name
                     slug
+                }
+            }
+
+            featuredImage {
+                node {
+                    mediaDetails {
+                        height
+                        width
+                    }
+                    altText
+                    sourceUrl
                 }
             }
 

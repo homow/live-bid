@@ -1,3 +1,5 @@
+import SinglePost from "@/featuer/Blog/SinglePost";
+
 interface BlogPostPageProps {
   params: Promise<{
     slug: string;
@@ -13,8 +15,7 @@ export default async function BlogPostPage(
 
   return (
     <main className="py-20">
-      <h1>Post Details</h1>
-      <p>Slug: {slug}</p>
+      <SinglePost slug={slug}/>
     </main>
   );
 }

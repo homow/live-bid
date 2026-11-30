@@ -1,9 +1,6 @@
+import type {SinglePostProps} from "./types";
 import {GET_POST_BY_SLUG} from "./graphql/queries/get-post-by-slug";
 import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
-
-interface SinglePostProps {
-  slug: string;
-}
 
 export default async function SinglePost({slug}: SinglePostProps) {
   const client = new ApolloClient({
@@ -21,10 +18,13 @@ export default async function SinglePost({slug}: SinglePostProps) {
     variables: {slug},
   });
 
+  const post = data?.post;
+
+  if (!post) return null;
+
   return (
     <article>
-      <h1>{data.post.title}</h1>
-      <div dangerouslySetInnerHTML={{__html: data.post.content}}/>
+      <h1>{post.title}</h1>
     </article>
   );
 }
