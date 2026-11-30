@@ -1,5 +1,5 @@
-import {PostHero, PostContent} from './components';
 import type {Post} from "@/featuer/Blog/SinglePost/types";
+import {PostHero, PostContent, PostAuthor} from './components';
 
 export default async function SinglePost({post}: { post: Post }) {
   return (
@@ -13,11 +13,14 @@ export default async function SinglePost({post}: { post: Post }) {
         }}
       />
 
+      <PostAuthor author={post.author}/>
+
       <PostContent
         date={post.date}
         content={post.content}
         modified={post.modified}
       />
+
     </main>
   );
 }

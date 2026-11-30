@@ -16,6 +16,8 @@ export interface PostAuthor {
   };
   name: string;
   slug: string;
+  lastName: string | null;
+  firstName: string | null;
 }
 
 export interface PostFeaturedImage {
