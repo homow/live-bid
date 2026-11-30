@@ -10,7 +10,7 @@ type RequirePostNodeWP = NullOrData<{
   nodes: NullOrData<RequirePostNodesWP[]>;
 }>;
 
-type RequirePostAuthor = Pick<NodeWithAuthorToUserConnectionEdgeWP['node'], 'slug' | 'name'> & {
+type RequirePostAuthor = Pick<NodeWithAuthorToUserConnectionEdgeWP['node'], 'slug' | 'name' | 'firstName' | 'lastName'> & {
   avatar: Pick<AvatarWP, 'url'>
 };
 
