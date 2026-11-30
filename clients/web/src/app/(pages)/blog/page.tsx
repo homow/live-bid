@@ -1,6 +1,6 @@
 export default function BlogPage() {
   return (
-    <main>
+    <main className='my-40'>
       <h1>وبلاگ LiveBid</h1>
     </main>
   );
