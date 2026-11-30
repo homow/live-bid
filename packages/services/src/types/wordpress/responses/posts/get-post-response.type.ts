@@ -1,8 +1,8 @@
+import type {MediaDetailsWP} from "../../media";
 import type {NullOrData} from "../../../gateway";
 import type {AvatarWP, UserWP} from "../../users";
 import type {GraphQLResponseWP} from '../graphql-response.type';
 import type {NodeWithAuthorToUserConnectionEdgeWP, NodeWithFeaturedImageToMediaItemConnectionEdgeWP, PostWP} from '../../posts';
-import type {MediaDetailsWP} from "../../media";
 
 type RequirePostNodesWP = Pick<UserWP, 'databaseId' | 'name' | 'slug'>;
 

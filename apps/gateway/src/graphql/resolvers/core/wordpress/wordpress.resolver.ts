@@ -3,10 +3,10 @@ import * as Outputs from './outputs';
 import {Inject} from "@nestjs/common";
 import * as Decorators from './decorators';
 import {ClientProxy} from "@nestjs/microservices";
-import type {GetPostResponseService, PostWP} from "@live-bid/services/types";
 import {Args, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_MESSAGES} from "@live-bid/services/messages";
+import type {GetPostResponseService} from "@live-bid/services/types";
 
 /**
  * **WordpressResolver**
