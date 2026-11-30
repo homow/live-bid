@@ -1,5 +1,5 @@
 import type {Post} from "@/featuer/Blog/SinglePost/types";
-import {PostHero, PostContent, PostAuthor} from './components';
+import {PostHero, PostContent, PostAuthor, PostCategories} from './components';
 
 export default async function SinglePost({post}: { post: Post }) {
   return (
@@ -12,6 +12,8 @@ export default async function SinglePost({post}: { post: Post }) {
           src: post.featuredImage?.node?.sourceUrl ?? '',
         }}
       />
+
+      <PostCategories categories={post.categories}/>
 
       <PostAuthor author={post.author}/>
 
