@@ -12,7 +12,7 @@ export default async function BlogPostPage(
   const {slug} = await params;
 
   return (
-    <main className='my-40'>
+    <main className="py-20">
       <h1>جزئیات مقاله</h1>
       <p>Slug: {slug}</p>
     </main>

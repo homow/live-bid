@@ -1,6 +1,10 @@
+import Archive from "@/featuer/Blog/Archive";
+
 export default function BlogPage() {
   return (
-    <main className='my-40'>
+    <main>
+      <Archive/>
+
       <h1>وبلاگ LiveBid</h1>
     </main>
   );
