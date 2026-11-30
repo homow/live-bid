@@ -3,15 +3,15 @@ import type {Post} from "@/featuer/Blog/SinglePost/types";
 
 type PostCategoriesProps = Pick<Post, "categories">;
 
-export default function PostCategories(
-  {
-    categories,
-  }: PostCategoriesProps
-) {
+export default function PostCategories({categories}: PostCategoriesProps) {
   if (!categories.nodes.length) return null;
 
   return (
-    <div dir="rtl" className="container flex flex-wrap items-center gap-2">
+    <nav
+      aria-label="دسته بندی مقاله"
+      dir="rtl"
+      className="flex flex-wrap items-center gap-2"
+    >
       <span className="text-sm text-gray-500">دسته بندی:</span>
 
       {categories.nodes.map((category) => (
@@ -23,6 +23,6 @@ export default function PostCategories(
           {category.name}
         </Link>
       ))}
-    </div>
+    </nav>
   );
 }

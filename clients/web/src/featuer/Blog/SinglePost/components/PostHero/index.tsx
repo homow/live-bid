@@ -1,32 +1,36 @@
-import {htmlToText} from "html-to-text";
-import {H1} from "@/Components/Ui/typography/typography";
-import type {Post} from "@/featuer/Blog/SinglePost/types";
+import { htmlToText } from "html-to-text";
+import { H1 } from "@/Components/Ui/typography/typography";
 import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
+import type { Post } from "@/featuer/Blog/SinglePost/types";
+import PostCategories from "../PostCategories";
 
-type PostHeroProps = Pick<Post, 'title' | 'excerpt'> & {
+type PostHeroProps = Pick<Post, "title" | "excerpt" | "categories"> & {
   image?: {
     src: string;
     alt: string;
   };
 };
 
-export default function PostHero(
-  {
-    title,
-    excerpt,
-    image,
-  }: PostHeroProps
-) {
+export default function PostHero({
+  title,
+  excerpt,
+  categories,
+  image,
+}: PostHeroProps) {
   return (
-    <section className="container space-y-6 my-4">
+    <header className="container my-4 space-y-6">
       <div className="mx-auto max-w-4xl space-y-5">
+        <PostCategories categories={categories} />
+
         <H1 dir="rtl" className="text-right">
           {title}
         </H1>
 
-        <p dir="rtl" className="text-right">
-          {htmlToText(excerpt)}
-        </p>
+        {excerpt && (
+          <p dir="rtl" className="text-right">
+            {htmlToText(excerpt)}
+          </p>
+        )}
       </div>
 
       {image && (
@@ -42,6 +46,6 @@ export default function PostHero(
           />
         </div>
       )}
-    </section>
+    </header>
   );
 }

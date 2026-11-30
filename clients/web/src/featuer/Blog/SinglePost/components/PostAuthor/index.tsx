@@ -8,19 +8,27 @@ export default function PostAuthor({author}: PostAuthorProps) {
 
   if (!authorData) return null;
 
+  const fullName = [authorData.firstName, authorData.lastName]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  const displayName = fullName || authorData.name;
+
   return (
-    <div dir="rtl" className="py-2 flex items-center gap-2 container">
-      <UnoptimizedImage
-        src={authorData.avatar.url}
-        alt={authorData.name}
-        width={48}
-        height={48}
-        className="size-12 rounded-full object-cover"
-      />
+    <div dir="rtl" className="flex items-center gap-3">
+      {authorData.avatar.url && (
+        <UnoptimizedImage
+          src={authorData.avatar.url}
+          alt={displayName}
+          width={48}
+          height={48}
+          className="size-12 rounded-full object-cover"
+        />
+      )}
 
       <div className="flex flex-col">
         <span className="text-sm text-gray-500">نویسنده</span>
-        <span className="font-medium">{authorData.firstName} {authorData.lastName}</span>
+        <span className="font-medium">{displayName}</span>
       </div>
     </div>
   );
