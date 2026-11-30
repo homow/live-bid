@@ -1,6 +1,12 @@
-@import "tailwindcss";
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+@plugin "tailwindcss-scoped-preflight" {
+  isolation-strategy: outside;
+  selector: ".wp-content";
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -80,4 +86,172 @@
   html {
     @apply font-sans;
   }
+}
+
+@layer components {
+  /* ================================================================ *\
+   * | Start **WP Content - Render HTML From Wordpress Editor** Start |
+  \* ================================================================ */
+  .wp-content ul {
+    list-style-type: disc;
+    padding-inline-start: 1.5rem;
+    margin-block: 1rem;
+  }
+
+  .wp-content ol {
+    list-style-type: decimal;
+    padding-inline-start: 1.5rem;
+    margin-block: 1rem;
+  }
+
+  .wp-content li {
+    display: list-item;
+  }
+
+  .wp-content li + li {
+    margin-top: 0.25rem;
+  }
+
+  /* Tables */
+  .wp-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .wp-content th,
+  .wp-content td {
+    border: 1px solid var(--foreground);
+    padding: 0.75rem 1rem;
+    text-align: start;
+  }
+
+  .wp-content th {
+    background-color: rgba(255, 255, 255, 0.05);
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .wp-content tr:nth-child(even) td {
+    background-color: rgba(255, 255, 255, 0.02);
+  }
+
+  .wp-content img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .wp-content figure {
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .wp-content figure img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .wp-content .wp-block-image img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .wp-content .wp-block-image {
+    margin-inline: auto;
+  }
+
+  .wp-content .wp-block-image.alignfull {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Videos */
+  .wp-content video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* WordPress Video Block */
+  .wp-content .wp-block-video {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .wp-content .wp-block-video video {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Embedded Videos (YouTube, etc.) */
+  .wp-content iframe {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Links */
+  .wp-content a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  .wp-content a:hover {
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  /* WordPress Flex Groups */
+  .wp-content .wp-block-group.is-layout-flex {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  /* Image */
+  .wp-content .wp-block-group.is-layout-flex > figure {
+    flex: 0 0 20%;
+    width: 20%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .wp-content .wp-block-group.is-layout-flex > figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  /* Text */
+  .wp-content .wp-block-group.is-layout-flex > p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .wp-content .wp-block-group.is-layout-flex {
+      flex-direction: column;
+    }
+
+    .wp-content .wp-block-group.is-layout-flex > figure,
+    .wp-content .wp-block-group.is-layout-flex > p {
+      width: 100%;
+      flex: 1 1 auto;
+    }
+  }
+  /* ============================================================== *\
+   * | End  **WP Content - Render HTML From Wordpress Editor** End |
+  \* ============================================================== */
 }

@@ -1,8 +1,8 @@
 export function BlogHeader() {
   return (
-    <header className='py-20'>
+    <header className='py-20 container'>
       <p>
-        تازه‌ترین مقالات، تحلیل‌ها و مطالب تخصصی دنیای مزایده
+        Newest post and analyze bidding article
       </p>
     </header>
   );

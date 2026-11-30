@@ -5,7 +5,7 @@ export default function BlogPage() {
     <main>
       <Archive/>
 
-      <h1>وبلاگ LiveBid</h1>
+      <h1>Live Bid Blog</h1>
     </main>
   );
 }

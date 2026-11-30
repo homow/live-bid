@@ -13,7 +13,7 @@ export default async function BlogPostPage(
 
   return (
     <main className="py-20">
-      <h1>جزئیات مقاله</h1>
+      <h1>Post Details</h1>
       <p>Slug: {slug}</p>
     </main>
   );

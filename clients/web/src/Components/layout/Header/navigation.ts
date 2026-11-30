@@ -1,4 +1,4 @@
-import { CircleHelp, Gavel, Home, Trophy } from "lucide-react";
+import { CircleHelp, Gavel, Home, Trophy, LucideSheet } from "lucide-react";
 
 export const navigationItems = [
   {
@@ -20,5 +20,10 @@ export const navigationItems = [
     label: "How It Works",
     href: "/How-to-Work",
     icon: CircleHelp,
+  },
+  {
+    label: "Blog",
+    href: "/blog",
+    icon: LucideSheet,
   },
 ];
