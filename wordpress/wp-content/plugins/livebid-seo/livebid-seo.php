@@ -42,6 +42,9 @@ final class LiveBid_SEO
         $canonical_url = get_post_meta($post->ID, '_livebid_canonical_url', true);
         $robots_index = get_post_meta($post->ID, '_livebid_robots_index', true);
         $robots_follow = get_post_meta($post->ID, '_livebid_robots_follow', true);
+
+        $robots_index = $robots_index === '' ? '1' : $robots_index;
+        $robots_follow = $robots_follow === '' ? '1' : $robots_follow;
         ?>
 
         <p>
@@ -200,7 +203,7 @@ final class LiveBid_SEO
                     );
 
                     if ($value === '') {
-                        return null;
+                        return true;
                     }
 
                     return $value === '1';
