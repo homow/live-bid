@@ -163,7 +163,7 @@ export class WordpressService implements OnModuleInit {
    * validation, JSON parsing, GraphQL error detection, and application-level
    * exception mapping.
    *
-   * @typeParam TData - Expected GraphQL response data type.
+   * @template TData - Expected GraphQL response data type.
    *
    * @param operation - GraphQL operation name used for logging
    * and request identification.
