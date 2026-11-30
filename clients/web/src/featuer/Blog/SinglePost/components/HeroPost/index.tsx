@@ -1,0 +1,48 @@
+import {htmlToText} from "html-to-text";
+import {H1} from "@/Components/Ui/typography/typography";
+import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
+
+interface PostHeroProps {
+  title: string;
+  excerpt: string;
+  image?: {
+    src: string;
+    alt: string;
+  };
+}
+
+export default function PostHero(
+  {
+    title,
+    excerpt,
+    image,
+  }: PostHeroProps
+) {
+  return (
+    <section className="container space-y-6 my-4">
+      <div className="mx-auto max-w-4xl space-y-5">
+        <H1 dir="rtl" className="text-right">
+          {title}
+        </H1>
+
+        <p dir="rtl" className="text-right">
+          {htmlToText(excerpt)}
+        </p>
+      </div>
+
+      {image && (
+        <div className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-4xl">
+          <UnoptimizedImage
+            src={image.src}
+            alt={image.alt}
+            width={1600}
+            height={900}
+            loading="eager"
+            sizes="100vw"
+            className="block h-auto max-h-[70vh] w-full rounded-4xl object-contain"
+          />
+        </div>
+      )}
+    </section>
+  );
+}
