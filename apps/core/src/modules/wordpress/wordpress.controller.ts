@@ -1,9 +1,9 @@
 import {Controller} from "@nestjs/common";
-import {MessagePattern, Payload} from "@nestjs/microservices";
+import type {PostWP} from "@live-bid/services/types";
 import {WordpressService} from "./wordpress.service";
-import {WORDPRESS_MESSAGES} from "@live-bid/services/messages";
 import {PostIdTypeWP} from "@live-bid/services/enums";
-import {PostWP} from "@live-bid/services/types";
+import {WORDPRESS_MESSAGES} from "@live-bid/services/messages";
+import {MessagePattern, Payload} from "@nestjs/microservices";
 
 @Controller()
 export class WordpressController {
