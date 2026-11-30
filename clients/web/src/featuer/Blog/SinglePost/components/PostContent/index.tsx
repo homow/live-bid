@@ -10,22 +10,34 @@ export default function PostContent(
     modified,
   }: PostContentProps
 ) {
+  const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
   const publishedDate = new Date(date);
   const modifiedDate = new Date(modified);
+
+  const formatDate = (value: Date) => dateFormatter.format(value);
 
   return (
     <section className="container">
       <div
         dir="rtl"
-        className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-500"
+        className="divide-x divide-gray-400 mb-8 flex flex-wrap items-center gap-y-2 text-sm text-gray-500"
       >
-        <time dateTime={publishedDate.toISOString()}>
-          انتشار: {publishedDate.toLocaleDateString("en-US")}
+        <time className='pl-3' dateTime={publishedDate.toISOString()}>
+          انتشار: {formatDate(publishedDate)}
         </time>
 
         {date !== modified && (
-          <time dateTime={modifiedDate.toISOString()}>
-            آخرین تغییر: {modifiedDate.toLocaleDateString("en-US")}
+          <time className='pr-3' dateTime={modifiedDate.toISOString()}>
+            آخرین تغییر: {formatDate(modifiedDate)}
           </time>
         )}
       </div>

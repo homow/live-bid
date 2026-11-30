@@ -20,7 +20,6 @@ export default async function SinglePost({post}: { post: Post }) {
         content={post.content}
         modified={post.modified}
       />
-
     </main>
   );
 }

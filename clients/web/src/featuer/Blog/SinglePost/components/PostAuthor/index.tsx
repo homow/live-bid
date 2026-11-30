@@ -9,7 +9,7 @@ export default function PostAuthor({author}: PostAuthorProps) {
   if (!authorData) return null;
 
   return (
-    <div dir="rtl" className="py-2 flex items-center gap-3 container">
+    <div dir="rtl" className="py-2 flex items-center gap-2 container">
       <UnoptimizedImage
         src={authorData.avatar.url}
         alt={authorData.name}
@@ -20,7 +20,7 @@ export default function PostAuthor({author}: PostAuthorProps) {
 
       <div className="flex flex-col">
         <span className="text-sm text-gray-500">نویسنده</span>
-        <span className="font-medium">{authorData.name}</span>
+        <span className="font-medium">{authorData.firstName} {authorData.lastName}</span>
       </div>
     </div>
   );
