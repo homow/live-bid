@@ -1,5 +1,5 @@
 import {gql, type TypedDocumentNode} from "@apollo/client";
-import type {SinglePostProps, PostResponse} from '../../types';
+import type {PostResponse, SinglePostProps} from "../../types";
 
 export const GET_POST_BY_SLUG: TypedDocumentNode<
   PostResponse,
@@ -20,7 +20,6 @@ export const GET_POST_BY_SLUG: TypedDocumentNode<
             seoTitle
             robotsIndex
             robotsFollow
-
             categories {
                 nodes {
                     databaseId
@@ -28,7 +27,6 @@ export const GET_POST_BY_SLUG: TypedDocumentNode<
                     slug
                 }
             }
-
             featuredImage {
                 node {
                     mediaDetails {
@@ -39,7 +37,6 @@ export const GET_POST_BY_SLUG: TypedDocumentNode<
                     sourceUrl
                 }
             }
-
             tags {
                 nodes {
                     databaseId
@@ -47,7 +44,6 @@ export const GET_POST_BY_SLUG: TypedDocumentNode<
                     slug
                 }
             }
-
             author {
                 node {
                     avatar {
@@ -55,11 +51,10 @@ export const GET_POST_BY_SLUG: TypedDocumentNode<
                     }
                     name
                     slug
-                    lastName
                     firstName
+                    lastName
                 }
             }
-
             seoDescription
             excerpt
             content

@@ -16,8 +16,8 @@ export interface PostAuthor {
   };
   name: string;
   slug: string;
-  lastName: string | null;
   firstName: string | null;
+  lastName: string | null;
 }
 
 export interface PostFeaturedImage {
@@ -33,11 +33,9 @@ export interface Post {
   commentCount: number;
   databaseId: number;
   id: string;
-
   date: string;
   modified: string;
   readingTime: number;
-
   focusKeyword: string;
   title: string;
   slug: string;
@@ -45,23 +43,18 @@ export interface Post {
   seoTitle: string;
   robotsIndex: boolean;
   robotsFollow: boolean;
-
   featuredImage: {
     node: PostFeaturedImage | null;
   } | null;
-
   categories: {
     nodes: PostCategory[];
   };
-
   tags: {
     nodes: PostTag[];
   };
-
   author: {
     node: PostAuthor | null;
   } | null;
-
   seoDescription: string;
   excerpt: string;
   content: string;
