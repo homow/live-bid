@@ -1,15 +1,14 @@
 import {htmlToText} from "html-to-text";
 import {H1} from "@/Components/Ui/typography/typography";
+import type {Post} from "@/featuer/Blog/SinglePost/types";
 import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
 
-interface PostHeroProps {
-  title: string;
-  excerpt: string;
+type PostHeroProps = Pick<Post, 'title' | 'excerpt'> & {
   image?: {
     src: string;
     alt: string;
   };
-}
+};
 
 export default function PostHero(
   {
