@@ -7,7 +7,7 @@ import type {
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
-  CreateCommentVariablesWP,
+  CreateCommentVariablesWP, PostWP,
 } from "@live-bid/services/types";
 
 import {GET_POST} from "./document";
@@ -17,23 +17,135 @@ import {Injectable, OnModuleInit} from "@nestjs/common";
 import type {WordpressOperation, WordpressResponse} from "@app/core/types/wordpress";
 import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS, GET_POSTS} from "./wordpress.document";
 
+
+/**
+ * Maximum number of records allowed in a single paginated request.
+ *
+ * Prevents excessively large WordPress GraphQL queries and
+ * helps control response size and external API resource consumption.
+ */
 const MAX_PAGE_SIZE = 100;
+
+/**
+ * Default number of records returned when the requested page size
+ * is missing, invalid, or less than one.
+ */
 const DEFAULT_PAGE_SIZE = 10;
 
-const pageSize = (n?: number) =>
+/**
+ * **Normalize pagination page size**
+ *
+ * Validates and normalizes a requested page size against the
+ * service pagination limits.
+ *
+ * @param n - Requested number of records per page.
+ *
+ * @returns {number} A valid page size between 1 and `MAX_PAGE_SIZE`,
+ * or `DEFAULT_PAGE_SIZE` when the supplied value is invalid.
+ *
+ * @remarks
+ * - Accepts only safe integers greater than zero.
+ * - Caps valid values at `MAX_PAGE_SIZE`.
+ * - Falls back to `DEFAULT_PAGE_SIZE` for missing, fractional,
+ *   unsafe, zero, or negative values.
+ *
+ * @example
+ * pageSize(25);  // 25
+ * pageSize(150); // 100
+ * pageSize(0);   // 10
+ * pageSize();    // 10
+ */
+const pageSize = (n?: number): number =>
   Number.isSafeInteger(n) && n! > 0
     ? Math.min(n!, MAX_PAGE_SIZE)
     : DEFAULT_PAGE_SIZE;
 
+/**
+ * **WordpressService**
+ *
+ * Central service responsible for communicating with the external
+ * WordPress GraphQL API and providing WordPress content operations
+ * to the Core microservice.
+ *
+ * Encapsulates GraphQL request execution, authentication headers,
+ * request timeouts, response validation, error mapping, and
+ * structured logging.
+ *
+ * @remarks
+ * - **External Communication:** all WordPress API requests are executed
+ *   through the private `request()` method.
+ * - **Authentication:** authenticates requests using the
+ *   `X-LiveBid-Secret` HTTP header.
+ * - **Timeout Handling:** aborts requests that exceed the configured
+ *   5-second timeout.
+ * - **Error Mapping:** converts network, HTTP, JSON parsing, and
+ *   GraphQL failures into application-level `AppException` instances.
+ * - **Logging:** records internal failure details through `PinoLogger`
+ *   without exposing raw WordPress errors to API consumers.
+ * - **Pagination:** applies bounded page sizes to collection queries.
+ * - **Lifecycle Validation:** verifies required WordPress configuration
+ *   during module initialization.
+ *
+ * ### Supported operations
+ *
+ * | Method | Description |
+ * |---|---|
+ * | `getPosts` | Retrieves paginated WordPress posts. |
+ * | `getPost` | Retrieves a single post by its identifier. |
+ * | `getCategories` | Retrieves WordPress categories. |
+ * | `getComments` | Retrieves paginated post comments. |
+ * | `createComment` | Creates a comment on a WordPress post. |
+ *
+ * @example
+ * const post = await wordpressService.getPost({
+ *   idType: PostIdTypeWP.SLUG,
+ *   id: "getting-started",
+ * });
+ */
 @Injectable()
 export class WordpressService implements OnModuleInit {
   private readonly url = process.env.WORDPRESS_GRAPHQL_URL ?? '';
   private readonly secret = process.env.WORDPRESS_GRAPHQL_SECRET ?? '';
 
+
+  /**
+   * Creates the WordPress service and configures its logger context.
+   *
+   * @param logger - Pino logger instance used for recording
+   * WordPress communication and integration errors.
+   *
+   * @remarks
+   * - Initializes the service-specific logging context using
+   *   `WordpressService.name`.
+   * - Reads the WordPress GraphQL endpoint and shared secret
+   *   from environment variables.
+   * - Missing configuration is validated during `onModuleInit()`.
+   */
   constructor(private readonly logger: PinoLogger) {
     this.logger.setContext(WordpressService.name);
   }
 
+  /**
+   * **Validate WordPress integration configuration**
+   *
+   * Executes during NestJS module initialization to ensure that
+   * the required WordPress GraphQL configuration is available.
+   *
+   * @throws {Error} When `WORDPRESS_GRAPHQL_URL` or
+   * `WORDPRESS_GRAPHQL_SECRET` is missing or empty.
+   *
+   * @remarks
+   * - Runs automatically through the NestJS `OnModuleInit` lifecycle hook.
+   * - Performs fail-fast configuration validation.
+   * - Prevents the application from starting with an incomplete
+   *   WordPress integration configuration.
+   * - Avoids sending requests to an empty or invalid endpoint.
+   *
+   * @example
+   * // Required environment variables:
+   * WORDPRESS_GRAPHQL_URL=https://example.com/graphql
+   * WORDPRESS_GRAPHQL_SECRET=your-shared-secret
+   */
   onModuleInit() {
     // Better to crash at boot than to send every request to "".
     if (!this.url || !this.secret) {
@@ -42,9 +154,66 @@ export class WordpressService implements OnModuleInit {
   }
 
   /**
-   * The one place that talks to WordPress. Every public method below goes
-   * through here, so timeouts, logging and error mapping live in one spot.
-   * Details of what went wrong are logged, never sent to the client.
+   * **Execute a WordPress GraphQL request**
+   *
+   * Centralized HTTP request handler responsible for executing
+   * GraphQL operations against the configured WordPress endpoint.
+   *
+   * Handles request authentication, timeout enforcement, HTTP response
+   * validation, JSON parsing, GraphQL error detection, and application-level
+   * exception mapping.
+   *
+   * @typeParam TData - Expected GraphQL response data type.
+   *
+   * @param operation - GraphQL operation name used for logging
+   * and request identification.
+   * @param query - GraphQL document string representing the operation.
+   * @param variables - GraphQL variables passed to the operation.
+   * Defaults to an empty object.
+   * @param extraHeaders - Additional HTTP headers merged into the
+   * default request headers. Defaults to an empty object.
+   *
+   * @returns {Promise<TData>} The validated `data` object returned
+   * by the WordPress GraphQL API.
+   *
+   * @throws {AppException} 504 — WordPress request exceeded the
+   * configured timeout.
+   * @throws {AppException} 502 — Network failure or WordPress
+   * service unavailability.
+   * @throws {AppException} 502 — WordPress returned a non-successful
+   * HTTP status.
+   * @throws {AppException} 502 — Response body is not valid JSON.
+   * @throws {AppException} 502 — GraphQL returned errors or omitted
+   * the expected `data` object.
+   *
+   * @remarks
+   * - **HTTP Method:** all operations are sent using HTTP POST.
+   * - **Authentication:** includes the `X-LiveBid-Secret` header.
+   * - **Content Type:** requests use `application/json`.
+   * - **Custom Headers:** `extraHeaders` are merged after default headers
+   * and can override them.
+   * - **Timeout:** uses `AbortSignal.timeout(5000)` to enforce a
+   * 5-second request timeout.
+   * - **Network Errors:** distinguishes timeout failures from other
+   * network-level failures.
+   * - **HTTP Errors:** maps all non-2xx responses to HTTP 502,
+   * regardless of the original WordPress status.
+   * - **Response Parsing:** rejects responses that cannot be parsed
+   * as JSON.
+   * - **GraphQL Errors:** explicitly checks the GraphQL `errors` array
+   * because GraphQL failures may still return HTTP 200.
+   * - **Error Exposure:** logs internal failure details while exposing
+   * sanitized application-level messages to callers.
+   *
+   * @example
+   * const data = await this.request<GetPostResponseWP["data"]>(
+   *   "GetPost",
+   *   GET_POST,
+   *   {
+   *     idType: PostIdTypeWP.SLUG,
+   *     id: "getting-started",
+   *   },
+   * );
    */
   private async request<TData>(
     operation: WordpressOperation,
@@ -115,7 +284,33 @@ export class WordpressService implements OnModuleInit {
     return body.data;
   }
 
-  getPosts(variables: GetPostsVariablesWP = {}) {
+  /**
+   * **Retrieve paginated WordPress posts**
+   *
+   * Fetches a collection of WordPress posts using the `GetPosts`
+   * GraphQL operation.
+   *
+   * @param variables - GraphQL query variables controlling pagination
+   * and optional post filtering.
+   *
+   * @returns {Promise<GetPostsResponseWP["data"]>} The GraphQL data
+   * containing the requested WordPress posts.
+   *
+   * @remarks
+   * - Normalizes the requested page size using `pageSize()`.
+   * - Defaults to `DEFAULT_PAGE_SIZE` when `first` is missing or invalid.
+   * - Limits the maximum number of returned posts to `MAX_PAGE_SIZE`.
+   * - Applies descending publication-date ordering (`DATE`).
+   * - Allows caller-provided `where` properties to override the
+   * default ordering configuration.
+   * - Executes the request through the centralized `request()` method.
+   *
+   * @example
+   * const posts = await wordpressService.getPosts({
+   *   first: 20,
+   * });
+   */
+  getPosts(variables: GetPostsVariablesWP = {}): Promise<GetPostsResponseWP["data"]> {
     return this.request<GetPostsResponseWP['data']>('GetPosts', GET_POSTS, {
       ...variables,
       first: pageSize(variables.first ?? undefined),
@@ -123,16 +318,89 @@ export class WordpressService implements OnModuleInit {
     });
   }
 
-  async getPost(variables: GetPostVariablesWP) {
+  /**
+   * **Retrieve a single WordPress post**
+   *
+   * Fetches a WordPress post using the `GetPost` GraphQL operation
+   * and returns the post entity from the GraphQL response.
+   *
+   * @param variables - GraphQL variables identifying the requested post,
+   * including its identifier type and value.
+   *
+   * @returns {Promise<PostWP | null>} The matching WordPress post,
+   * or `null` when the requested post does not exist.
+   *
+   * @remarks
+   * - Supports the identifier strategies defined by `GetPostVariablesWP`.
+   * - Executes the request through the centralized `request()` method.
+   * - Extracts the `post` property from the GraphQL response data.
+   * - Treats a missing post as a normal lookup result rather than
+   * an application-level error.
+   * - Propagates communication and GraphQL errors handled by `request()`.
+   *
+   * @example
+   * const post = await wordpressService.getPost({
+   *   idType: PostIdTypeWP.SLUG,
+   *   id: "getting-started",
+   * });
+   */
+  async getPost(variables: GetPostVariablesWP): Promise<PostWP | null> {
     const data = await this.request<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
     // A missing post is a normal case (null), not an error.
     return data?.post ?? null;
   }
 
-  getCategories() {
+  /**
+   * **Retrieve WordPress categories**
+   *
+   * Fetches the available categories from WordPress using
+   * the `GetCategories` GraphQL operation.
+   *
+   * @returns {Promise<GetCategoriesResponseWP["data"]>} The GraphQL data
+   * containing the WordPress categories.
+   *
+   * @remarks
+   * - Executes the `GET_CATEGORIES` GraphQL document.
+   * - Does not require additional GraphQL variables.
+   * - Delegates HTTP communication and error handling to `request()`.
+   *
+   * @example
+   * const categories = await wordpressService.getCategories();
+   */
+  getCategories(): Promise<GetCategoriesResponseWP["data"]> {
     return this.request<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
   }
 
+  /**
+   * **Retrieve paginated WordPress comments**
+   *
+   * Fetches comments from WordPress using the `GetComments`
+   * GraphQL operation.
+   *
+   * @param variables - GraphQL variables controlling pagination
+   * and optional comment filtering.
+   *
+   * @returns {Promise<GetCommentsResponseWP["data"]>} The GraphQL data
+   * containing the requested comments.
+   *
+   * @remarks
+   * - Normalizes the requested page size using `pageSize()`.
+   * - Enforces the configured maximum page size.
+   * - Defaults to retrieving top-level comments by setting `parent: 0`.
+   * - Applies ascending or descending ordering according to
+   * the `COMMENT_DATE` ordering field configured by this query.
+   * - Caller-provided `where` properties can override the default
+   * `parent` and `orderby` values.
+   * - Delegates request execution and error handling to `request()`.
+   *
+   * @example
+   * const comments = await wordpressService.getComments({
+   *   first: 20,
+   *   where: {
+   *     contentId: "123",
+   *   },
+   * });
+   */
   getComments(variables: GetCommentsVariablesWP) {
     return this.request<GetCommentsResponseWP['data']>('GetComments', GET_COMMENTS, {
       ...variables,
@@ -141,6 +409,45 @@ export class WordpressService implements OnModuleInit {
     });
   }
 
+  /**
+   * **Create a WordPress comment**
+   *
+   * Submits a new comment to WordPress using the `CreateComment`
+   * GraphQL operation.
+   *
+   * @param variables - GraphQL variables containing the comment data
+   * required by the WordPress comment mutation.
+   * @param client - Optional originating client metadata.
+   * Includes the client's IP address and User-Agent when available.
+   *
+   * @returns {Promise<CreateCommentResponseWP["data"]["createComment"]>}
+   * The created comment returned by the WordPress GraphQL API.
+   *
+   * @remarks
+   * - **Client Metadata:** forwards the originating client IP and
+   * User-Agent through custom HTTP headers.
+   * - **IP Forwarding:** uses `X-LiveBid-Client-IP` to preserve the
+   * original client IP instead of exposing the Core service IP as
+   * the comment author's source.
+   * - **User-Agent Forwarding:** uses `X-LiveBid-Client-User-Agent`
+   * to preserve the originating client's browser information.
+   * - **Optional Headers:** metadata headers are included only when
+   * their corresponding values are available.
+   * - **Request Execution:** delegates HTTP communication,
+   * timeout handling, and error mapping to `request()`.
+   * - Returns the `createComment` property from the GraphQL response.
+   *
+   * @example
+   * const comment = await wordpressService.createComment(
+   *   {
+   *     // CreateCommentVariablesWP fields
+   *   },
+   *   {
+   *     ip: "203.0.113.10",
+   *     userAgent: "Mozilla/5.0",
+   *   },
+   * );
+   */
   async createComment(variables: CreateCommentVariablesWP, client?: { ip?: string; userAgent?: string }) {
     // Without these, WordPress would see our own IP as the author of every comment.
     const headers: Record<string, string> = {};
