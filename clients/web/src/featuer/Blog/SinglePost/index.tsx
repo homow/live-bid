@@ -1,31 +1,10 @@
 import Image from 'next/image';
-import type {SinglePostProps} from "./types";
 import WpRender from "@/Components/Ui/WpRender";
 import {H1} from "@/Components/Ui/typography/typography";
-import {GET_POST_BY_SLUG} from "./graphql/queries/get-post-by-slug";
-import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
+import type {Post} from "@/featuer/Blog/SinglePost/types";
 import {htmlToText} from "@nestjs-modules/mailer/dist/utils/html-to-text";
 
-export default async function SinglePost({slug}: SinglePostProps) {
-  const client = new ApolloClient({
-    link: new HttpLink({
-      uri: "http://localhost:3001/graphql",
-      fetchOptions: {
-        cache: "no-store",
-      },
-    }),
-    cache: new InMemoryCache(),
-  });
-
-  const {data} = await client.query({
-    query: GET_POST_BY_SLUG,
-    variables: {slug},
-  });
-
-  const post = data?.post;
-
-  if (!post) return null;
-
+export default async function SinglePost({post}: {post: Post}) {
   return (
     <main className='py-20'>
       <article className='container space-y-4'>
