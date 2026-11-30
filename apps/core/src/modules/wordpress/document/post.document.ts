@@ -3,6 +3,8 @@ const AUTHOR = `
     node {
       name
       slug
+      lastName
+      firstName
       avatar {
         url
       }
