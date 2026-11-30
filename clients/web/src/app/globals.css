@@ -312,6 +312,18 @@
     margin: 0;
   }
 
+  .wp-content figure.aligncenter {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+
+  .wp-content figure.aligncenter img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   /* Mobile */
   @media (max-width: 640px) {
     .wp-content .wp-block-group.is-layout-flex {

@@ -8,7 +8,7 @@ export default async function SinglePost({post}: { post: Post }) {
   return (
     <main className='py-20'>
       <article className='container space-y-4'>
-        <H1 dir='rtl'>
+        <H1 dir='rtl' className='my-4'>
           {post.title}
         </H1>
 
