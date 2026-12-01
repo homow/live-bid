@@ -144,7 +144,7 @@ export class WordpressService implements OnModuleInit {
    * WORDPRESS_GRAPHQL_URL=https://example.com/graphql
    * WORDPRESS_GRAPHQL_SECRET=your-shared-secret
    */
-  onModuleInit() {
+  onModuleInit(): void {
     // Better to crash at boot than to send every request to "".
     if (!this.gqlUrl || !this.httpUrl || !this.secret) {
       throw new Error("WORDPRESS_GRAPHQL_URL and WORDPRESS_HTTP_URL and WORDPRESS_API_SECRET must be set");
@@ -198,7 +198,7 @@ export class WordpressService implements OnModuleInit {
       requestInit.method = 'POST';
       requestInit.body = JSON.stringify({operationName: operation, query, variables});
     } else {
-      url = this.httpUrl;
+      url = params.path;
       requestInit.method = 'GET';
     }
 

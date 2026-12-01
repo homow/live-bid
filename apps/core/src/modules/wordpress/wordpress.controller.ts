@@ -74,4 +74,9 @@ export class WordpressController {
       id: slug,
     });
   }
+
+  @MessagePattern(WORDPRESS_MESSAGES.GET_POSTS)
+  getPosts() {
+    return this.wordpressService.getPosts();
+  }
 }
