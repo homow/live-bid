@@ -14,12 +14,12 @@ WP_PATH=/var/www/html
 WP_USER=www-data
 
 # Plugins that must be present and active. They are baked into the image.
-REQUIRED_PLUGINS=(wp-graphql advanced-media-offloader)
+REQUIRED_PLUGINS=(wp-graphql advanced-media-offloader redis-cache)
 
 # Custom plugins that are bind-mounted from the repo (add names here later).
 # We never chown these, since that would change file owners in the
 # developer's working copy.
-BIND_MOUNTED_PLUGINS=()
+BIND_MOUNTED_PLUGINS=(livebid-seo)
 
 # Run a wp-cli command as the web user.
 wp_as_user() {
@@ -161,6 +161,12 @@ if [ "$db_ready" -eq 1 ]; then
   # flush once after activating anything new.
   if [ "$activated_any" -eq 1 ]; then
     wp_step rewrite flush
+  fi
+
+  # Enable the Redis Object Cache drop-in.
+  # This is idempotent and safe to run on every container start.
+  if wp_as_user plugin is-active redis-cache; then
+    wp_step redis enable
   fi
 
   # 3f. Media storage. The ADVMO_MINIO_* constants (set in compose through

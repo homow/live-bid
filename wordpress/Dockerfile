@@ -12,13 +12,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && curl -fsSL -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
     && chmod +x /usr/local/bin/wp
 
+# Install PHP Redis extension.
+RUN pecl install redis \
+    && docker-php-ext-enable redis
+
 # Bake the required plugins into the image.
 # Only the uploads volume and the database are persistent, so anything
 # installed at container start would vanish on the next recreate. Installing
 # here makes the files part of the image; only the "active" flag lives in the
 # database. These are unpinned downloads for now, so pin versions later.
 RUN set -eux; \
-    for plugin in wp-graphql advanced-media-offloader; do \
+    for plugin in wp-graphql advanced-media-offloader redis-cache; do \
         curl -fsSL "https://downloads.wordpress.org/plugin/${plugin}.zip" -o "/tmp/${plugin}.zip"; \
         unzip -q "/tmp/${plugin}.zip" -d /usr/src/wordpress/wp-content/plugins/; \
         rm "/tmp/${plugin}.zip"; \
