@@ -1,8 +1,6 @@
 import type {
   GetPostResponseWP,
   GetPostVariablesWP,
-  GetPostsResponseWP,
-  GetPostsVariablesWP,
   GetCommentsResponseWP,
   GetPostResponseService,
   GetCommentsVariablesWP,
@@ -15,9 +13,8 @@ import {GET_POST} from "./document";
 import {PinoLogger} from "nestjs-pino";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {Injectable, OnModuleInit} from "@nestjs/common";
-import type {WordpressOperation, WordpressResponse} from "@app/core/types/wordpress";
-import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS, GET_POSTS} from "./wordpress.document";
-
+import {WordpressGqlOperation, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
+import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS} from "./wordpress.document";
 
 /**
  * Maximum number of records allowed in a single paginated request.
@@ -105,9 +102,9 @@ const pageSize = (n?: number): number =>
  */
 @Injectable()
 export class WordpressService implements OnModuleInit {
-  private readonly url = process.env.WORDPRESS_GRAPHQL_URL ?? '';
-  private readonly secret = process.env.WORDPRESS_GRAPHQL_SECRET ?? '';
-
+  private readonly gqlUrl = process.env.WORDPRESS_GRAPHQL_URL ?? '';
+  private readonly httpUrl = process.env.WORDPRESS_HTTP_URL ?? '';
+  private readonly secret = process.env.WORDPRESS_API_SECRET ?? '';
 
   /**
    * Creates the WordPress service and configures its logger context.
@@ -149,8 +146,35 @@ export class WordpressService implements OnModuleInit {
    */
   onModuleInit() {
     // Better to crash at boot than to send every request to "".
-    if (!this.url || !this.secret) {
-      throw new Error("WORDPRESS_GRAPHQL_URL and WORDPRESS_GRAPHQL_SECRET must be set");
+    if (!this.gqlUrl || !this.httpUrl || !this.secret) {
+      throw new Error("WORDPRESS_GRAPHQL_URL and WORDPRESS_HTTP_URL and WORDPRESS_API_SECRET must be set");
+    }
+  }
+
+  async handleReqBody<T>(res: Response, operation: string) {
+    if (!res.ok) {
+      // We don't pass WordPress's status through: a 403 from its gate would
+      // look like an auth problem to our own clients.
+      this.logger.error(`${operation} got HTTP ${res.status} from WordPress`);
+      throw new AppException({
+        statusCode: 502,
+        code: "WORDPRESS_ERROR",
+        message: "Content service returned an error",
+      });
+    }
+
+    let body: T;
+
+    try {
+      body = await res.json() as T;
+      return body;
+    } catch {
+      this.logger.error(`${operation} returned a non-JSON body`);
+      throw new AppException({
+        statusCode: 502,
+        code: "WORDPRESS_ERROR",
+        message: "Content service returned an invalid response",
+      });
     }
   }
 
@@ -216,8 +240,8 @@ export class WordpressService implements OnModuleInit {
    *   },
    * );
    */
-  private async request<TData>(
-    operation: WordpressOperation,
+  private async gqlRequest<TData>(
+    operation: WordpressGqlOperation,
     query: string,
     variables: object = {},
     extraHeaders: Record<string, string> = {},
@@ -225,7 +249,7 @@ export class WordpressService implements OnModuleInit {
     let res: Response;
 
     try {
-      res = await fetch(this.url, {
+      res = await fetch(this.gqlUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -246,29 +270,7 @@ export class WordpressService implements OnModuleInit {
       });
     }
 
-    if (!res.ok) {
-      // We don't pass WordPress's status through: a 403 from its gate would
-      // look like an auth problem to our own clients.
-      this.logger.error(`${operation} got HTTP ${res.status} from WordPress`);
-      throw new AppException({
-        statusCode: 502,
-        code: "WORDPRESS_ERROR",
-        message: "Content service returned an error",
-      });
-    }
-
-    let body: WordpressResponse<TData>;
-
-    try {
-      body = await res.json() as WordpressResponse<TData>;
-    } catch {
-      this.logger.error(`${operation} returned a non-JSON body`);
-      throw new AppException({
-        statusCode: 502,
-        code: "WORDPRESS_ERROR",
-        message: "Content service returned an invalid response",
-      });
-    }
+    const body = await this.handleReqBody<WordpressResponse<TData>>(res, operation);
 
     // GraphQL reports failures with HTTP 200 plus an `errors` array.
     if (body.errors?.length || !body.data) {
@@ -285,6 +287,38 @@ export class WordpressService implements OnModuleInit {
     return body.data;
   }
 
+  private async httpRequest<TData>(
+    path: string,
+    operation: WordpressHttpOperation,
+    extraHeaders: Record<string, string> = {},
+  ) {
+    let res: Response;
+
+    try {
+      const url = `${this.httpUrl}/${path}`;
+      res = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "X-LiveBid-Secret": this.secret,
+          ...extraHeaders,
+        },
+        signal: AbortSignal.timeout(5000),
+      });
+    } catch (error) {
+      // Network failure or timeout: WordPress is down or slow, not the caller's fault.
+      const timedOut = (error as Error).name === "TimeoutError";
+      this.logger.error(`${operation} failed: ${(error as Error).message}`);
+      throw new AppException({
+        statusCode: timedOut ? 504 : 502,
+        code: "WORDPRESS_UNAVAILABLE",
+        message: "Content service is unavailable",
+      });
+    }
+
+    return await this.handleReqBody<TData>(res, operation);
+  }
+
   /**
    * **Retrieve paginated WordPress posts**
    *
@@ -294,7 +328,6 @@ export class WordpressService implements OnModuleInit {
    * @param variables - GraphQL query variables controlling pagination
    * and optional post filtering.
    *
-   * @returns {Promise<GetPostsResponseWP["data"]>} The GraphQL data
    * containing the requested WordPress posts.
    *
    * @remarks
@@ -311,12 +344,14 @@ export class WordpressService implements OnModuleInit {
    *   first: 20,
    * });
    */
-  getPosts(variables: GetPostsVariablesWP = {}): Promise<GetPostsResponseWP["data"]> {
-    return this.request<GetPostsResponseWP['data']>('GetPosts', GET_POSTS, {
-      ...variables,
-      first: pageSize(variables.first ?? undefined),
-      where: {orderby: [{field: "DATE", order: "DESC"}], ...variables.where},
+  getPosts() {
+    const params = new URLSearchParams({
+      page: String(1),
+      per_page: String(1),
     });
+    const path = `livebid/v1/posts?${params.toString()}`;
+
+    return this.httpRequest(path, 'GetPosts', {});
   }
 
   /**
@@ -346,10 +381,9 @@ export class WordpressService implements OnModuleInit {
    * });
    */
   async getPost(variables: GetPostVariablesWP): Promise<GetPostResponseService> {
-    const data = await this.request<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
+    const data = await this.gqlRequest<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
 
     const post = data?.post;
-
     if (!post) throwNotFound('Post', 'slug');
 
     // A missing post is a normal case (null), not an error.
@@ -374,7 +408,7 @@ export class WordpressService implements OnModuleInit {
    * const categories = await wordpressService.getCategories();
    */
   getCategories(): Promise<GetCategoriesResponseWP["data"]> {
-    return this.request<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
+    return this.gqlRequest<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
   }
 
   /**
@@ -408,7 +442,7 @@ export class WordpressService implements OnModuleInit {
    * });
    */
   getComments(variables: GetCommentsVariablesWP): Promise<GetCommentsResponseWP["data"]> {
-    return this.request<GetCommentsResponseWP['data']>('GetComments', GET_COMMENTS, {
+    return this.gqlRequest<GetCommentsResponseWP['data']>('GetComments', GET_COMMENTS, {
       ...variables,
       first: pageSize(variables.first ?? undefined),
       where: {parent: 0, orderby: "COMMENT_DATE", ...variables.where},
@@ -460,7 +494,7 @@ export class WordpressService implements OnModuleInit {
     if (client?.ip) headers["X-LiveBid-Client-IP"] = client.ip;
     if (client?.userAgent) headers["X-LiveBid-Client-User-Agent"] = client.userAgent;
 
-    const data = await this.request<CreateCommentResponseWP['data']>(
+    const data = await this.gqlRequest<CreateCommentResponseWP['data']>(
       'CreateComment', CREATE_COMMENT, variables, headers,
     );
 
