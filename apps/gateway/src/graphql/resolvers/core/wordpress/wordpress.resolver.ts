@@ -81,4 +81,19 @@ export class WordpressResolver {
       )
     );
   }
+
+  @Decorators.GetPostDecorators()
+  @Query(() => String)
+  async posts() {
+    const res = await firstValueFrom<unknown>(
+      this.coreClient.send(
+        WORDPRESS_MESSAGES.GET_POSTS,
+        ''
+      )
+    );
+
+    console.dir(res, {depth: null});
+
+    return '';
+  }
 }
