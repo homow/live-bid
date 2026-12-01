@@ -13,7 +13,7 @@ import {GET_POST} from "./document";
 import {PinoLogger} from "nestjs-pino";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {Injectable, OnModuleInit} from "@nestjs/common";
-import {WordpressGqlOperation, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
+import {WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS} from "./wordpress.document";
 
 /**
@@ -178,6 +178,46 @@ export class WordpressService implements OnModuleInit {
     }
   }
 
+  async handleResponse(params: WordpressHandleResponseParams): Promise<Response> {
+    let res: Response;
+    let url: string;
+
+    const requestInit: globalThis.RequestInit = {
+      headers: {
+        "Content-Type": "application/json",
+        "X-LiveBid-Secret": this.secret,
+        ...(params.extraHeaders !== undefined ? params.extraHeaders : {}),
+      },
+      signal: AbortSignal.timeout(5000),
+    };
+
+    if (params.action === 'gql') {
+      const {operation, query, variables} = params;
+      url = this.gqlUrl;
+
+      requestInit.method = 'POST';
+      requestInit.body = JSON.stringify({operationName: operation, query, variables});
+    } else {
+      url = this.httpUrl;
+      requestInit.method = 'GET';
+    }
+
+    try {
+      res = await fetch(url, requestInit);
+    } catch (error) {
+      // Network failure or timeout: WordPress is down or slow, not the caller's fault.
+      const timedOut = (error as Error).name === "TimeoutError";
+      this.logger.error(`${params.operation} failed: ${(error as Error).message}`);
+      throw new AppException({
+        statusCode: timedOut ? 504 : 502,
+        code: "WORDPRESS_UNAVAILABLE",
+        message: "Content service is unavailable",
+      });
+    }
+
+    return res;
+  }
+
   /**
    * **Execute a WordPress GraphQL request**
    *
@@ -246,29 +286,13 @@ export class WordpressService implements OnModuleInit {
     variables: object = {},
     extraHeaders: Record<string, string> = {},
   ): Promise<TData> {
-    let res: Response;
-
-    try {
-      res = await fetch(this.gqlUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-LiveBid-Secret": this.secret,
-          ...extraHeaders,
-        },
-        body: JSON.stringify({operationName: operation, query, variables}),
-        signal: AbortSignal.timeout(5000),
-      });
-    } catch (error) {
-      // Network failure or timeout: WordPress is down or slow, not the caller's fault.
-      const timedOut = (error as Error).name === "TimeoutError";
-      this.logger.error(`${operation} failed: ${(error as Error).message}`);
-      throw new AppException({
-        statusCode: timedOut ? 504 : 502,
-        code: "WORDPRESS_UNAVAILABLE",
-        message: "Content service is unavailable",
-      });
-    }
+    const res = await this.handleResponse({
+      query,
+      variables,
+      operation,
+      extraHeaders,
+      action: 'gql',
+    });
 
     const body = await this.handleReqBody<WordpressResponse<TData>>(res, operation);
 
@@ -292,29 +316,12 @@ export class WordpressService implements OnModuleInit {
     operation: WordpressHttpOperation,
     extraHeaders: Record<string, string> = {},
   ) {
-    let res: Response;
-
-    try {
-      const url = `${this.httpUrl}/${path}`;
-      res = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "X-LiveBid-Secret": this.secret,
-          ...extraHeaders,
-        },
-        signal: AbortSignal.timeout(5000),
-      });
-    } catch (error) {
-      // Network failure or timeout: WordPress is down or slow, not the caller's fault.
-      const timedOut = (error as Error).name === "TimeoutError";
-      this.logger.error(`${operation} failed: ${(error as Error).message}`);
-      throw new AppException({
-        statusCode: timedOut ? 504 : 502,
-        code: "WORDPRESS_UNAVAILABLE",
-        message: "Content service is unavailable",
-      });
-    }
+    const res = await this.handleResponse({
+      operation,
+      extraHeaders,
+      action:'http',
+      path: `${this.httpUrl}/${path}`,
+    });
 
     return await this.handleReqBody<TData>(res, operation);
   }
@@ -325,7 +332,6 @@ export class WordpressService implements OnModuleInit {
    * Fetches a collection of WordPress posts using the `GetPosts`
    * GraphQL operation.
    *
-   * @param variables - GraphQL query variables controlling pagination
    * and optional post filtering.
    *
    * containing the requested WordPress posts.
