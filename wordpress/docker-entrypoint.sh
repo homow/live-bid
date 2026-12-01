@@ -14,12 +14,17 @@ WP_PATH=/var/www/html
 WP_USER=www-data
 
 # Plugins that must be present and active. They are baked into the image.
-REQUIRED_PLUGINS=(wp-graphql advanced-media-offloader redis-cache)
+REQUIRED_PLUGINS=(
+  wp-graphql
+  advanced-media-offloader
+  redis-cache
+  livebid-seo
+)
 
 # Custom plugins that are bind-mounted from the repo (add names here later).
 # We never chown these, since that would change file owners in the
 # developer's working copy.
-BIND_MOUNTED_PLUGINS=(livebid-seo)
+BIND_MOUNTED_PLUGINS=()
 
 # Run a wp-cli command as the web user.
 wp_as_user() {

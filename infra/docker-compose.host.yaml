@@ -22,6 +22,8 @@ services:
     image: redis:7-alpine
     container_name: live-bid-redis-host
     restart: on-failure
+    networks:
+      - live-bid-host-network
     ports:
       - "6379:6379"
     volumes:
@@ -63,6 +65,8 @@ services:
     depends_on:
       wordpress-db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     env_file:
       - ./.env.wordpress
     environment:
@@ -71,6 +75,11 @@ services:
       # S3_* variables at runtime. Keep PHP variables ($name) out of this
       # block, because Compose would try to interpolate them.
       WORDPRESS_CONFIG_EXTRA: |
+        define('WP_REDIS_HOST', 'redis');
+        define('WP_REDIS_PORT', 6379);
+        define('WP_REDIS_DATABASE', 1);
+        define('WP_REDIS_PREFIX', 'livebid_wp:');
+
         if (getenv('S3_BUCKET')) {
           if (!getenv('S3_ENDPOINT') || !getenv('S3_ACCESS_KEY') || !getenv('S3_SECRET_KEY') || !getenv('S3_PUBLIC_URL')) {
             http_response_code(500);
@@ -91,7 +100,6 @@ services:
       # Only mu-plugins is bind-mounted. Mounting the whole plugins folder
       # would hide the plugins baked into the image.
       - ../wordpress/wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
-      - ../wordpress/wp-content/plugins/livebid-seo:/var/www/html/wp-content/plugins/livebid-seo
     ports:
       - "8080:80"
     healthcheck:

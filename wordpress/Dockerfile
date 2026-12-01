@@ -13,7 +13,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && chmod +x /usr/local/bin/wp
 
 # Install PHP Redis extension.
-RUN pecl install redis \
+RUN pear update-channels \
+    && pecl update-channels \
+    && pecl install redis \
     && docker-php-ext-enable redis
 
 # Bake the required plugins into the image.
@@ -28,6 +30,11 @@ RUN set -eux; \
         rm "/tmp/${plugin}.zip"; \
     done; \
     chown -R www-data:www-data /usr/src/wordpress/wp-content/plugins
+
+# Bake the project-owned plugin into the image.
+COPY --chown=www-data:www-data \
+    wp-content/plugins/livebid-seo/ \
+    /usr/src/wordpress/wp-content/plugins/livebid-seo/
 
 # PHP upload limits. The official image keeps PHP's tiny defaults (2 MB per
 # file), which silently rejects normal images in the media uploader. If a
