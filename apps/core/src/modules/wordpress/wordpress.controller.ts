@@ -3,8 +3,8 @@ import {WordpressService} from "./wordpress.service";
 import {PostIdTypeWP} from "@live-bid/services/enums";
 import {MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import {GetPostResponseService, GetPostsResponseWP} from "@live-bid/services/types";
 import type {PaginationSchemaType} from "@live-bid/contracts/schemas";
+import type {GetPostResponseService, GetPostsResponseWP} from "@live-bid/services/types";
 
 /**
  * **WordpressController**
@@ -76,6 +76,48 @@ export class WordpressController {
     });
   }
 
+  /**
+   * Handles requests to retrieve paginated WordPress posts.
+   *
+   * Listens for the `GET_POSTS` message pattern and delegates the request
+   * to `WordpressService` using the supplied pagination and sorting parameters.
+   *
+   * @param pagination - Validated pagination and sorting options received
+   * through the message payload.
+   *
+   * @returns {Promise<GetPostsResponseWP>} The retrieved posts and their
+   * pagination metadata.
+   *
+   * @remarks
+   * - **Transport:** Uses NestJS microservice message handling through
+   *   `@MessagePattern()`.
+   * - **Message Pattern:** Responds to `WORDPRESS_PATTERNS.GET_POSTS`.
+   * - **Payload:** Receives pagination parameters through `@Payload()`.
+   * - **Delegation:** Forwards the payload directly to
+   *   `WordpressService.getPosts()`.
+   * - **Business Logic:** Does not perform pagination, sorting, or data
+   *   transformation itself; these responsibilities belong to the service.
+   * - **Error Handling:** Propagates errors rejected by the service to the
+   *   message handler's caller.
+   *
+   * @example
+   * // Message payload
+   * {
+   *   page: 1,
+   *   limit: 20,
+   *   orderBy: BaseOrderByEnum.updated_at,
+   *   sortBy: 'desc',
+   * }
+   *
+   * // Returns
+   * {
+   *   posts: [...],
+   *   pageInfo: {
+   *     total: 100,
+   *     totalPages: 5,
+   *   },
+   * }
+   */
   @MessagePattern(WORDPRESS_PATTERNS.GET_POSTS)
   getPosts(
     @Payload() pagination: PaginationSchemaType,
