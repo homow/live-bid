@@ -213,6 +213,53 @@ export class WordpressService implements OnModuleInit {
     }
   }
 
+  /**
+   * Executes an HTTP request against the configured WordPress service.
+   *
+   * Builds and sends either a GraphQL POST request or a WordPress REST API
+   * GET request according to the supplied action parameters.
+   *
+   * Handles common request configuration, authentication headers, timeout
+   * enforcement, network error logging, and application-level exception mapping.
+   *
+   * @param params - Request configuration describing the target endpoint,
+   * request action, operation name, and optional headers.
+   *
+   * @returns {Promise<Response>} The raw Fetch API response returned by WordPress.
+   *
+   * @throws {AppException} 504 — The WordPress request exceeded the configured timeout.
+   * @throws {AppException} 502 — The request failed due to a network or connection error.
+   *
+   * @remarks
+   * - **GraphQL Requests:** Uses HTTP POST against `gqlUrl` with a JSON body
+   *   containing `operationName`, `query`, and `variables`.
+   * - **REST Requests:** Uses HTTP GET against the path provided in the request
+   *   parameters.
+   * - **Authentication:** Includes the `X-LiveBid-Secret` header in every request.
+   * - **Content Type:** Sets the default `Content-Type` header to
+   *   `application/json`.
+   * - **Custom Headers:** Merges `extraHeaders` after the default headers.
+   *   Consequently, custom headers can override default values, including
+   *   the authentication secret.
+   * - **Timeout:** Applies a five-second timeout using `AbortSignal.timeout(5000)`.
+   * - **Network Errors:** Maps timeout failures to HTTP 504 and other fetch
+   *   failures to HTTP 502.
+   * - **HTTP Status Handling:** Returns the raw response without checking
+   *   `Response.ok`. HTTP status validation is delegated to `handleReqBody()`.
+   * - **Error Logging:** Logs the operation name and underlying fetch error
+   *   while exposing a sanitized application-level message.
+   *
+   * @example
+   * const response = await this.handleResponse({
+   *   action: 'gql',
+   *   operation: 'GetPost',
+   *   query: GET_POST,
+   *   variables: {
+   *     idType: PostIdTypeWP.SLUG,
+   *     id: 'getting-started',
+   *   },
+   * });
+   */
   async handleResponse(params: WordpressHandleResponseParams): Promise<Response> {
     let res: Response;
     let url: string;
