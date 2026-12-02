@@ -40,3 +40,7 @@ export const getPaginationWithOffsetSchema = <T extends z.ZodType<PaginationSche
     offset: args.limit * (args.page - 1),
   }));
 };
+
+export const PaginationSchemaWithOffset = getPaginationWithOffsetSchema(PaginationSchema);
+
+export type PaginationSchemaWithOffsetType = z.infer<typeof PaginationSchemaWithOffset>;

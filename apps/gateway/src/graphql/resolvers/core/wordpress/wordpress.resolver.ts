@@ -7,6 +7,9 @@ import {Args, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_MESSAGES} from "@live-bid/services/messages";
 import type {GetPostResponseService} from "@live-bid/services/types";
+import {BasePaginationInputs} from "@app/gateway/common/inputs";
+import {ZodPipe} from "@app/gateway/common/pipes";
+import {PaginationSchema, type PaginationSchemaType} from "@live-bid/contracts/schemas";
 
 /**
  * **WordpressResolver**
@@ -84,7 +87,14 @@ export class WordpressResolver {
 
   @Decorators.GetPostDecorators()
   @Query(() => String)
-  async posts() {
+  async posts(
+    @Args(
+      'input',
+      {type: () => BasePaginationInputs},
+      new ZodPipe(PaginationSchema)
+    ) pagination: PaginationSchemaType
+  ) {
+    console.log(pagination);
     const res = await firstValueFrom<unknown>(
       this.coreClient.send(
         WORDPRESS_MESSAGES.GET_POSTS,
