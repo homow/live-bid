@@ -1,23 +1,24 @@
 import type {
-  GetPostsResponseWP,
+  RequirePostsWP,
   GetPostResponseWP,
+  GetPostsResponseWP,
   GetPostVariablesWP,
   GetCommentsResponseWP,
   GetPostResponseService,
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
-  CreateCommentVariablesWP, RequirePostsWP,
+  CreateCommentVariablesWP,
 } from "@live-bid/services/types";
 
 import {GET_POST} from "./document";
 import {PinoLogger} from "nestjs-pino";
-import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {Injectable, OnModuleInit} from "@nestjs/common";
-import {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
-import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS} from "./wordpress.document";
-import {PaginationSchemaType} from "@live-bid/contracts/schemas";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
+import {PaginationSchemaType} from "@live-bid/contracts/schemas";
+import {AppException, throwNotFound} from "@live-bid/services/lib";
+import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS} from "./wordpress.document";
+import type {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 
 /**
  * Maximum number of records allowed in a single paginated request.
