@@ -301,64 +301,52 @@ export class WordpressService implements OnModuleInit {
   }
 
   /**
-   * **Execute a WordPress GraphQL request**
+   * Executes a WordPress GraphQL operation and returns its data payload.
    *
-   * Centralized HTTP request handler responsible for executing
-   * GraphQL operations against the configured WordPress endpoint.
+   * Sends the supplied GraphQL document and variables to the configured
+   * WordPress GraphQL endpoint. Validates the HTTP response body and checks
+   * for GraphQL-level errors before returning the `data` property.
    *
-   * Handles request authentication, timeout enforcement, HTTP response
-   * validation, JSON parsing, GraphQL error detection, and application-level
-   * exception mapping.
+   * @template TData - Expected shape of the GraphQL `data` payload.
    *
-   * @template TData - Expected GraphQL response data type.
-   *
-   * @param operation - GraphQL operation name used for logging
-   * and request identification.
+   * @param operation - GraphQL operation name used for request identification
+   * and logging.
    * @param query - GraphQL document string representing the operation.
-   * @param variables - GraphQL variables passed to the operation.
+   * @param variables - Variables supplied to the GraphQL operation.
    * Defaults to an empty object.
-   * @param extraHeaders - Additional HTTP headers merged into the
-   * default request headers. Defaults to an empty object.
+   * @param extraHeaders - Additional HTTP headers merged into the default
+   * request headers. Defaults to an empty object.
    *
-   * @returns {Promise<TData>} The validated `data` object returned
-   * by the WordPress GraphQL API.
+   * @returns {Promise<TData>} The validated `data` payload returned by WordPress.
    *
-   * @throws {AppException} 504 — WordPress request exceeded the
-   * configured timeout.
-   * @throws {AppException} 502 — Network failure or WordPress
-   * service unavailability.
-   * @throws {AppException} 502 — WordPress returned a non-successful
-   * HTTP status.
-   * @throws {AppException} 502 — Response body is not valid JSON.
-   * @throws {AppException} 502 — GraphQL returned errors or omitted
-   * the expected `data` object.
+   * @throws {AppException} 504 — The request exceeded the configured timeout.
+   * @throws {AppException} 502 — Network failure or WordPress service unavailability.
+   * @throws {AppException} 502 — WordPress returned an unsuccessful HTTP response.
+   * @throws {AppException} 502 — The response body contains invalid JSON.
+   * @throws {AppException} 502 — GraphQL returned errors or omitted the `data` payload.
    *
    * @remarks
-   * - **HTTP Method:** all operations are sent using HTTP POST.
-   * - **Authentication:** includes the `X-LiveBid-Secret` header.
-   * - **Content Type:** requests use `application/json`.
-   * - **Custom Headers:** `extraHeaders` are merged after default headers
-   * and can override them.
-   * - **Timeout:** uses `AbortSignal.timeout(5000)` to enforce a
-   * 5-second request timeout.
-   * - **Network Errors:** distinguishes timeout failures from other
-   * network-level failures.
-   * - **HTTP Errors:** maps all non-2xx responses to HTTP 502,
-   * regardless of the original WordPress status.
-   * - **Response Parsing:** rejects responses that cannot be parsed
-   * as JSON.
-   * - **GraphQL Errors:** explicitly checks the GraphQL `errors` array
-   * because GraphQL failures may still return HTTP 200.
-   * - **Error Exposure:** logs internal failure details while exposing
-   * sanitized application-level messages to callers.
+   * - **HTTP Method:** Executes GraphQL operations using HTTP POST.
+   * - **Request Delegation:** Uses `handleResponse()` to configure and execute
+   *   the HTTP request.
+   * - **Response Parsing:** Delegates HTTP status validation and JSON parsing
+   *   to `handleReqBody()`.
+   * - **GraphQL Validation:** Checks the `errors` array because GraphQL
+   *   operations can fail while still returning HTTP 200.
+   * - **Data Validation:** Rejects responses containing GraphQL errors or
+   *   a falsy `data` value.
+   * - **Return Value:** Returns only `body.data`, not the complete GraphQL
+   *   response envelope.
+   * - **Error Logging:** Logs GraphQL error messages internally while exposing
+   *   a sanitized `AppException` to callers.
    *
    * @example
-   * const data = await this.request<GetPostResponseWP["data"]>(
-   *   "GetPost",
+   * const data = await this.gqlRequest<GetPostResponseWP['data']>(
+   *   'GetPost',
    *   GET_POST,
    *   {
    *     idType: PostIdTypeWP.SLUG,
-   *     id: "getting-started",
+   *     id: 'getting-started',
    *   },
    * );
    */
