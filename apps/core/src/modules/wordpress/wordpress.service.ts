@@ -154,7 +154,39 @@ export class WordpressService implements OnModuleInit {
     }
   }
 
-  async handleReqBody<T>(res: Response, operation: string) {
+  /**
+   * Parses and validates a WordPress HTTP response body.
+   *
+   * Checks the HTTP response status and parses the response body as JSON.
+   * Converts unsuccessful HTTP responses and JSON parsing failures into
+   * sanitized application-level exceptions.
+   *
+   * @template T - Expected response body type.
+   *
+   * @param res - Fetch API response returned by the WordPress endpoint.
+   * @param operation - Operation name used for logging and error identification.
+   *
+   * @returns {Promise<T>} The parsed JSON response body.
+   *
+   * @throws {AppException} 502 — WordPress returned a non-successful HTTP response.
+   * @throws {AppException} 502 — Response body could not be parsed as valid JSON.
+   *
+   * @remarks
+   * - **HTTP Validation:** Checks `Response.ok` before attempting to parse the body.
+   * - **Status Mapping:** Maps all unsuccessful HTTP responses to HTTP 502 instead
+   *   of forwarding WordPress status codes to the application clients.
+   * - **JSON Parsing:** Uses the Fetch API's `Response.json()` method to parse
+   *   the response body.
+   * - **Error Logging:** Logs the operation name and internal HTTP or parsing
+   *   failure details.
+   * - **Error Exposure:** Returns sanitized error messages through `AppException`
+   *   without exposing WordPress response details to callers.
+   * - **GraphQL Handling:** Does not inspect GraphQL-specific fields such as
+   *   `errors` or `data`. Those checks are handled by `gqlRequest()`.
+   * - **Response Consumption:** The response body is consumed during JSON parsing
+   *   and cannot be read again afterward.
+   */
+  async handleReqBody<T>(res: Response, operation: string): Promise<T> {
     if (!res.ok) {
       // We don't pass WordPress's status through: a 403 from its gate would
       // look like an auth problem to our own clients.
