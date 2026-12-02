@@ -4,6 +4,7 @@ import {PostIdTypeWP} from "@live-bid/services/enums";
 import {MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import type {GetPostResponseService} from "@live-bid/services/types";
+import type {PaginationSchemaType} from "@live-bid/contracts/schemas";
 
 /**
  * **WordpressController**
@@ -76,7 +77,9 @@ export class WordpressController {
   }
 
   @MessagePattern(WORDPRESS_PATTERNS.GET_POSTS)
-  getPosts() {
-    return this.wordpressService.getPosts();
+  getPosts(
+    @Payload() pagination: PaginationSchemaType,
+  ) {
+    return this.wordpressService.getPosts(pagination);
   }
 }

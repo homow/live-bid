@@ -15,6 +15,8 @@ import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {Injectable, OnModuleInit} from "@nestjs/common";
 import {WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS} from "./wordpress.document";
+import {PaginationSchemaType} from "@live-bid/contracts/schemas";
+import {BaseOrderByEnum} from "@live-bid/contracts/enums";
 
 /**
  * Maximum number of records allowed in a single paginated request.
@@ -319,7 +321,7 @@ export class WordpressService implements OnModuleInit {
     const res = await this.handleResponse({
       operation,
       extraHeaders,
-      action:'http',
+      action: 'http',
       path: `${this.httpUrl}/${path}`,
     });
 
@@ -350,10 +352,12 @@ export class WordpressService implements OnModuleInit {
    *   first: 20,
    * });
    */
-  getPosts() {
+  getPosts({page, limit, orderBy, sortBy}: PaginationSchemaType) {
     const params = new URLSearchParams({
-      page: String(1),
-      per_page: String(1),
+      page: String(page),
+      per_page: String(limit),
+      orderby: String(orderBy === BaseOrderByEnum.updated_at ? 'modified' : 'date'),
+      order: String(sortBy),
     });
     const path = `livebid/v1/posts?${params.toString()}`;
 
