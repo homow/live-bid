@@ -1,4 +1,5 @@
 import type {
+  GetPostsResponseWP,
   GetPostResponseWP,
   GetPostVariablesWP,
   GetCommentsResponseWP,
@@ -352,7 +353,7 @@ export class WordpressService implements OnModuleInit {
    *   first: 20,
    * });
    */
-  getPosts({page, limit, orderBy, sortBy}: PaginationSchemaType) {
+  getPosts({page, limit, orderBy, sortBy}: PaginationSchemaType): Promise<GetPostsResponseWP[]> {
     const params = new URLSearchParams({
       page: String(page),
       per_page: String(limit),
@@ -361,7 +362,7 @@ export class WordpressService implements OnModuleInit {
     });
     const path = `livebid/v1/posts?${params.toString()}`;
 
-    return this.httpRequest(path, 'GetPosts', {});
+    return this.httpRequest<GetPostsResponseWP[]>(path, 'GetPosts', {});
   }
 
   /**

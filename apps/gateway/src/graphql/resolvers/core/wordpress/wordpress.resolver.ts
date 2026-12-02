@@ -6,7 +6,7 @@ import {ClientProxy} from "@nestjs/microservices";
 import {Args, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import type {GetPostResponseService} from "@live-bid/services/types";
+import {GetPostResponseService, GetPostsResponseWP} from "@live-bid/services/types";
 import {BasePaginationInputs} from "@app/gateway/common/inputs";
 import {ZodPipe} from "@app/gateway/common/pipes";
 import {PaginationSchema, type PaginationSchemaType} from "@live-bid/contracts/schemas";
@@ -86,23 +86,19 @@ export class WordpressResolver {
   }
 
   @Decorators.GetPostDecorators()
-  @Query(() => String)
-  async posts(
+  @Query(() => [Outputs.GetPostsOutput])
+  posts(
     @Args(
       'input',
       {type: () => BasePaginationInputs},
       new ZodPipe(PaginationSchema)
     ) pagination: PaginationSchemaType
-  ) {
-    const res = await firstValueFrom<unknown>(
+  ): Promise<Outputs.GetPostsOutput[]> {
+    return firstValueFrom<GetPostsResponseWP[]>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_POSTS,
         pagination satisfies PaginationSchemaType
       )
     );
-
-    console.dir(res, {depth: null});
-
-    return '';
   }
 }

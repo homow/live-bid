@@ -1,7 +1,15 @@
-import type {PostWP} from '../../posts';
-import type {ConnectionWP} from '../../common';
-import type {GraphQLResponseWP} from '../graphql-response.type';
+import type {RequirePostWP} from "./get-post-response.type";
 
-export type GetPostsResponseWP = GraphQLResponseWP<{
-  posts: ConnectionWP<PostWP> | null;
-}>;
+export type GetPostsResponseWP = Pick<RequirePostWP,
+  | 'databaseId'
+  | 'slug'
+  | 'title'
+  | 'date'
+  | 'featuredImage'
+  | 'excerpt'
+  | 'categories'
+  | 'readingTime'
+  | 'commentCount'
+  | 'author'
+  | 'tags'
+>;

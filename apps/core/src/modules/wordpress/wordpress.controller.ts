@@ -3,7 +3,7 @@ import {WordpressService} from "./wordpress.service";
 import {PostIdTypeWP} from "@live-bid/services/enums";
 import {MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import type {GetPostResponseService} from "@live-bid/services/types";
+import {GetPostResponseService, GetPostsResponseWP} from "@live-bid/services/types";
 import type {PaginationSchemaType} from "@live-bid/contracts/schemas";
 
 /**
@@ -79,7 +79,7 @@ export class WordpressController {
   @MessagePattern(WORDPRESS_PATTERNS.GET_POSTS)
   getPosts(
     @Payload() pagination: PaginationSchemaType,
-  ) {
+  ): Promise<GetPostsResponseWP[]> {
     return this.wordpressService.getPosts(pagination);
   }
 }

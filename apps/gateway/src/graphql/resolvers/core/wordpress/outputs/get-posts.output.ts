@@ -33,4 +33,7 @@ export class GetPostsOutput {
 
   @Field(() => PostAuthorOutputWP, {nullable: true})
   author: NullOrData<PostAuthorOutputWP>;
+
+  @Field(() => PostNodesOutputWP, {nullable: true})
+  tags: NullOrData<PostNodesOutputWP>;
 }
