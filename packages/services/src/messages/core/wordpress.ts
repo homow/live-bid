@@ -1,4 +1,4 @@
-export const WORDPRESS_MESSAGES = {
+export const WORDPRESS_PATTERNS = {
   GET_POST: 'wordpress.get_post',
   GET_POSTS: 'wordpress.get_posts',
   GET_COMMENTS: 'wordpress.get_comments',

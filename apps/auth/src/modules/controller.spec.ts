@@ -5,7 +5,7 @@ import {PATTERN_METADATA} from "@nestjs/microservices/constants";
 import {AuthController} from "./auth/auth.controller";
 import {UsersController} from "./users/users.controller";
 import {RolesController} from "./roles/roles.controller";
-import {AUTH_PATTERNS, ROLES_MESSAGES, USERS_PATTERNS} from "@live-bid/services/messages";
+import {AUTH_PATTERNS, ROLES_PATTERNS, USERS_PATTERNS} from "@live-bid/services/messages";
 
 /**
  * The controllers are supposed to be thin: pick the right pieces out of the
@@ -145,6 +145,6 @@ describe("RolesController", () => {
 
   it("listens for the modify-role pattern", () => {
     // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(patternOf(RolesController.prototype.modifyRole)).toEqual([ROLES_MESSAGES.MODIFY_ROLE]);
+    expect(patternOf(RolesController.prototype.modifyRole)).toEqual([ROLES_PATTERNS.MODIFY_ROLE]);
   });
 });

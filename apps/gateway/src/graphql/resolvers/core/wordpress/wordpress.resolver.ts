@@ -5,7 +5,7 @@ import * as Decorators from './decorators';
 import {ClientProxy} from "@nestjs/microservices";
 import {Args, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
-import {WORDPRESS_MESSAGES} from "@live-bid/services/messages";
+import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import type {GetPostResponseService} from "@live-bid/services/types";
 import {BasePaginationInputs} from "@app/gateway/common/inputs";
 import {ZodPipe} from "@app/gateway/common/pipes";
@@ -79,7 +79,7 @@ export class WordpressResolver {
   ): Promise<Outputs.GetPostOutput> {
     return firstValueFrom<GetPostResponseService>(
       this.coreClient.send(
-        WORDPRESS_MESSAGES.GET_POST,
+        WORDPRESS_PATTERNS.GET_POST,
         slug,
       )
     );
@@ -94,11 +94,10 @@ export class WordpressResolver {
       new ZodPipe(PaginationSchema)
     ) pagination: PaginationSchemaType
   ) {
-    console.log(pagination);
     const res = await firstValueFrom<unknown>(
       this.coreClient.send(
-        WORDPRESS_MESSAGES.GET_POSTS,
-        ''
+        WORDPRESS_PATTERNS.GET_POSTS,
+        pagination satisfies PaginationSchemaType
       )
     );
 

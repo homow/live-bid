@@ -2,7 +2,7 @@ import {Controller} from "@nestjs/common";
 import {WordpressService} from "./wordpress.service";
 import {PostIdTypeWP} from "@live-bid/services/enums";
 import {MessagePattern, Payload} from "@nestjs/microservices";
-import {WORDPRESS_MESSAGES} from "@live-bid/services/messages";
+import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import type {GetPostResponseService} from "@live-bid/services/types";
 
 /**
@@ -65,7 +65,7 @@ export class WordpressController {
    *   id: "getting-started",
    * });
    */
-  @MessagePattern(WORDPRESS_MESSAGES.GET_POST)
+  @MessagePattern(WORDPRESS_PATTERNS.GET_POST)
   getPost(
     @Payload() slug: string,
   ): Promise<GetPostResponseService> {
@@ -75,7 +75,7 @@ export class WordpressController {
     });
   }
 
-  @MessagePattern(WORDPRESS_MESSAGES.GET_POSTS)
+  @MessagePattern(WORDPRESS_PATTERNS.GET_POSTS)
   getPosts() {
     return this.wordpressService.getPosts();
   }
