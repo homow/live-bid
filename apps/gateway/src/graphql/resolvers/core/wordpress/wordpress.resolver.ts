@@ -15,23 +15,30 @@ import {PaginationSchema, type PaginationSchemaType} from "@live-bid/contracts/s
  * **WordpressResolver**
  *
  * GraphQL resolver for WordPress content operations.
+ *
  * Acts as the gateway between GraphQL clients and the Core microservice,
  * delegating WordPress-related queries through the NestJS `ClientProxy`
  * transport.
  *
  * @remarks
- * - **Transport:** communicates with the Core microservice using `ClientProxy.send()`.
- * - **Message Routing:** uses `WORDPRESS_MESSAGES` to identify the target operation.
- * - **Response Handling:** converts the returned RxJS Observable into a Promise
- *   using `firstValueFrom()`.
- * - **Separation of Concerns:** contains no direct WordPress API communication
- *   or content-fetching logic; those responsibilities belong to the Core service.
+ * - **Transport:** Communicates with the Core microservice using
+ *   `ClientProxy.send()`.
+ * - **Message Routing:** Uses `WORDPRESS_PATTERNS` to identify the
+ *   target WordPress operation.
+ * - **Response Handling:** Converts the returned RxJS Observables into
+ *   Promises using `firstValueFrom()`.
+ * - **Input Validation:** Validates pagination and sorting arguments
+ *   using `PaginationSchema` through `ZodPipe`.
+ * - **Separation of Concerns:** Contains no direct WordPress API
+ *   communication or content-fetching logic; those responsibilities
+ *   belong to the Core service.
  *
  * ### Exposed queries
  *
  * | Query | Arguments | Description |
  * |---|---|---|
  * | `post` | `slug: String` | Retrieves a WordPress post by its slug. |
+ * | `posts` | `input: BasePaginationInputs` | Retrieves paginated WordPress posts with sorting options. |
  *
  * @example
  * query GetPost {
@@ -39,6 +46,25 @@ import {PaginationSchema, type PaginationSchemaType} from "@live-bid/contracts/s
  *     id
  *     title
  *     content
+ *   }
+ * }
+ *
+ * @example
+ * query GetPosts {
+ *   posts(input: {
+ *     page: 1
+ *     limit: 20
+ *     orderBy: updated_at
+ *     sortBy: desc
+ *   }) {
+ *     posts {
+ *       id
+ *       title
+ *     }
+ *     pageInfo {
+ *       total
+ *       totalPages
+ *     }
  *   }
  * }
  */
@@ -85,6 +111,62 @@ export class WordpressResolver {
     );
   }
 
+  /**
+   * Retrieves paginated WordPress posts through the GraphQL API.
+   *
+   * Exposes the `posts` GraphQL query and forwards the validated pagination
+   * parameters to the WordPress microservice using the configured message
+   * pattern. The microservice response is converted from an Observable
+   * into a Promise before being returned to the GraphQL client.
+   *
+   * @param pagination - Pagination and sorting options received from the
+   * GraphQL `input` argument.
+   *
+   * @returns {Promise<Outputs.GetPostsOutput>} The paginated posts and
+   * their pagination metadata.
+   *
+   * @remarks
+   * - **Transport:** Exposes a GraphQL query through NestJS code-first
+   *   GraphQL using `@Query()`.
+   * - **Input:** Receives pagination parameters through the `input`
+   *   argument, whose GraphQL type is `BasePaginationInputs`.
+   * - **Validation:** Applies `PaginationSchema` through `ZodPipe`
+   *   before the resolver executes.
+   * - **Authorization and Policies:** Applies the guards, interceptors,
+   *   or other behavior configured by `GetPostDecorators()`.
+   * - **Microservice Communication:** Sends the pagination payload to
+   *   the WordPress microservice using `WORDPRESS_PATTERNS.GET_POSTS`.
+   * - **Observable Handling:** Uses `firstValueFrom()` to convert the
+   *   microservice response Observable into a Promise.
+   * - **Type Compatibility:** Uses `satisfies PaginationSchemaType`
+   *   to verify the payload's compile-time compatibility without
+   *   changing its inferred type.
+   * - **Business Logic:** Does not retrieve or paginate posts directly;
+   *   these responsibilities are delegated to the WordPress service.
+   * - **Error Propagation:** Does not catch errors locally. Validation
+   *   failures and errors from the microservice propagate to the
+   *   GraphQL execution layer.
+   *
+   * @example
+   * // GraphQL query
+   * query {
+   *   posts(input: {
+   *     page: 1
+   *     limit: 20
+   *     orderBy: updated_at
+   *     sortBy: desc
+   *   }) {
+   *     posts {
+   *       id
+   *       title
+   *     }
+   *     pageInfo {
+   *       total
+   *       totalPages
+   *     }
+   *   }
+   * }
+   */
   @Decorators.GetPostDecorators()
   @Query(() => Outputs.GetPostsOutput)
   posts(
