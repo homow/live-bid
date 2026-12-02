@@ -1,11 +1,11 @@
 import {Field, Int, ObjectType} from "@nestjs/graphql";
-import type {NullOrData} from "@live-bid/services/types";
-import {PostAuthorOutputWP, PostFeaturedImageOutputWP, PostNodesOutputWP} from "@live-bid/services/common";
+import type {GetPostsResponseWP, NullOrData} from "@live-bid/services/types";
+import {BasePageInfoOutputWP, PostAuthorOutputWP, PostFeaturedImageOutputWP, PostNodesOutputWP} from "@live-bid/services/common";
 
 @ObjectType()
-export class GetPostsOutput {
-  @Field(() => Int, {nullable: true})
-  databaseId: number | null;
+class GetPostsResponseOutput {
+  @Field(() => Int)
+  databaseId: number;
 
   @Field(() => String, {nullable: true})
   slug: string | null;
@@ -36,4 +36,13 @@ export class GetPostsOutput {
 
   @Field(() => PostNodesOutputWP, {nullable: true})
   tags: NullOrData<PostNodesOutputWP>;
+}
+
+@ObjectType()
+export class GetPostsOutput implements GetPostsResponseWP {
+  @Field(() => [GetPostsResponseOutput])
+  posts: GetPostsResponseOutput[];
+
+  @Field(() => BasePageInfoOutputWP)
+  pageInfo: BasePageInfoOutputWP;
 }

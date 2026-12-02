@@ -19,11 +19,11 @@ export class PostFeaturedImageNodeOutputWP {
   altText: NullOrData<string>;
 
   @Field(() => PostFeaturedImageMediaDetailsOutputWP, {nullable: true})
-  mediaDetails: NullOrData<PostFeaturedImageMediaDetailsOutputWP>;
+  mediaDetails: PostFeaturedImageMediaDetailsOutputWP;
 }
 
 @ObjectType()
 export class PostFeaturedImageOutputWP {
-  @Field(() => PostFeaturedImageNodeOutputWP, {nullable: true})
-  node: NullOrData<PostFeaturedImageNodeOutputWP>;
+  @Field(() => PostFeaturedImageNodeOutputWP)
+  node: PostFeaturedImageNodeOutputWP;
 }

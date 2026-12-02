@@ -7,7 +7,7 @@ import type {
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
-  CreateCommentVariablesWP,
+  CreateCommentVariablesWP, RequirePostsWP,
 } from "@live-bid/services/types";
 
 import {GET_POST} from "./document";
@@ -314,10 +314,11 @@ export class WordpressService implements OnModuleInit {
     return body.data;
   }
 
-  private async httpRequest<TData>(
+  private async httpRequest<TData, THeader extends Record<string, unknown>>(
     path: string,
     operation: WordpressHttpOperation,
     extraHeaders: Record<string, string> = {},
+    getHeaders: string[] = [],
   ) {
     const res = await this.handleResponse({
       operation,
@@ -326,7 +327,20 @@ export class WordpressService implements OnModuleInit {
       path: `${this.httpUrl}/${path}`,
     });
 
-    return await this.handleReqBody<TData>(res, operation);
+    const headers: Partial<THeader> = {};
+
+    if (getHeaders.length) {
+      getHeaders.forEach((h) => {
+        headers[h as keyof THeader] = res.headers.get(h) as THeader[keyof THeader];
+      });
+    }
+
+    const body = await this.handleReqBody<TData>(res, operation);
+
+    return {
+      body,
+      headers,
+    };
   }
 
   /**
@@ -353,7 +367,7 @@ export class WordpressService implements OnModuleInit {
    *   first: 20,
    * });
    */
-  getPosts({page, limit, orderBy, sortBy}: PaginationSchemaType): Promise<GetPostsResponseWP[]> {
+  async getPosts({page, limit, orderBy, sortBy}: PaginationSchemaType): Promise<GetPostsResponseWP> {
     const params = new URLSearchParams({
       page: String(page),
       per_page: String(limit),
@@ -362,7 +376,26 @@ export class WordpressService implements OnModuleInit {
     });
     const path = `livebid/v1/posts?${params.toString()}`;
 
-    return this.httpRequest<GetPostsResponseWP[]>(path, 'GetPosts', {});
+    const data = await this.httpRequest<
+      RequirePostsWP[],
+      {
+        'x-wp-total': number | string;
+        'x-wp-totalpages': number | string;
+      }
+    >(
+      path,
+      'GetPosts',
+      {},
+      ['x-wp-total', 'x-wp-totalpages']
+    );
+
+    return {
+      posts: data.body,
+      pageInfo: {
+        total: Number(data.headers["x-wp-total"] ?? 0),
+        totalPages: Number(data.headers["x-wp-totalpages"] ?? 0)
+      }
+    };
   }
 
   /**

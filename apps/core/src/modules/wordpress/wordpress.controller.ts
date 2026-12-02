@@ -79,7 +79,7 @@ export class WordpressController {
   @MessagePattern(WORDPRESS_PATTERNS.GET_POSTS)
   getPosts(
     @Payload() pagination: PaginationSchemaType,
-  ): Promise<GetPostsResponseWP[]> {
+  ): Promise<GetPostsResponseWP> {
     return this.wordpressService.getPosts(pagination);
   }
 }

@@ -86,15 +86,15 @@ export class WordpressResolver {
   }
 
   @Decorators.GetPostDecorators()
-  @Query(() => [Outputs.GetPostsOutput])
+  @Query(() => Outputs.GetPostsOutput)
   posts(
     @Args(
       'input',
       {type: () => BasePaginationInputs},
       new ZodPipe(PaginationSchema)
     ) pagination: PaginationSchemaType
-  ): Promise<Outputs.GetPostsOutput[]> {
-    return firstValueFrom<GetPostsResponseWP[]>(
+  ): Promise<Outputs.GetPostsOutput> {
+    return firstValueFrom<GetPostsResponseWP>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_POSTS,
         pagination satisfies PaginationSchemaType

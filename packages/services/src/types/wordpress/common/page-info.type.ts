@@ -4,3 +4,8 @@ export interface PageInfoWP {
   hasPreviousPage: boolean;
   startCursor: string | null;
 }
+
+export interface HttpPageInfoWP {
+  total: number;
+  totalPages: number;
+}

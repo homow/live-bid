@@ -3,8 +3,8 @@ import {Field, Int, ObjectType} from "@nestjs/graphql";
 
 @ObjectType()
 export class PostNodesItemOutputWP {
-  @Field(() => Int, {nullable: true})
-  databaseId: NullOrData<number>;
+  @Field(() => Int)
+  databaseId: number;
 
   @Field(() => String, {nullable: true})
   name: NullOrData<string>;

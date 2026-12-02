@@ -21,8 +21,8 @@ export class PostAuthorNodeOutputWP {
   @Field(() => String, {nullable: true})
   lastName: NullOrData<string>;
 
-  @Field(() => PostAvatarOutputWP, {nullable: true})
-  avatar: NullOrData<PostAvatarOutputWP>;
+  @Field(() => PostAvatarOutputWP)
+  avatar: PostAvatarOutputWP;
 }
 
 @ObjectType()

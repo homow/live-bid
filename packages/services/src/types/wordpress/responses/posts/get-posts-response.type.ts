@@ -1,6 +1,7 @@
+import type {HttpPageInfoWP} from "../../common";
 import type {RequirePostWP} from "./get-post-response.type";
 
-export type GetPostsResponseWP = Pick<RequirePostWP,
+export type RequirePostsWP = Pick<RequirePostWP,
   | 'databaseId'
   | 'slug'
   | 'title'
@@ -13,3 +14,8 @@ export type GetPostsResponseWP = Pick<RequirePostWP,
   | 'author'
   | 'tags'
 >;
+
+export interface GetPostsResponseWP {
+  posts: RequirePostsWP[];
+  pageInfo: HttpPageInfoWP;
+}
