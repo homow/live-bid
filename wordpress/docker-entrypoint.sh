@@ -135,11 +135,14 @@ if [ "$db_ready" -eq 1 ]; then
   # itself is not downgraded.
   for plugin in "${REQUIRED_PLUGINS[@]}"; do
     baked="plugins/$plugin"
-    if [ ! -e "$WP_PATH/wp-content/$baked" ] && [ -e "/usr/src/wordpress/wp-content/$baked" ]; then
-      echo "Restoring baked-in $baked (missing from the webroot)..."
-      mkdir -p "$WP_PATH/wp-content/plugins"
-      cp -a "/usr/src/wordpress/wp-content/$baked" "$WP_PATH/wp-content/$baked"
-      chown -R "$WP_USER":"$WP_USER" "$WP_PATH/wp-content/$baked"
+    source="/usr/src/wordpress/wp-content/$baked"
+    target="$WP_PATH/wp-content/$baked"
+
+    if [ -d "$source" ] && ! wp_as_user plugin is-installed "$plugin"; then
+      echo "Restoring baked-in $baked (missing or incomplete in the webroot)..."
+      mkdir -p "$target"
+      cp -an "$source/." "$target/"
+      chown -R "$WP_USER":"$WP_USER" "$target"
     fi
   done
 

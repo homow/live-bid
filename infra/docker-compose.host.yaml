@@ -103,7 +103,7 @@ services:
     ports:
       - "8080:80"
     healthcheck:
-      test: [ "CMD-SHELL", "curl -sf http://localhost/wp-json/ && runuser -u www-data -- wp core is-installed --path=/var/www/html || exit 1" ]
+      test: [ "CMD-SHELL", "curl -fsS http://localhost/ -o /dev/null && runuser -u www-data -- wp core is-installed --path=/var/www/html || exit 1" ]
       interval: 15s
       timeout: 5s
       retries: 5
