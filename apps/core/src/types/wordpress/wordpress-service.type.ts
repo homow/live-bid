@@ -28,3 +28,8 @@ export type WordpressHandleResponseParams = (
   ) & {
   extraHeaders?: Record<string, string>;
 };
+
+export interface HttpRequestResponseService<TData, THeader extends Record<string, unknown>> {
+  body: TData;
+  headers: Partial<THeader>;
+}

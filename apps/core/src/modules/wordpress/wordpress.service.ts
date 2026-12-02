@@ -14,7 +14,7 @@ import {GET_POST} from "./document";
 import {PinoLogger} from "nestjs-pino";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {Injectable, OnModuleInit} from "@nestjs/common";
-import {WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
+import {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS} from "./wordpress.document";
 import {PaginationSchemaType} from "@live-bid/contracts/schemas";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
@@ -381,12 +381,67 @@ export class WordpressService implements OnModuleInit {
     return body.data;
   }
 
+  /**
+   * Executes a WordPress REST API GET request and optionally extracts response headers.
+   *
+   * Sends a GET request to the configured WordPress REST endpoint, parses
+   * the response body as JSON, and collects the requested HTTP response
+   * headers into a typed object.
+   *
+   * @template TData - Expected JSON response body type.
+   * @template THeader - Shape of the response headers to extract.
+   *
+   * @param path - Relative REST API path appended to the configured HTTP base URL.
+   * @param operation - Operation identifier used for logging and error reporting.
+   * @param extraHeaders - Additional HTTP request headers.
+   * Defaults to an empty object.
+   * @param getHeaders - Names of response headers to extract.
+   * Defaults to an empty array.
+   *
+   * @returns {Promise<{ body: TData; headers: Partial<THeader> }>}
+   * An object containing the parsed response body and the requested response headers.
+   *
+   * @throws {AppException} 504 — The request exceeded the configured timeout.
+   * @throws {AppException} 502 — Network failure or WordPress service unavailability.
+   * @throws {AppException} 502 — WordPress returned an unsuccessful HTTP response.
+   * @throws {AppException} 502 — The response body contains invalid JSON.
+   *
+   * @remarks
+   * - **HTTP Method:** Executes requests using HTTP GET through `handleResponse()`.
+   * - **URL Construction:** Appends the supplied path to the configured
+   *   `httpUrl` base URL.
+   * - **Request Headers:** Forwards optional custom headers to `handleResponse()`.
+   * - **Response Parsing:** Delegates HTTP status validation and JSON parsing
+   *   to `handleReqBody()`.
+   * - **Header Extraction:** Reads only the header names provided through
+   *   `getHeaders` using `Response.headers.get()`.
+   * - **Missing Headers:** Headers that are not present in the response
+   *   are represented by `null` values.
+   * - **Header Typing:** Uses `Partial<THeader>` because only explicitly
+   *   requested headers are populated.
+   * - **Response Structure:** Returns the parsed JSON body and extracted
+   *   headers separately.
+   *
+   * @example
+   * const result = await this.httpRequest<
+   *   RequirePostsWP[],
+   *   {
+   *     'x-wp-total': string | null;
+   *     'x-wp-totalpages': string | null;
+   *   }
+   * >(
+   *   'livebid/v1/posts?page=1&per_page=10',
+   *   'GetPosts',
+   *   {},
+   *   ['x-wp-total', 'x-wp-totalpages'],
+   * );
+   */
   private async httpRequest<TData, THeader extends Record<string, unknown>>(
     path: string,
     operation: WordpressHttpOperation,
     extraHeaders: Record<string, string> = {},
     getHeaders: string[] = [],
-  ) {
+  ): Promise<HttpRequestResponseService<TData, Partial<THeader>>> {
     const res = await this.handleResponse({
       operation,
       extraHeaders,
