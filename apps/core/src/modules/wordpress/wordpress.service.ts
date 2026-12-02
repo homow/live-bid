@@ -466,28 +466,44 @@ export class WordpressService implements OnModuleInit {
   }
 
   /**
-   * **Retrieve paginated WordPress posts**
+   * Retrieves a paginated collection of WordPress posts.
    *
-   * Fetches a collection of WordPress posts using the `GetPosts`
-   * GraphQL operation.
+   * Fetches posts through the custom WordPress REST API endpoint and maps
+   * the returned pagination headers into the application's page information
+   * structure.
    *
-   * and optional post filtering.
+   * @param pagination - Pagination and sorting options.
+   * Includes the requested page, page size, ordering field, and sort direction.
    *
-   * containing the requested WordPress posts.
+   * @returns {Promise<GetPostsResponseWP>} An object containing the retrieved
+   * posts and pagination metadata.
    *
    * @remarks
-   * - Normalizes the requested page size using `pageSize()`.
-   * - Defaults to `DEFAULT_PAGE_SIZE` when `first` is missing or invalid.
-   * - Limits the maximum number of returned posts to `MAX_PAGE_SIZE`.
-   * - Applies descending publication-date ordering (`DATE`).
-   * - Allows caller-provided `where` properties to override the
-   * default ordering configuration.
-   * - Executes the request through the centralized `request()` method.
+   * - **Endpoint:** Uses the `livebid/v1/posts` WordPress REST API endpoint.
+   * - **Pagination:** Maps `page` and `limit` to the `page` and `per_page`
+   *   query parameters.
+   * - **Sorting:** Maps `updated_at` to the WordPress `modified` ordering field.
+   *   Other ordering values are mapped to `date`.
+   * - **Sort Direction:** Forwards `sortBy` as the WordPress `order` parameter.
+   * - **Query Encoding:** Uses `URLSearchParams` to encode the request parameters.
+   * - **Response Body:** Returns the posts received from the REST API.
+   * - **Pagination Metadata:** Reads `x-wp-total` and `x-wp-totalpages`
+   *   from the HTTP response headers and converts their values to numbers.
+   * - **Missing Headers:** Defaults missing pagination header values to zero.
+   * - **Request Delegation:** Uses `httpRequest()` for HTTP execution,
+   *   response parsing, and pagination header extraction.
    *
    * @example
-   * const posts = await wordpressService.getPosts({
-   *   first: 20,
+   * const result = await wordpressService.getPosts({
+   *   page: 1,
+   *   limit: 20,
+   *   orderBy: BaseOrderByEnum.updated_at,
+   *   sortBy: 'desc',
    * });
+   *
+   * // result.posts
+   * // result.pageInfo.total
+   * // result.pageInfo.totalPages
    */
   async getPosts({page, limit, orderBy, sortBy}: PaginationSchemaType): Promise<GetPostsResponseWP> {
     const params = new URLSearchParams({
