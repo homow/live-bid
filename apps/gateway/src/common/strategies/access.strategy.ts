@@ -1,8 +1,8 @@
 import type {Request} from "express";
 import {Injectable} from "@nestjs/common";
-import {ConfigService} from "@nestjs/config";
 import {Strategy, ExtractJwt} from "passport-jwt";
 import {PassportStrategy} from "@nestjs/passport";
+import {ConfigService} from "@app/gateway/common/modules";
 import {ACCESS_TOKEN_NAME} from "@live-bid/services/names";
 import {GatewayException} from "@app/gateway/common/filters";
 import type {AccessTokenPayload, UserAccess} from "@live-bid/services/types";
@@ -12,7 +12,7 @@ export const ACCESS_STRATEGY_NAME = "jwt-access";
 @Injectable()
 export class AccessStrategy extends PassportStrategy(Strategy, ACCESS_STRATEGY_NAME) {
   constructor(readonly config: ConfigService) {
-    const secretOrKey = config.get<string>("JWT_SECRET");
+    const secretOrKey = config.auth.jwtSecret;
 
     if (!secretOrKey) {
       throw new GatewayException({

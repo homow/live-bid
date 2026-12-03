@@ -1,6 +1,6 @@
 import {Module} from "@nestjs/common";
 import * as Resolvers from "./resolvers";
-import {ConfigService} from "@nestjs/config";
+import {ConfigService} from "@app/gateway/common/modules";
 import {ClientsModule, Transport} from "@nestjs/microservices";
 import {AUTH_SERVICE_NAME, CORE_SERVICE_NAME} from "@live-bid/services/names";
 
@@ -14,8 +14,8 @@ import {AUTH_SERVICE_NAME, CORE_SERVICE_NAME} from "@live-bid/services/names";
         useFactory: (config: ConfigService) => ({
           transport: Transport.REDIS,
           options: {
-            host: config.get<string>("REDIS_HOST"),
-            port: Number(config.get<string>("REDIS_PORT") || 6379),
+            host: config.redis.host,
+            port: config.redis.port,
             retryAttempts: 5,
             retryDelay: 1000,
             retryStrategy: (): number => 1000
@@ -29,8 +29,8 @@ import {AUTH_SERVICE_NAME, CORE_SERVICE_NAME} from "@live-bid/services/names";
         useFactory: (config: ConfigService) => ({
           transport: Transport.REDIS,
           options: {
-            host: config.get<string>("REDIS_HOST"),
-            port: Number(config.get<string>("REDIS_PORT") || 6379),
+            host: config.redis.host,
+            port: config.redis.port,
             retryAttempts: 5,
             retryDelay: 1000,
             retryStrategy: (): number => 1000

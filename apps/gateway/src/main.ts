@@ -5,13 +5,11 @@ import {AppModule} from './app.module';
 import {NestFactory} from '@nestjs/core';
 import cookieParser from "cookie-parser";
 import {VersioningType} from "@nestjs/common";
+import {ConfigService} from "@app/gateway/common/modules";
 import {NestExpressApplication} from "@nestjs/platform-express";
 import {catchBootstraps, thenBootstraps} from "@live-bid/services/bootstrap";
 
-const HOST: string = process.env.HOST || '0.0.0.0';
 const PORT: number = Number(process.env.PORT || 3001);
-const BASE_URL: string = process.env.BASE_URL || 'api';
-const API_VERSION: string = process.env.API_VERSION || '1';
 const isProduction: boolean = process.env.NODE_ENV === 'production';
 
 async function bootstrap(): Promise<void> {
@@ -22,10 +20,12 @@ async function bootstrap(): Promise<void> {
     bufferLogs: true,
   });
 
-  app.setGlobalPrefix(BASE_URL);
+  const config = app.get(ConfigService);
+
+  app.setGlobalPrefix(config.app.baseUrl);
   app.enableVersioning({
     type: VersioningType.URI,
-    defaultVersion: API_VERSION
+    defaultVersion: config.app.apiVersion
   });
 
   app.enableShutdownHooks();
@@ -40,12 +40,10 @@ async function bootstrap(): Promise<void> {
   }));
   app.enableCors({
     credentials: true,
-    origin: isProduction
-      ? process.env.APP_URL
-      : process.env.APP_URL || 'http://localhost:3000',
+    origin: config.app.clientUrl,
   });
 
-  await app.listen(PORT, HOST);
+  await app.listen(PORT, config.app.host);
 }
 
 bootstrap()

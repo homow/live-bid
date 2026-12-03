@@ -5,16 +5,17 @@ import {AppController} from './app.controller';
 import {PassportModule} from "@nestjs/passport";
 import {ApolloDriverConfig} from "@nestjs/apollo";
 import {ThrottlerModule} from "@nestjs/throttler";
-import {loggerConfig} from "@live-bid/services/lib";
 import {CacheModule} from "@live-bid/services/cache";
+import {NodeEnvEnum} from "@live-bid/contracts/enums";
 import {GraphqlExceptionFilter} from "./common/filters";
-import {ConfigModule} from "@app/gateway/common/modules";
+import {createLoggerConfig} from "@live-bid/services/lib";
 import {AccessStrategy} from "@app/gateway/common/strategies";
 import {APP_FILTER, APP_GUARD, APP_INTERCEPTOR} from "@nestjs/core";
 import {AppGraphQLModule} from "@app/gateway/graphql/graphql.module";
+import {ConfigModule, ConfigService} from "@app/gateway/common/modules";
 import {CacheableInterceptor, CacheEvictInterceptor} from "./common/interceptors";
 import {AccessTokenGuard, GraphqlThrottleGuard, RoleGuard} from "./common/guards";
-import {ComplexityCustom, graphqlConfigs, throttlerConfig} from "@app/gateway/lib/configs";
+import {ComplexityCustom, createGraphqlConfigs, createThrottlerConfig} from "@app/gateway/lib/configs";
 
 @Module({
   imports: [
@@ -25,16 +26,29 @@ import {ComplexityCustom, graphqlConfigs, throttlerConfig} from "@app/gateway/li
     PassportModule,
 
     // Logger Config
-    LoggerModule.forRoot(process.env.NODE_ENV !== "production"
-      ? loggerConfig
-      : undefined
-    ),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      imports: [ConfigModule],
+      useFactory: (config: ConfigService) => {
+        const nodeEnv = config.app.nodeEnv;
+        if (nodeEnv === NodeEnvEnum.production) return {};
+        return createLoggerConfig(nodeEnv);
+      }
+    }),
 
     // GraphQL Configs
-    GraphQLModule.forRoot<ApolloDriverConfig>(graphqlConfigs),
+    GraphQLModule.forRootAsync<ApolloDriverConfig>({
+      inject: [ConfigService],
+      imports: [ConfigModule],
+      useFactory: (config: ConfigService) => createGraphqlConfigs(config),
+    }),
 
     // Throttle Config for Limits
-    ThrottlerModule.forRoot(throttlerConfig),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      imports: [ConfigModule],
+      useFactory: (config: ConfigService) => createThrottlerConfig(config),
+    }),
 
     // Cache Module
     CacheModule,

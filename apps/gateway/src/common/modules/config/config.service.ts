@@ -15,8 +15,8 @@ export class ConfigService {
       baseUrl: this.config.get('BASE_URL', {infer: true}),
       apiVersion: this.config.get('API_VERSION', {infer: true}),
       nodeEnv: this.config.get('NODE_ENV', {infer: true}),
-      url: this.config.get('APP_URL', {infer: true}),
       name: this.config.get('APPLICATION_NAME', {infer: true}),
+      clientUrl: this.config.get('CLIENT_URL', {infer: true}),
     };
   }
 
