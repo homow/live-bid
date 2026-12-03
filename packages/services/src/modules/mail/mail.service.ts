@@ -1,7 +1,7 @@
 import {PinoLogger} from "nestjs-pino";
-import {Injectable} from '@nestjs/common';
-import {ConfigService} from "@nestjs/config";
+import {Inject, Injectable} from '@nestjs/common';
 import {MailerService} from "@nestjs-modules/mailer";
+import {MAIL_OPTIONS, MailServiceOptions} from "./mail.interface";
 
 export interface PayloadEventEmail {
   html: string;
@@ -13,32 +13,26 @@ export interface PayloadEventEmail {
 
 @Injectable()
 export class MailService {
-  private readonly defaultFrom: string;
-  private readonly defaultReplay: string;
-  private readonly emailNonCriticalEnabled: boolean;
-
   constructor(
     private readonly logger: PinoLogger,
     private readonly mailer: MailerService,
-    private readonly config: ConfigService,
+    @Inject(MAIL_OPTIONS) private readonly options: MailServiceOptions
   ) {
-    this.defaultFrom = this.config.get<string>("EMAIL_FROM") ?? "";
-    this.defaultReplay = this.config.get<string>("EMAIL_REPLAY") ?? "";
-    this.emailNonCriticalEnabled = this.config.get<string>("EMAIL_NON_CRITICAL_ENABLED") === 'true';
+    this.logger.setContext(MailerService.name);
   }
 
   // Check enabled email and send email
   async send({force = true, ...payload}: PayloadEventEmail) {
-    if (!force && !this.emailNonCriticalEnabled) return;
+    if (!force && !this.options.nonCriticalEnabled) return;
 
     try {
       return await this.mailer.sendMail({
         to: payload.email,
         html: payload.html,
         text: payload.text,
-        from: this.defaultFrom,
+        from: this.options.defaultFrom,
         subject: payload.subject,
-        replyTo: this.defaultReplay,
+        replyTo: this.options.defaultReplyTo,
       });
     } catch (err) {
       this.logger.error(

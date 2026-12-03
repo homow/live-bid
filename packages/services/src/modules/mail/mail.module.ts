@@ -1,41 +1,32 @@
-import {Module} from "@nestjs/common";
 import {MailService} from "./mail.service";
 import {MailerModule} from "@nestjs-modules/mailer";
-import {ConfigModule, ConfigService} from "@nestjs/config";
+import {Module, Global, DynamicModule} from "@nestjs/common";
+import {type MailModuleAsyncOptions, MAIL_OPTIONS} from './mail.interface';
 
+@Global()
 @Module({})
 export class MailModule {
   // noinspection JSUnusedGlobalSymbols
-  static forRoot() {
+  static forRootAsync(options: MailModuleAsyncOptions): DynamicModule {
     return {
       global: true,
       module: MailModule,
       imports: [
         MailerModule.forRootAsync({
-          inject: [ConfigService],
-          imports: [ConfigModule],
-          useFactory: (config: ConfigService) => ({
-            transport: {
-              host: config.get<string>("EMAIL_HOST"),
-              service: config.get<string>("EMAIL_SERVICE"),
-              secure: config.get<string>("NODE_ENV") === "production",
-              port: 587,
-              tls: {
-                rejectUnauthorized: false,
-              },
-              auth: {
-                user: config.get<string>("EMAIL_USER"),
-                pass: config.get<string>("EMAIL_PASS"),
-              },
-            },
-            defaults: {
-              from: config.get<string>("EMAIL_FROM"),
-            },
-          }),
+          inject: options.inject ?? [],
+          imports: options.imports ?? [],
+          useFactory: options.useFactory,
         }),
       ],
+      providers: [
+        {
+          provide: MAIL_OPTIONS,
+          inject: options.inject ?? [],
+          useFactory: options.useMailOptions,
+        },
+        MailService,
+      ],
       exports: [MailService],
-      providers: [MailService],
     };
   }
 }
