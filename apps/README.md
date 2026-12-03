@@ -10,29 +10,45 @@ Backend services overview for the Live Bid monorepo. This folder contains three 
 
 ## 🧭 Overview
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        CLIENTS (web)                        │
-└────────────────────────────────┬────────────────────────────┘
-                                 │ GraphQL (HTTP + WS)
-                                 ▼
-                      ┌─────────────────────┐
-                      │      gateway        │  ← public, port 3001
-                      │   (Apollo GraphQL)  │
-                      └──────────┬──────────┘
-                                 │ Redis transport
-                 ┌───────────────┼───────────────┐
-                 ▼                               ▼
-        ┌─────────────────┐             ┌─────────────────┐
-        │      auth       │             │      core       │
-        │  (users/tokens) │             │  (auctions)     │  ← not implemented yet
-        └─────────────────┘             └─────────────────┘
-                 │                               │
-                 └───────────────┬───────────────┘
-                                 ▼
-                      ┌─────────────────────┐
-                      │  Postgres  +  Redis │
-                      └─────────────────────┘
+```mermaid
+flowchart TB
+    subgraph CLIENTS["Client Layer"]
+        Web["clients/web<br/>Next.js · Apollo GraphQL (HTTP + WS)"]
+    end
+
+    subgraph APPS["NestJS Applications"]
+        Gateway["gateway<br/>Public GraphQL · :3001<br/>Guards · Cache · Throttle · WS"]
+        Auth["auth<br/>Redis Microservice<br/>users · refresh_tokens"]
+        Core["core<br/>Redis Microservice<br/>wallets · wordpress"]
+    end
+
+    subgraph PACKAGES["Shared Packages (@live-bid/*)"]
+        Contracts["@live-bid/contracts<br/>Zod Schemas · Enums"]
+        Services["@live-bid/services<br/>Drizzle Schema · Cache · Messages · Types"]
+    end
+
+    subgraph INFRA["Infrastructure"]
+        Redis[("Redis<br/>Transport · Cache · Pub/Sub")]
+        Postgres[("PostgreSQL<br/>Drizzle ORM")]
+        WP["WordPress<br/>GraphQL API"]
+    end
+
+    Web -->|GraphQL HTTP / WS| Gateway
+    Gateway -->|ClientProxy send/emit| Redis
+    Redis <-->|Redis Transport| Auth
+    Redis <-->|Redis Transport| Core
+    Auth --> Postgres
+    Auth --> Redis
+    Core --> Postgres
+    Core --> Redis
+    Core -->|X - LiveBid - Secret| WP
+    Gateway -.-> Contracts
+    Gateway -.-> Services
+    Auth -.-> Contracts
+    Auth -.-> Services
+    Core -.-> Contracts
+    Core -.-> Services
+    Web -.-> Contracts
 ```
 
 ---
