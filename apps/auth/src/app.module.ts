@@ -10,6 +10,7 @@ import * as drizzleSchemas from "@live-bid/services/database/schema";
 import {ConfigModule, ConfigService} from "@app/auth/common/modules";
 import {DrizzleModule, MailModule} from "@live-bid/services/modules";
 
+// noinspection DuplicatedCode
 @Module({
   imports: [
     // Env Config Module
@@ -58,7 +59,34 @@ import {DrizzleModule, MailModule} from "@live-bid/services/modules";
     }),
 
     // Mail Module
-    MailModule.forRoot(),
+    MailModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        transport: {
+          host: config.email.host,
+          service: config.email.service,
+          secure: config.app.nodeEnv === NodeEnvEnum.production,
+          port: 587,
+          tls: {
+            rejectUnauthorized: false,
+          },
+          auth: {
+            user: config.email.user,
+            pass: config.email.pass,
+          },
+        },
+        defaults: {
+          from: config.email.from,
+        },
+      }),
+
+      useMailOptions: (config: ConfigService) => ({
+        defaultFrom: config.email.from,
+        defaultReplyTo: config.email.replay,
+        nonCriticalEnabled: config.email.nonCriticalEnabled,
+      }),
+    }),
 
     // Cache Module
     CacheModule,

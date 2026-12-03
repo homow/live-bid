@@ -45,6 +45,7 @@ export class ConfigService {
     };
   }
 
+  //noinspection DuplicatedCode
   get email() {
     return {
       user: this.config.get('EMAIL_USER', {infer: true}),
