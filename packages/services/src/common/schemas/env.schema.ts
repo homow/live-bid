@@ -23,6 +23,11 @@ const ClientUrl = z
   .url()
   .default('http://localhost:3000');
 
+const clientName = z
+  .string()
+  .min(1)
+  .default('Live Bid');
+
 export const DatabaseUrlSchema = z
   .url({protocol: /^postgresql:$/})
   .refine((value) => {
@@ -37,4 +42,5 @@ export const BaseGatewayAuthSchema = z.object({
   JWT_SECRET: JwtSecret,
   NODE_ENV: NodeEnvSchema,
   CLIENT_URL: ClientUrl,
+  CLIENT_NAME: clientName,
 });

@@ -1,10 +1,11 @@
+import ms from "ms";
 import {CookieOptions} from "express";
 import {JwtService} from "@nestjs/jwt";
-import ms, {type StringValue} from "ms";
 import {Injectable} from "@nestjs/common";
-import {ConfigService} from "@nestjs/config";
 import {ONE_MINUTE_MS} from "@live-bid/services/lib";
+import {NodeEnvEnum} from "@live-bid/contracts/enums";
 import {CacheService} from "@live-bid/services/cache";
+import {ConfigService} from "@app/auth/common/modules";
 import {hashSecretToken} from "@live-bid/services/lib";
 import {generatePasswordResetToken, generateRandomToken} from "@app/auth/lib/utils";
 import type {AccessTokenPayload, ResetTokenPayloadTypes} from "@live-bid/services/types";
@@ -52,7 +53,7 @@ export class TokenUtil {
    * @returns Secure `CookieOptions` (with `maxAge` for access/refresh).
    */
   getCookieOptions(type: "refresh" | "access" | "logout", remember?: boolean): CookieOptions {
-    const isProduction: boolean = this.config.get<string>('NODE_ENV') === "production";
+    const isProduction: boolean = this.config.app.nodeEnv === NodeEnvEnum.production;
 
     const maxAge: number = type === "access"
       ? this.getAccessDate()
@@ -88,7 +89,7 @@ export class TokenUtil {
    * Calculates the access-token TTL in milliseconds from `JWT_EXPIRES`.
    */
   getAccessDate(): number {
-    const expiresIn = this.config.get<StringValue>("JWT_EXPIRES") ?? "15m";
+    const expiresIn = this.config.auth.jwtExpires;
     return ms(expiresIn);
   }
 
@@ -100,12 +101,12 @@ export class TokenUtil {
    * @throws {Error} If `JWT_SECRET` is not configured.
    */
   generateAccessToken(payload: AccessTokenPayload): string {
-    const secret = this.config.get<string>("JWT_SECRET");
+    const secret = this.config.auth.jwtSecret;
     if (!secret) throw new Error("JWT_SECRET must be set");
 
     return this.jwtService.sign(payload, {
       secret,
-      expiresIn: this.config.get<StringValue>("JWT_EXPIRES") ?? "15m",
+      expiresIn: this.config.auth.jwtExpires,
     });
   }
 

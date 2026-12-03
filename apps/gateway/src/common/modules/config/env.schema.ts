@@ -7,7 +7,6 @@ export const EnvSchema = BaseGatewayAuthSchema.extend({
   HOST: z.string().min(1).default("0.0.0.0"),
   BASE_URL: z.string().min(1).default("api"),
   API_VERSION: z.string().min(1).default("1"),
-  APPLICATION_NAME: z.string().min(1).default('Live Bid'),
 }).refine(arg => arg.PORT !== arg.REDIS_PORT, {
   path: ['REDIS_PORT'],
   params: ['REDIS_PORT', 'PORT'],
