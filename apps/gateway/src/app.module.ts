@@ -1,6 +1,5 @@
 import {Module} from '@nestjs/common';
 import {LoggerModule} from "nestjs-pino";
-import {ConfigModule} from "@nestjs/config";
 import {GraphQLModule} from "@nestjs/graphql";
 import {AppController} from './app.controller';
 import {PassportModule} from "@nestjs/passport";
@@ -9,6 +8,7 @@ import {ThrottlerModule} from "@nestjs/throttler";
 import {loggerConfig} from "@live-bid/services/lib";
 import {CacheModule} from "@live-bid/services/cache";
 import {GraphqlExceptionFilter} from "./common/filters";
+import {ConfigModule} from "@app/gateway/common/modules";
 import {AccessStrategy} from "@app/gateway/common/strategies";
 import {APP_FILTER, APP_GUARD, APP_INTERCEPTOR} from "@nestjs/core";
 import {AppGraphQLModule} from "@app/gateway/graphql/graphql.module";
@@ -19,11 +19,9 @@ import {ComplexityCustom, graphqlConfigs, throttlerConfig} from "@app/gateway/li
 @Module({
   imports: [
     // Config Service
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: "apps/gateway/.env",
-    }),
+    ConfigModule,
 
+    // Passport Module
     PassportModule,
 
     // Logger Config
