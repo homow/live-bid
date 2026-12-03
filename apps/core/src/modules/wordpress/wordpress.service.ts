@@ -13,6 +13,7 @@ import type {
 
 import {GET_POST} from "./document";
 import {PinoLogger} from "nestjs-pino";
+import {ConfigService} from "@app/core/common/modules";
 import {Injectable, OnModuleInit} from "@nestjs/common";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
 import {PaginationSchemaType} from "@live-bid/contracts/schemas";
@@ -106,16 +107,13 @@ const pageSize = (n?: number): number =>
  */
 @Injectable()
 export class WordpressService implements OnModuleInit {
-  private readonly gqlUrl = process.env.WORDPRESS_GRAPHQL_URL ?? '';
-  private readonly httpUrl = process.env.WORDPRESS_HTTP_URL ?? '';
-  private readonly secret = process.env.WORDPRESS_API_SECRET ?? '';
-
   /**
    * Creates the WordPress service and configures its logger context.
    *
    * @param logger - Pino logger instance used for recording
    * WordPress communication and integration errors.
    *
+   * @param config
    * @remarks
    * - Initializes the service-specific logging context using
    *   `WordpressService.name`.
@@ -123,7 +121,10 @@ export class WordpressService implements OnModuleInit {
    *   from environment variables.
    * - Missing configuration is validated during `onModuleInit()`.
    */
-  constructor(private readonly logger: PinoLogger) {
+  constructor(
+    private readonly logger: PinoLogger,
+    private readonly config: ConfigService
+  ) {
     this.logger.setContext(WordpressService.name);
   }
 
@@ -150,7 +151,11 @@ export class WordpressService implements OnModuleInit {
    */
   onModuleInit(): void {
     // Better to crash at boot than to send every request to "".
-    if (!this.gqlUrl || !this.httpUrl || !this.secret) {
+    if (
+      !this.config.wordpress.graphqlUrl ||
+      !this.config.wordpress.httpUrl ||
+      !this.config.wordpress.secret
+    ) {
       throw new Error("WORDPRESS_GRAPHQL_URL and WORDPRESS_HTTP_URL and WORDPRESS_API_SECRET must be set");
     }
   }
@@ -268,7 +273,7 @@ export class WordpressService implements OnModuleInit {
     const requestInit: globalThis.RequestInit = {
       headers: {
         "Content-Type": "application/json",
-        "X-LiveBid-Secret": this.secret,
+        "X-LiveBid-Secret": this.config.wordpress.secret,
         ...(params.extraHeaders !== undefined ? params.extraHeaders : {}),
       },
       signal: AbortSignal.timeout(5000),
@@ -276,7 +281,7 @@ export class WordpressService implements OnModuleInit {
 
     if (params.action === 'gql') {
       const {operation, query, variables} = params;
-      url = this.gqlUrl;
+      url = this.config.wordpress.graphqlUrl;
 
       requestInit.method = 'POST';
       requestInit.body = JSON.stringify({operationName: operation, query, variables});
@@ -447,7 +452,7 @@ export class WordpressService implements OnModuleInit {
       operation,
       extraHeaders,
       action: 'http',
-      path: `${this.httpUrl}/${path}`,
+      path: `${this.config.wordpress.httpUrl}/${path}`,
     });
 
     const headers: Partial<THeader> = {};
