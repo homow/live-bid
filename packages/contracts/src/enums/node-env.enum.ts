@@ -1,5 +1,5 @@
 export enum NodeEnvEnum {
-  TEST = "TEST",
-  PRODUCTION = "production",
-  DEVELOPMENT = "development",
+  test = "test",
+  production = "production",
+  development = "development",
 }
