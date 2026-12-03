@@ -106,7 +106,7 @@ export class TokenUtil {
 
     return this.jwtService.sign(payload, {
       secret,
-      expiresIn: this.config.auth.jwtExpires,
+      expiresIn: this.config.auth.jwtExpires ?? '15m',
     });
   }
 

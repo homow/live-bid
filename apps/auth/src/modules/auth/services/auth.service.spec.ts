@@ -4,12 +4,12 @@ import {hash, compare} from "bcrypt";
 import {PinoLogger} from "nestjs-pino";
 import {createHash} from "node:crypto";
 import {AuthService} from "./auth.service";
-import {ConfigService} from "@nestjs/config";
 import {AuthRepository} from "../auth.repository";
 import {AuthMailService} from "./auth-mail.service";
 import type {User} from "@live-bid/services/database";
-import {UserRoleEnum} from "@live-bid/contracts/enums";
 import {AUTH_EVENTS} from "@live-bid/services/events";
+import {UserRoleEnum} from "@live-bid/contracts/enums";
+import {ConfigService} from "@app/auth/common/modules";
 import {DrizzleService} from "@live-bid/services/modules";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "@app/auth/modules/users/services";
@@ -82,7 +82,11 @@ const inOneHour = () => new Date(Date.now() + 60 * 60 * 1000);
 function createMocks() {
   return {
     logger: {setContext: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn()},
-    config: {get: vi.fn()},
+    config: {
+      client: {
+        dashboardUrl: "http://localhost:3000",
+      },
+    },
     tokenUtil: {
       getAccessAndRefreshTokens: vi.fn().mockReturnValue(TOKENS),
       getCookieOptions: vi.fn((type: string) => (type === "access" ? ACCESS_COOKIE : REFRESH_COOKIE)),
