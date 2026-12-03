@@ -1,7 +1,7 @@
 import {PinoLogger} from "nestjs-pino";
 import {Inject, Injectable} from '@nestjs/common';
 import {MailerService} from "@nestjs-modules/mailer";
-import {MAIL_OPTIONS, MailServiceOptions} from "./mail.interface";
+import {MAIL_OPTIONS, type MailServiceOptions} from "./mail.interface";
 
 export interface PayloadEventEmail {
   html: string;
