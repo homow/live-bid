@@ -1,3 +1,4 @@
+import {cache} from "react";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import SinglePost from "@/featuer/Blog/SinglePost";
@@ -5,16 +6,16 @@ import {SITE_NAME, SITE_URL} from "@/app/config/metadata";
 import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
 import {GET_POST_BY_SLUG} from "@/featuer/Blog/SinglePost/graphql/queries/get-post-by-slug";
 
-interface BlogPostPageProps {
+export interface BlogPostPageProps {
   params: Promise<{
     slug: string;
   }>;
 }
 
-async function getPost(slug: string) {
+const getPost = cache(async (slug: string) => {
   const client = new ApolloClient({
     link: new HttpLink({
-      uri: process.env.GRAPHQL_URL,
+      uri: process.env.GRAPHQL_URL!,
       fetchOptions: {
         cache: "no-store",
       },
@@ -25,10 +26,11 @@ async function getPost(slug: string) {
   const {data} = await client.query({
     query: GET_POST_BY_SLUG,
     variables: {slug},
+    fetchPolicy: "no-cache",
   });
 
   return data?.post ?? null;
-}
+});
 
 export async function generateMetadata(
   {
@@ -36,7 +38,6 @@ export async function generateMetadata(
   }: BlogPostPageProps
 ): Promise<Metadata> {
   const {slug} = await params;
-
   const post = await getPost(slug);
 
   if (!post) {
@@ -52,7 +53,6 @@ export async function generateMetadata(
   const title = post.seoTitle || post.title;
   const description = post.seoDescription || post.excerpt;
   const canonicalUrl = new URL(`/blog/${post.slug}`, SITE_URL);
-
   const image = post.featuredImage?.node?.sourceUrl;
 
   return {
@@ -104,7 +104,6 @@ export default async function BlogPostPage(
   }: BlogPostPageProps
 ) {
   const {slug} = await params;
-
   const post = await getPost(slug);
 
   if (!post) {
