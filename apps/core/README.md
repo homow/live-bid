@@ -11,28 +11,24 @@ Redis, Postgres, and the cache layer, so implementing the domain is a matter of 
 
 ## 🧭 Overview
 
-```
-gateway (GraphQL)
-       │  Redis transport
-       ▼
-┌──────────────────────────────────────┐
-│               core                   │
-│                                      │
-│  (no controllers yet)                │
-│  (no services yet)                   │
-│                                      │
-│  AppModule                           │
-│   ├── ConfigModule  ← apps/core/.env │
-│   ├── LoggerModule  ← pino           │
-│   ├── CacheModule   ← Redis          │
-│   └── DrizzleModule ← Postgres       │
-└──────────────────────────────────────┘
-       │                      │
-       ▼                      ▼
-  PostgreSQL              Redis (cache)
+```mermaid
+flowchart TB
+    Gateway["Gateway<br/>GraphQL API"] -->|Redis ClientProxy| Core["Core Microservice<br/>Wallets · WordPress"]
+    Core --> Wallets["WalletsModule<br/>EventPattern: USER_REGISTERED"]
+    Core --> WP["WordpressModule<br/>MessagePattern: GET_POST / GET_POSTS"]
+    Core --> Config["ConfigModule"]
+    Core --> Logger["LoggerModule (pino)"]
+    Core --> Cache["CacheModule (Redis)"]
+    Core --> Drizzle["DrizzleModule (Postgres)"]
+    Core --> Mail["MailModule"]
+    Wallets --> PG[("PostgreSQL")]
+    Drizzle --> PG
+    Cache --> Redis[("Redis")]
+    WP --> WPGQL["WordPress GraphQL API"]
+
 ```
 
-**Status:** bootstraps successfully — but listens to no message patterns and exposes no handlers.
+**Status:** Bootstraps with `ConfigModule`, `LoggerModule`, `CacheModule`, `DrizzleModule`, and `MailModule`, plus `WalletsModule` and `WordpressModule` (auction/bidding/chat domain modules are still pending).
 
 ---
 
@@ -77,7 +73,7 @@ await app.listen();
 
 > ⚠️ Environment variable names are `REDS_HOST` / `REDS_PORT` here — **not** `REDIS_HOST` / `REDIS_PORT` like in `gateway` and `auth`. This is a typo carried into the code. Either
 > rename them in `apps/core/.env` and `main.ts`, or keep them — but be aware of the inconsistency. `apps/core/.env.example` still uses `REDIS_HOST` / `REDIS_PORT`, so **the values
-from `.env` are currently ignored** — only the fallback (`127.0.0.1:6379`) is used.
+> from `.env` are currently ignored** — only the fallback (`127.0.0.1:6379`) is used.
 
 ### `app.module.ts`
 
@@ -216,7 +212,9 @@ The gateway already knows how to talk to `core`:
 // apps/gateway/src/graphql/graphql.module.ts
 {
   name: CORE_SERVICE_NAME,        // "CORE_SERVICE
-  useFactory:(config) => ({
+    useFactory
+:
+  (config) => ({
     transport: Transport.REDIS,
     options: {
       host: config.get("REDIS_HOST"),
