@@ -4,8 +4,7 @@ import {drizzle} from "drizzle-orm/node-postgres";
 import {ONE_MINUTE_MS, ONE_SECOND_MS} from "../lib";
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  application_name: process.env.SERVICE_NAME ?? 'live-bid',
+  connectionString: process.env.TEST_DATABASE_URL,
 
   // Pool Size
   min: 2,
@@ -21,7 +20,7 @@ const pool = new Pool({
   idle_in_transaction_session_timeout: ONE_SECOND_MS * 30,
 });
 
-export const db = drizzle(pool, {
+export const testDb = drizzle(pool, {
   schema,
 });
 

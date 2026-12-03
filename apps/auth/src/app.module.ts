@@ -1,21 +1,19 @@
 import * as Modules from "./modules";
 import {Module} from '@nestjs/common';
 import {LoggerModule} from "nestjs-pino";
-import {loggerConfig} from "@live-bid/services/lib";
 import {CacheModule} from "@live-bid/services/cache";
+import {NodeEnvEnum} from "@live-bid/contracts/enums";
+import {createLoggerConfig} from "@live-bid/services/lib";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
-import {ConfigModule, ConfigService} from "@nestjs/config";
 import {ClientsModule, Transport} from "@nestjs/microservices";
 import * as drizzleSchemas from "@live-bid/services/database/schema";
+import {ConfigModule, ConfigService} from "@app/auth/common/modules";
 import {DrizzleModule, MailModule} from "@live-bid/services/modules";
 
 @Module({
   imports: [
     // Env Config Module
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: "apps/auth/.env",
-    }),
+    ConfigModule,
 
     // Config Core Microservice
     ClientsModule.registerAsync({
@@ -27,8 +25,8 @@ import {DrizzleModule, MailModule} from "@live-bid/services/modules";
           useFactory: (config: ConfigService) => ({
             transport: Transport.REDIS,
             options: {
-              host: config.get<string>('REDIS_HOST'),
-              port: Number(config.get<string>('REDIS_PORT') || 6379),
+              host: config.redis.host,
+              port: config.redis.port,
               retryAttempts: 5,
               retryDelay: 1000,
             }
@@ -38,13 +36,26 @@ import {DrizzleModule, MailModule} from "@live-bid/services/modules";
     }),
 
     // Logger Config
-    LoggerModule.forRoot(process.env.NODE_ENV !== "production"
-      ? loggerConfig
-      : undefined
-    ),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      imports: [ConfigModule],
+      useFactory: (config: ConfigService) => {
+        const nodeEnv = config.app.nodeEnv;
+        if (nodeEnv === NodeEnvEnum.production) return {};
+        return createLoggerConfig(nodeEnv);
+      }
+    }),
 
     // Drizzle Module
-    DrizzleModule.forRoot(drizzleSchemas),
+    DrizzleModule.forRootAsync({
+      inject: [ConfigModule],
+      imports: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        schemas: drizzleSchemas,
+        connectionString: config.db.url,
+        applicationName: config.db.serviceName
+      })
+    }),
 
     // Mail Module
     MailModule.forRoot(),
