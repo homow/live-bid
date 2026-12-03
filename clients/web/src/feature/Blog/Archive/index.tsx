@@ -31,7 +31,7 @@ export default async function Archive() {
   }));
 
   return (
-    <main className="container py-8 sm:py-12" dir="rtl">
+    <main className="container py-14" dir="rtl">
       <BlogHeader/>
 
       <div className="mb-7 flex items-center justify-between gap-4">
