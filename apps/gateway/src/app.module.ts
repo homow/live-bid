@@ -3,7 +3,7 @@ import {LoggerModule} from "nestjs-pino";
 import {GraphQLModule} from "@nestjs/graphql";
 import {AppController} from './app.controller';
 import {PassportModule} from "@nestjs/passport";
-import {ApolloDriverConfig} from "@nestjs/apollo";
+import {ApolloDriver, ApolloDriverConfig} from "@nestjs/apollo";
 import {ThrottlerModule} from "@nestjs/throttler";
 import {CacheModule} from "@live-bid/services/cache";
 import {NodeEnvEnum} from "@live-bid/contracts/enums";
@@ -38,6 +38,7 @@ import {ComplexityCustom, createGraphqlConfigs, createThrottlerConfig} from "@ap
 
     // GraphQL Configs
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
+      driver: ApolloDriver,
       inject: [ConfigService],
       imports: [ConfigModule],
       useFactory: (config: ConfigService) => createGraphqlConfigs(config),
