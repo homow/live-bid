@@ -2,12 +2,12 @@ import * as Modules from './modules';
 import {Module} from '@nestjs/common';
 import {LoggerModule} from "nestjs-pino";
 import {ConfigModule} from "@nestjs/config";
-import {createLoggerConfig} from "@live-bid/services/lib";
 import {CacheModule} from "@live-bid/services/cache";
-import * as drizzleSchemas from "@live-bid/services/database/schema";
-import {DrizzleModule, MailModule} from "@live-bid/services/modules";
 import {NodeEnvEnum} from "@live-bid/contracts/enums";
 import {ConfigService} from "@app/core/common/modules";
+import {createLoggerConfig} from "@live-bid/services/lib";
+import * as drizzleSchemas from "@live-bid/services/database/schema";
+import {DrizzleModule, MailModule} from "@live-bid/services/modules";
 
 //noinspection DuplicatedCode
 @Module({
