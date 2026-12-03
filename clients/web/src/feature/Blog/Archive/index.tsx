@@ -1,5 +1,5 @@
-import Link from "next/link";
-import {BlogHeader} from "./components";
+import {htmlToText} from "html-to-text";
+import {BlogHeader, PostGrid} from "./components";
 import {GET_POSTS} from "./graphql/queries/get-posts";
 import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
 
@@ -25,41 +25,31 @@ export default async function Archive() {
 
   const {posts, pageInfo} = result.data.posts;
 
+  const formattedPosts = posts.map((post) => ({
+    ...post,
+    plainExcerpt: htmlToText(post.excerpt || ""),
+  }));
+
   return (
-    <section className="container py-12" dir="rtl">
+    <main className="container py-8 sm:py-12" dir="rtl">
       <BlogHeader/>
 
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">آخرین مقالات</h1>
-        <span className="text-sm text-gray-500">
-          {pageInfo.total} مقاله
+      <div className="mb-7 flex items-center justify-between gap-4">
+        <div>
+          <p className="mb-2 text-xs font-medium text-indigo-300">
+            مجله Live Bid
+          </p>
+          <h2 className="text-xl font-bold text-white sm:text-2xl">
+            دنیای مقاله ها
+          </h2>
+        </div>
+
+        <span className="rounded-full border border-white/[0.07] bg-[#1b202c] px-3 py-2 text-xs text-[#a1a7b8]">
+          {pageInfo.total.toLocaleString("fa-IR")} مقاله
         </span>
       </div>
 
-      {posts.length ? (
-        <ul className="grid gap-4">
-          {posts.map((post) => (
-            <li
-              key={post.databaseId}
-              className="rounded-xl border border-gray-200 p-4"
-            >
-              <Link
-                href={`/blog/${post.slug}`}
-                className="font-semibold transition-colors hover:text-primary"
-              >
-                {post.title}
-              </Link>
-              {post.excerpt && (
-                <p className="mt-2 line-clamp-3 text-sm text-gray-600">
-                  {post.excerpt}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-gray-500">مقاله ای برای نمایش وجود ندارد.</p>
-      )}
-    </section>
+      <PostGrid posts={formattedPosts} total={pageInfo.total}/>
+    </main>
   );
 }

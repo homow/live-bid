@@ -49,6 +49,10 @@ export interface ArchivePost {
   } | null;
 }
 
+export interface ArchivePostView extends ArchivePost {
+  plainExcerpt: string;
+}
+
 export interface GetPostsResponse {
   posts: {
     posts: ArchivePost[];
