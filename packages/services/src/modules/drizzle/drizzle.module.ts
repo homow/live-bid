@@ -43,7 +43,7 @@ export class DrizzleModule {
         {
           provide: DRIZZLE_DB,
           inject: [DRIZZLE_OPTIONS, DRIZZLE_POOL],
-          useFactory: (pool: Pool, options: DrizzleModuleOptions) => drizzle(pool, {
+          useFactory: (options: DrizzleModuleOptions, pool: Pool) => drizzle(pool, {
             schema: options.schemas,
           }),
         },

@@ -1,8 +1,9 @@
-import type {
+import {
   SafeUser,
   GetProfileResponseService,
   FindOneUserRequestService,
   FindManyUsersRequestService,
+  PublicProfileRequestService,
   UpdateProfileRequestService,
   UpdateProfileResponseService,
   PublicProfileResponseService,
@@ -51,11 +52,20 @@ export class UsersService {
    * );
    * // => { username, display_name, role, is_active }
    */
-  async getPublicProfile(userId: string): Promise<PublicProfileResponseService> {
-    const user = await this.usersCacheService.getOrSetUserCache(userId);
+  async getPublicProfile({username, user_id}: PublicProfileRequestService): Promise<PublicProfileResponseService> {
+    let user: SafeUser | null;
+
+    if (user_id) {
+      user = await this.usersCacheService.getOrSetUserCache(user_id);
+    } else {
+      user = await this.usersRepository.findOne({
+        username,
+      });
+    }
+
+    if (!user) throwNotFound('User', 'username');
 
     return {
-      role: user.role,
       username: user.username,
       is_active: user.is_active,
       display_name: user.display_name,
