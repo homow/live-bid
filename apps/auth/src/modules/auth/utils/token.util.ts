@@ -89,7 +89,7 @@ export class TokenUtil {
    * Calculates the access-token TTL in milliseconds from `JWT_EXPIRES`.
    */
   getAccessDate(): number {
-    const expiresIn = this.config.auth.jwtExpires;
+    const expiresIn = this.config.auth.jwtExpires ?? '15m';
     return ms(expiresIn);
   }
 

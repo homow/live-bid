@@ -15,7 +15,7 @@ export const EnvSchema = BaseGatewayAuthSchema
   .extend(BaseCoreAuthSchema.shape)
   .extend({
     // JWT environments
-    JWT_EXPIRES: JwtExpiresSchema,
+    JWT_EXPIRES: JwtExpiresSchema.default('15m'),
 
     // Client Configs
     CLIENT_DASHBOARD_URL: z.url().default('http://127.0.0.1:3000/dashboard'),

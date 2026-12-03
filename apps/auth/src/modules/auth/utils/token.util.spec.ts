@@ -21,15 +21,33 @@ const SEVEN_DAYS_MS = 7 * 24 * HOUR_MS;
 const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
 
 function setup(env: Record<string, string | undefined> = {}) {
-  const values: Record<string, string | undefined> = {JWT_SECRET: SECRET, ...env};
+  const values = {
+    JWT_SECRET: SECRET,
+    JWT_EXPIRES: undefined,
+    NODE_ENV: "development",
+    ...env,
+  };
 
-  const config = {get: vi.fn((key: string) => values[key])};
-  const cache = {setPwdTokenAtomic: vi.fn(), getDel: vi.fn()};
+  const config = {
+    auth: {
+      jwtSecret: values.JWT_SECRET,
+      jwtExpires: values.JWT_EXPIRES,
+    },
+    app: {
+      nodeEnv: values.NODE_ENV,
+    },
+  };
+
+  const cache = {
+    setPwdTokenAtomic: vi.fn(),
+    getDel: vi.fn(),
+  };
+
   const jwt = new JwtService();
 
   const util = new TokenUtil(config as never, jwt, cache as never);
 
-  return {util, jwt, cache};
+  return { util, jwt, cache };
 }
 
 const payload: AccessTokenPayload = {
