@@ -75,7 +75,7 @@ services:
     volumes:
       - ../:/app
       - live_bid_node_modules_volume_dev:/app/node_modules
-    command: sh -c "rm -f /app/packages/services/.built-docker && npm run build:services && touch /app/packages/services/.built-docker  && npm run dev:services"
+    command: sh -c "rm -f /app/packages/services/.built-docker && npm run build:services && touch /app/packages/services/.built-docker && npm run dev:services"
     depends_on:
       installer:
         condition: service_completed_successfully
@@ -116,7 +116,7 @@ services:
       - ../apps/gateway/.env
     environment:
       - REDIS_HOST=redis
-      - APP_URL=http://web:3000
+      - CLIENT_URL=http://web:3000
     healthcheck:
       test: [ "CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))" ]
       interval: 5s
@@ -152,10 +152,10 @@ services:
       - ../apps/auth/.env
     environment:
       REDIS_HOST: redis
-      APPLICATION_URL: http://web:3000
-      APPLICATION_DASHBOARD_URL: http://web:3000/dashboard
-      APPLICATION_LOGIN_URL: http://web:3000/login
-      APPLICATION_FORGOT_PASSWORD_URL: http://web:3000/forgot-password
+      CLIENT_URL: http://web:3000
+      CLIENT_DASHBOARD_URL: http://web:3000/dashboard
+      CLIENT_LOGIN_URL: http://web:3000/login
+      CLIENT_FORGOT_PASSWORD_URL: http://web:3000/forgot-password
       DATABASE_URL: postgresql://admin:admin@postgres:5432/live_bid
 
   # Core Service
@@ -187,7 +187,7 @@ services:
       - ../apps/core/.env
     environment:
       REDIS_HOST: redis
-      APPLICATION_URL: http://web:3000
+      CLIENT_URL: http://web:3000
       DATABASE_URL: postgresql://admin:admin@postgres:5432/live_bid
 
   # WordPress database (MySQL)

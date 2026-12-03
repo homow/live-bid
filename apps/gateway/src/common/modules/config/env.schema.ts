@@ -20,9 +20,9 @@ export const EnvSchema = z.object({
   // Client
   CLIENT_URL: z.url().default('http://localhost:3000'),
 }).refine(arg => arg.PORT !== arg.REDIS_PORT, {
-  message: 'Redis port must be different from application port',
-  params: ['REDIS_PORT', 'PORT'],
   path: ['REDIS_PORT'],
+  params: ['REDIS_PORT', 'PORT'],
+  message: 'Redis port must be different from application port',
 });
 
 export type EnvSchemaType = z.infer<typeof EnvSchema>;
