@@ -12,6 +12,7 @@ export class MailModule {
       global: true,
       module: MailModule,
       imports: [
+        ...(options.imports ?? []),
         MailerModule.forRootAsync({
           inject: options.inject ?? [],
           imports: options.imports ?? [],

@@ -1,22 +1,18 @@
 import * as Modules from './modules';
 import {Module} from '@nestjs/common';
 import {LoggerModule} from "nestjs-pino";
-import {ConfigModule} from "@nestjs/config";
 import {CacheModule} from "@live-bid/services/cache";
 import {NodeEnvEnum} from "@live-bid/contracts/enums";
-import {ConfigService} from "@app/core/common/modules";
 import {createLoggerConfig} from "@live-bid/services/lib";
 import * as drizzleSchemas from "@live-bid/services/database/schema";
 import {DrizzleModule, MailModule} from "@live-bid/services/modules";
+import {ConfigService, ConfigModule} from "@app/core/common/modules";
 
 //noinspection DuplicatedCode
 @Module({
   imports: [
     // Env Config Module
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: "apps/core/.env",
-    }),
+    ConfigModule,
 
     // Logger Config
     LoggerModule.forRootAsync({
@@ -33,10 +29,9 @@ import {DrizzleModule, MailModule} from "@live-bid/services/modules";
     CacheModule,
 
     // Drizzle Module
-    // Drizzle Module
     DrizzleModule.forRootAsync({
-      inject: [ConfigModule],
-      imports: [ConfigService],
+      inject: [ConfigService],
+      imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
         schemas: drizzleSchemas,
         connectionString: config.db.url,

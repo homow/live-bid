@@ -1,9 +1,10 @@
 import z from "zod";
-import {Module} from "@nestjs/common";
 import {EnvSchema} from './env.schema';
+import {Global, Module} from "@nestjs/common";
 import {ConfigService} from "./config.service";
 import {ConfigModule as NestConfigModule} from "@nestjs/config";
 
+@Global()
 @Module({
   imports: [
     NestConfigModule.forRoot({

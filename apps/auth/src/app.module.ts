@@ -49,8 +49,8 @@ import {DrizzleModule, MailModule} from "@live-bid/services/modules";
 
     // Drizzle Module
     DrizzleModule.forRootAsync({
-      inject: [ConfigModule],
-      imports: [ConfigService],
+      inject: [ConfigService],
+      imports: [ConfigModule],
       useFactory: (config: ConfigService) => ({
         schemas: drizzleSchemas,
         connectionString: config.db.url,

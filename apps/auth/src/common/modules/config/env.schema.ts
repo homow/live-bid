@@ -1,6 +1,6 @@
 import z from "zod";
 import ms from "ms";
-import {BaseCoreAuthSchema, BaseGatewayAuthSchema} from "@live-bid/services/common";
+import {BaseCoreAuthSchema, BaseEnvSchema, BaseGatewayAuthSchema} from "@live-bid/services/common";
 
 export const JwtExpiresSchema = z
   .string()
@@ -11,6 +11,7 @@ export const JwtExpiresSchema = z
   });
 
 export const EnvSchema = BaseGatewayAuthSchema
+  .extend(BaseEnvSchema.shape)
   .extend(BaseCoreAuthSchema.shape)
   .extend({
     // JWT environments

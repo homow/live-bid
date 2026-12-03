@@ -29,12 +29,15 @@ const clientName = z
   .default('Live Bid');
 
 export const DatabaseUrlSchema = z
-  .url({protocol: /^postgresql:$/})
-  .refine((value) => {
-    return new URL(value).pathname.length > 1;
-  }, {
-    message: "Database name is required",
-  });
+  .url({
+    protocol: /^postgresql$/,
+  })
+  .refine(
+    (value) => new URL(value).pathname.length > 1,
+    {
+      message: "Database name is required",
+    },
+  );
 
 export const BaseEnvSchema = z.object({
   REDIS_PORT: RedisPort,
@@ -42,7 +45,7 @@ export const BaseEnvSchema = z.object({
   NODE_ENV: NodeEnvSchema,
 });
 
-export const BaseGatewayAuthSchema = BaseEnvSchema.extend({
+export const BaseGatewayAuthSchema = z.object({
   JWT_SECRET: JwtSecret,
   CLIENT_URL: ClientUrl,
   CLIENT_NAME: clientName,
