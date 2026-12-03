@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type {Post} from "@/featuer/Blog/SinglePost/types";
+import type {Post} from "@/feature/Blog/SinglePost/types";
 
 type PostCategoriesProps = Pick<Post, "categories">;
 

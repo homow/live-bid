@@ -1,7 +1,7 @@
-import DashboardHero from "@/featuer/Dashboard/components/DashboardHero";
-import DashboardStats from "@/featuer/Dashboard/components/DashboardStats";
-import LiveAuctions from "@/featuer/Dashboard/components/LiveAuctions";
-import RecentActivity from "@/featuer/Dashboard/components/RecentActivity";
+import DashboardHero from "@/feature/Dashboard/components/DashboardHero";
+import DashboardStats from "@/feature/Dashboard/components/DashboardStats";
+import LiveAuctions from "@/feature/Dashboard/components/LiveAuctions";
+import RecentActivity from "@/feature/Dashboard/components/RecentActivity";
 
 export default function DashboardPage() {
   return (

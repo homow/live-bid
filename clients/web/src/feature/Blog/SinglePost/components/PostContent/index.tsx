@@ -1,5 +1,5 @@
 import WpRender from "@/Components/Ui/WpRender";
-import type {Post} from "@/featuer/Blog/SinglePost/types";
+import type {Post} from "@/feature/Blog/SinglePost/types";
 
 type PostContentProps = Pick<Post, "content" | "date" | "modified">;
 

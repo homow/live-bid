@@ -1,4 +1,4 @@
-import type {Post} from "@/featuer/Blog/SinglePost/types";
+import type {Post} from "@/feature/Blog/SinglePost/types";
 import {PostAuthor, PostContent, PostHero, PostMeta, PostTags} from "./components";
 
 interface SinglePostProps {

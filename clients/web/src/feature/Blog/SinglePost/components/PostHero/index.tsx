@@ -1,7 +1,7 @@
 import { htmlToText } from "html-to-text";
 import { H1 } from "@/Components/Ui/typography/typography";
 import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
-import type { Post } from "@/featuer/Blog/SinglePost/types";
+import type { Post } from "@/feature/Blog/SinglePost/types";
 import PostCategories from "../PostCategories";
 
 type PostHeroProps = Pick<Post, "title" | "excerpt" | "categories"> & {

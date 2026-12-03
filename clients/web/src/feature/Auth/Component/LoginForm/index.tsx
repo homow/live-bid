@@ -14,7 +14,7 @@ import {
   type LoginUserSchemaType,
 } from "@live-bid/contracts/schemas";
 
-import { useLogin } from "@/featuer/Auth/hooks/useLogin";
+import { useLogin } from "@/feature/Auth/hooks/useLogin";
 
 type LoginFormProps = {
   onRegisterClick: () => void;

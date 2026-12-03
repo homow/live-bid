@@ -1,4 +1,4 @@
-import DashboardLayout from "@/featuer/Dashboard/DashboardLayout";
+import DashboardLayout from "@/feature/Dashboard/DashboardLayout";
 
 export default function DashboardRouteLayout({
   children,

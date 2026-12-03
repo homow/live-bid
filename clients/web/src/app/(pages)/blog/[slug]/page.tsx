@@ -1,10 +1,10 @@
 import {cache} from "react";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
-import SinglePost from "@/featuer/Blog/SinglePost";
+import SinglePost from "@/feature/Blog/SinglePost";
 import {SITE_NAME, SITE_URL} from "@/app/config/metadata";
 import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
-import {GET_POST_BY_SLUG} from "@/featuer/Blog/SinglePost/graphql/queries/get-post-by-slug";
+import {GET_POST_BY_SLUG} from "@/feature/Blog/SinglePost/graphql/queries/get-post-by-slug";
 
 export interface BlogPostPageProps {
   params: Promise<{

@@ -5,7 +5,7 @@ import { useState } from "react";
 import HeaderLogo from "./HeaderLogo";
 import DesktopNav from "./DesktopNav";
 import MobileMenu from "./MobileMenu";
-import AuthModal from "@/featuer/Auth/Component/AuthModal";
+import AuthModal from "@/feature/Auth/Component/AuthModal";
 import { Button } from "@/Components/Ui/button/button";
 
 const Header = () => {

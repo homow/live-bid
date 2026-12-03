@@ -230,7 +230,7 @@ npm run dev
 | Request/response types      | `packages/services/src/types/`                                        |
 | GraphQL resolvers           | `apps/gateway/src/graphql/resolvers/`                                 |
 | Business logic              | `apps/<service>/src/modules/<domain>/`                                |
-| React components            | `clients/web/src/Components/` or `clients/web/src/featuer/<Feature>/` |
+| React components            | `clients/web/src/Components/` or `clients/web/src/feature` |
 
 **Golden rule:** anything the client needs lives in `packages/contracts/`. Anything backend-only lives in `packages/services/`. Apps **never import from other apps** — only from
 `@live-bid/*` packages.
