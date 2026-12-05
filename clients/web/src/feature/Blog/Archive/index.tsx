@@ -1,9 +1,40 @@
 import {htmlToText} from "html-to-text";
-import {BlogHeader, PostGrid} from "./components";
 import {GET_POSTS} from "./graphql/queries/get-posts";
+import {BlogHeader, PostGrid, ArchiveFilters} from "./components";
 import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
 
-export default async function Archive() {
+interface ArchiveProps {
+  searchParams: Promise<{
+    category?: string | string[];
+    tag?: string | string[];
+    page?: string;
+  }>;
+}
+
+function parseIds(value?: string | string[]): number[] {
+  if (!value) return [];
+
+  const values = Array.isArray(value) ? value : [value];
+
+  return [...new Set(
+    values
+      .map(Number)
+      .filter((id) => Number.isSafeInteger(id) && id > 0),
+  )];
+}
+
+export default async function Archive({searchParams}: ArchiveProps) {
+  const params = await searchParams;
+
+  const categories = parseIds(params.category);
+  const tags = parseIds(params.tag);
+
+  const requestedPage = Number(params.page);
+  const page =
+    Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? requestedPage
+      : 1;
+
   const client = new ApolloClient({
     link: new HttpLink({
       uri: process.env.GRAPHQL_URL,
@@ -16,6 +47,16 @@ export default async function Archive() {
 
   const result = await client.query({
     query: GET_POSTS,
+    variables: {
+      input: {
+        page,
+        limit: 5,
+        orderBy: "updated_at",
+        sortBy: "desc",
+        ...(categories.length ? {categories} : {}),
+        ...(tags.length ? {tags} : {}),
+      },
+    },
     fetchPolicy: "no-cache",
   });
 
@@ -39,6 +80,7 @@ export default async function Archive() {
           <p className="mb-2 text-xs font-medium text-indigo-300">
             مجله Live Bid
           </p>
+
           <h2 className="text-xl font-bold text-white sm:text-2xl">
             دنیای مقاله ها
           </h2>
@@ -48,6 +90,8 @@ export default async function Archive() {
           {pageInfo.total.toLocaleString("fa-IR")} مقاله
         </span>
       </div>
+
+      <ArchiveFilters posts={formattedPosts}/>
 
       <PostGrid posts={formattedPosts} total={pageInfo.total}/>
     </main>
