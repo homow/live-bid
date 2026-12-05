@@ -9,8 +9,7 @@ import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {BasePaginationInputs} from "@app/gateway/common/inputs";
 import {GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
-import type {GetPostResponseService, GetPostsResponseWP} from "@live-bid/services/types";
-import type {GetPostsRequestService} from "@live-bid/services/types/services-request/core";
+import type {GetPostResponseService, GetPostsResponseWP, GetPostsRequestService} from "@live-bid/services/types";
 
 /**
  * **WordpressResolver**
