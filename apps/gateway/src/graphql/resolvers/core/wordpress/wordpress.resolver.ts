@@ -8,8 +8,9 @@ import {Args, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {BasePaginationInputs} from "@app/gateway/common/inputs";
-import {PaginationSchema, type PaginationSchemaType} from "@live-bid/contracts/schemas";
+import {GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
 import type {GetPostResponseService, GetPostsResponseWP} from "@live-bid/services/types";
+import type {GetPostsRequestService} from "@live-bid/services/types/services-request/core";
 
 /**
  * **WordpressResolver**
@@ -173,13 +174,13 @@ export class WordpressResolver {
     @Args(
       'input',
       {type: () => BasePaginationInputs},
-      new ZodPipe(PaginationSchema)
-    ) pagination: PaginationSchemaType
+      new ZodPipe(GetPostsSchema)
+    ) pagination: GetPostsSchemaType
   ): Promise<Outputs.GetPostsOutput> {
     return firstValueFrom<GetPostsResponseWP>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_POSTS,
-        pagination satisfies PaginationSchemaType
+        pagination satisfies GetPostsRequestService
       )
     );
   }
