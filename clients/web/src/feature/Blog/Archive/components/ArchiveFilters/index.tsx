@@ -125,7 +125,7 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
                       : "border-white/[0.07] bg-white/3 text-[#a1a7b8] hover:border-white/20 hover:text-white"
                   }`}
                 >
-                  {category.name}
+                  {category.name.toLocaleLowerCase() === 'uncategorized' ? 'متفرقه' : category.name}
                 </button>
               );
             })}

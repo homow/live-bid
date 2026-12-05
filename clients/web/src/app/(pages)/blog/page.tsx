@@ -1,9 +1,17 @@
 import Archive from "@/feature/Blog/Archive";
 
-export default function BlogPage() {
+interface BlogPageProps {
+  searchParams: Promise<{
+    page?: string;
+    tag?: string | string[];
+    category?: string | string[];
+  }>;
+}
+
+export default function BlogPage({searchParams}: BlogPageProps) {
   return (
     <main>
-      <Archive />
+      <Archive searchParams={searchParams}/>
     </main>
   );
 }
