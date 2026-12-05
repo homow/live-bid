@@ -5,6 +5,7 @@ import type {
   GetPostVariablesWP,
   GetCommentsResponseWP,
   GetPostResponseService,
+  GetPostsRequestService,
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
@@ -16,7 +17,6 @@ import {PinoLogger} from "nestjs-pino";
 import {ConfigService} from "@app/core/common/modules";
 import {Injectable, OnModuleInit} from "@nestjs/common";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
-import {PaginationSchemaType} from "@live-bid/contracts/schemas";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS} from "./wordpress.document";
 import type {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
@@ -511,13 +511,16 @@ export class WordpressService implements OnModuleInit {
    * // result.pageInfo.total
    * // result.pageInfo.totalPages
    */
-  async getPosts({page, limit, orderBy, sortBy}: PaginationSchemaType): Promise<GetPostsResponseWP> {
+  async getPosts({page, limit, orderBy, sortBy, categories, tags}: GetPostsRequestService): Promise<GetPostsResponseWP> {
     const params = new URLSearchParams({
       page: String(page),
       per_page: String(limit),
       orderby: String(orderBy === BaseOrderByEnum.updated_at ? 'modified' : 'date'),
       order: String(sortBy),
+      ...(categories && {categories}),
+      ...(tags && {tags})
     });
+
     const path = `livebid/v1/posts?${params.toString()}`;
 
     const data = await this.httpRequest<

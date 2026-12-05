@@ -1,11 +1,17 @@
 import {z} from "zod";
-import {getPaginationWithOffsetSchema, PaginationSchema} from "../../common";
+import {PaginationSchema} from "../../common";
 
-export const GetPostsSchema = getPaginationWithOffsetSchema(
-  PaginationSchema.extend({
-    tags: z.array(z.int().min(1)).optional(),
-    categories: z.array(z.int().min(1)).optional(),
-  })
-);
+export const GetPostsSchema = PaginationSchema.extend({
+  tags: z.array(z.int().min(1)).optional(),
+  categories: z.array(z.int().min(1)).optional(),
+}).transform(arg => ({
+  ...arg,
+  categories: arg.categories?.length
+    ? arg.categories.join(',')
+    : undefined,
+  tags: arg.tags?.length
+    ? arg.tags.join(',')
+    : undefined,
+}));
 
 export type GetPostsSchemaType = z.infer<typeof GetPostsSchema>;
