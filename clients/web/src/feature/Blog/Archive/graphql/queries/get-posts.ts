@@ -1,22 +1,23 @@
 import type {GetPostsResponse} from "../../types";
 import {gql, type TypedDocumentNode} from "@apollo/client";
 
-// This first archive iteration uses the exact input shape supplied by the
-// current GraphQL contract. Pagination variables will be introduced after
-// confirming the schema's input type.
+export interface GetPostsVariables {
+  input: {
+    page: number;
+    limit: number;
+    orderBy: "updated_at";
+    sortBy: "desc" | "asc";
+    categories?: number[];
+    tags?: number[];
+  };
+}
+
 export const GET_POSTS: TypedDocumentNode<
   GetPostsResponse,
-  Record<string, never>
+  GetPostsVariables
 > = gql`
-    query GetPosts {
-        posts(
-            input: {
-                page: 1
-                limit: 5
-                orderBy: updated_at
-                sortBy: desc
-            }
-        ) {
+    query GetPosts($input: BasePaginationInputs!) {
+        posts(input: $input) {
             posts {
                 databaseId
                 slug
