@@ -17,10 +17,10 @@ export default function SinglePost({post}: SinglePostProps) {
   return (
     <article className="overflow-x-clip py-12 md:py-20">
       <PostHero
+        image={image}
         title={post.title}
         excerpt={post.excerpt}
         categories={post.categories}
-        image={image}
       />
 
       <div className="container my-8 flex flex-wrap items-center justify-between gap-6">

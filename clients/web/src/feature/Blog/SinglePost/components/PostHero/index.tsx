@@ -24,12 +24,12 @@ export default function PostHero(
       <div className="mx-auto max-w-4xl space-y-5">
         <PostCategories categories={categories}/>
 
-        <H1 dir="rtl" className="text-right">
+        <H1>
           {title}
         </H1>
 
         {excerpt && (
-          <p dir="rtl" className="text-right">
+          <p>
             {htmlToText(excerpt)}
           </p>
         )}

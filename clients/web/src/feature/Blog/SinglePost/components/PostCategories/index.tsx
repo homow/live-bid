@@ -8,11 +8,10 @@ export default function PostCategories({categories}: PostCategoriesProps) {
 
   return (
     <nav
-      aria-label="دسته بندی مقاله"
-      dir="rtl"
+      aria-label="article-category"
       className="flex flex-wrap items-center gap-2"
     >
-      <span className="text-sm text-gray-500">دسته بندی:</span>
+      <span className="text-sm text-gray-500">Category:</span>
 
       {categories.nodes.map((category) => (
         <Link
