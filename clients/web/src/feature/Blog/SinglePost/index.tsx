@@ -24,17 +24,17 @@ export default function SinglePost({post}: SinglePostProps) {
       />
 
       <div className="container my-8 flex flex-wrap items-center justify-between gap-6">
+        <PostAuthor author={post.author}/>
         <PostMeta
           readingTime={post.readingTime}
           commentCount={post.commentCount}
         />
-        <PostAuthor author={post.author}/>
       </div>
 
       <PostContent
         date={post.date}
-        modified={post.modified}
         content={post.content}
+        modified={post.modified}
       />
 
       <div className="container mt-10">

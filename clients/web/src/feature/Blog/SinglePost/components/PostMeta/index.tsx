@@ -10,14 +10,14 @@ export default function PostMeta(
 ) {
   return (
     <div
-      dir="rtl"
+      dir="ltr"
       className="flex flex-col-reverse items-start gap-x-4 gap-y-2 text-sm text-gray-500"
     >
       {readingTime > 0 && (
-        <span>زمان مطالعه: {readingTime} دقیقه</span>
+        <span>Reading time: {readingTime} min</span>
       )}
 
-      <span>نظرات: {commentCount}</span>
+      <span>Comments: {commentCount}</span>
     </div>
   );
 }

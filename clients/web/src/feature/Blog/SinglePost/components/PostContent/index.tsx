@@ -3,8 +3,8 @@ import type {Post} from "@/feature/Blog/SinglePost/types";
 
 type PostContentProps = Pick<Post, "content" | "date" | "modified">;
 
-const dateFormatter = new Intl.DateTimeFormat("fa-IR", {
-  timeZone: "Asia/Tehran",
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
   year: "numeric",
   month: "long",
   day: "numeric",
@@ -38,24 +38,24 @@ export default function PostContent(
     <section className="container">
       {(publishedDate || updatedDate) && (
         <div
-          dir="rtl"
+          dir="ltr"
           className="mb-8 flex flex-col items-start gap-x-3 gap-y-2 text-sm text-gray-500"
         >
           {publishedDate && (
             <time dateTime={publishedDate.dateTime}>
-              انتشار: {publishedDate.label}
+              Published: {publishedDate.label}
             </time>
           )}
 
           {updatedDate && (
             <time dateTime={updatedDate.dateTime}>
-              آخرین تغییر: {updatedDate.label}
+              Last updated: {updatedDate.label}
             </time>
           )}
         </div>
       )}
 
-      <WpRender dir="rtl" content={content}/>
+      <WpRender dir="ltr" content={content}/>
     </section>
   );
 }
