@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {ArrowLeft, Clock3} from "lucide-react";
+import {ArrowRight, Clock3} from "lucide-react";
 import type {ArchivePostView} from "../../types";
 import {getAuthorName} from "@/feature/Blog/Archive/utils";
 import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
@@ -13,7 +13,7 @@ function formatDate(date: string) {
 
   if (Number.isNaN(value.getTime())) return null;
 
-  return new Intl.DateTimeFormat("fa-IR", {
+  return new Intl.DateTimeFormat("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -48,8 +48,8 @@ export default function FeaturedPost({post}: FeaturedPostProps) {
 
         <div className="absolute inset-0 bg-linear-to-t from-[#111827]/60 via-transparent to-transparent"/>
 
-        <span className="absolute right-5 top-5 rounded-full border border-white/10 bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-          مقاله منتخب
+        <span className="absolute left-5 top-5 rounded-full border border-white/10 bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+          Featured Article
         </span>
       </Link>
 
@@ -94,7 +94,7 @@ export default function FeaturedPost({post}: FeaturedPostProps) {
 
           <span className="inline-flex items-center gap-1.5">
             <Clock3 size={14}/>
-            {post.readingTime} دقیقه مطالعه
+            {post.readingTime} min read
           </span>
         </div>
 
@@ -102,8 +102,8 @@ export default function FeaturedPost({post}: FeaturedPostProps) {
           href={`/blog/${post.slug}`}
           className="mt-7 inline-flex w-fit items-center gap-2 text-sm font-semibold text-indigo-300 transition-all hover:gap-3 hover:text-indigo-200"
         >
-          <span>مطالعه مقاله</span>
-          <ArrowLeft size={16}/>
+          <span>Read article</span>
+          <ArrowRight size={16}/>
         </Link>
       </div>
     </article>
