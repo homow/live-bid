@@ -8,11 +8,10 @@ export default function PostTags({ tags }: PostTagsProps) {
 
   return (
     <nav
-      aria-label="برچسب های مقاله"
-      dir="rtl"
+      aria-label="Article Tags"
       className="flex flex-wrap items-center gap-2"
     >
-      <span className="text-sm text-gray-500">برچسب ها:</span>
+      <span className="text-sm text-gray-500">Tags:</span>
 
       {tags.nodes.map((tag) => (
         <Link
