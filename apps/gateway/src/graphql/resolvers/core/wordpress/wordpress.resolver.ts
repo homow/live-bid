@@ -9,7 +9,7 @@ import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {BasePaginationInputs} from "@app/gateway/common/inputs";
 import {GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
-import type {GetPostResponseService, GetPostsResponseWP, GetPostsRequestService} from "@live-bid/services/types";
+import {GetPostResponseService, GetPostsResponseWP, GetPostsRequestService, GetCategoriesResponseService} from "@live-bid/services/types";
 
 /**
  * **WordpressResolver**
@@ -184,9 +184,33 @@ export class WordpressResolver {
     );
   }
 
+  /**
+   * **Retrieve WordPress categories**
+   *
+   * Forwards the request to the Core microservice and returns the
+   * full list of WordPress categories.
+   *
+   * @returns {Promise<GetCategoriesResponseService>} The categories
+   * returned by the Core service.
+   *
+   * @remarks
+   * - Sends a request using `WORDPRESS_PATTERNS.GET_CATEGORIES`.
+   * - Uses `firstValueFrom()` to resolve the response Observable.
+   * - Delegates all WordPress communication and error handling
+   *   to the Core microservice.
+   * - Returns an empty list when WordPress has no categories.
+   *
+   * @example
+   * const categories = await wordpressResolver.categories();
+   */
   @Decorators.GetWPDecorators()
-  @Query(() => String)
-  categories() {
-    return 'categories';
+  @Query(() => [Outputs.GetCategoriesOutput])
+  categories(): Promise<GetCategoriesResponseService> {
+    return firstValueFrom<GetCategoriesResponseService>(
+      this.coreClient.send(
+        WORDPRESS_PATTERNS.GET_CATEGORIES,
+        '',
+      )
+    );
   }
 }
