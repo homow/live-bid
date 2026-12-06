@@ -9,7 +9,7 @@ import type {
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
-  CreateCommentVariablesWP,
+  CreateCommentVariablesWP, GetCategoriesResponseService,
 } from "@live-bid/services/types";
 
 import {PinoLogger} from "nestjs-pino";
@@ -598,8 +598,16 @@ export class WordpressService implements OnModuleInit {
    * @example
    * const categories = await wordpressService.getCategories();
    */
-  getCategories(): Promise<GetCategoriesResponseWP["data"]> {
-    return this.gqlRequest<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
+  async getCategories(): Promise<GetCategoriesResponseService> {
+    const result = await this.gqlRequest<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
+
+    if (!result || !result.categories.nodes.length) throw new AppException({
+      statusCode: 404,
+      code: 'WP_CATEGORIES_NOT_FOUND',
+      message: 'No categories returned from WordPress',
+    });
+
+    return result?.categories.nodes;
   }
 
   /**
