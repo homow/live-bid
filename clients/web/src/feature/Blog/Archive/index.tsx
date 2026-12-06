@@ -1,7 +1,7 @@
 import {htmlToText} from "html-to-text";
 import {GET_POSTS} from "./graphql/queries/get-posts";
-import {BlogHeader, PostGrid, ArchiveFilters} from "./components";
 import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
+import {BlogHeader, PostGrid, ArchiveFilters, Pagination} from "./components";
 
 interface ArchiveProps {
   searchParams: Promise<{
@@ -108,6 +108,11 @@ export default async function Archive({searchParams}: ArchiveProps) {
       <ArchiveFilters posts={formattedPosts}/>
 
       <PostGrid posts={formattedPosts} total={pageInfo.total}/>
+
+      <Pagination
+        currentPage={page}
+        totalPages={pageInfo.totalPages}
+      />
     </main>
   );
 }

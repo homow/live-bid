@@ -43,6 +43,7 @@ const AuthModal = ({ open, onOpenChange }: AuthModalProps) => {
             </DialogHeader>
 
             <LoginForm
+              onResetPasswordClick={handleSuccess}
               onRegisterClick={() => setMode("register")}
               onForgotPasswordClick={() => setMode("forgotPass")}
             />
