@@ -24,11 +24,13 @@ import type {GetCategoriesResponseService, GetPostResponseService, GetPostsReque
  * - **Separation of Concerns:** does not communicate directly with the
  *   WordPress GraphQL API or implement content-fetching logic.
  *
- * ### Handled messages
+ * * ### Handled messages
  *
  * | Message Pattern | Payload | Description |
  * |---|---|---|
  * | `GET_POST` | `string` | Retrieves a WordPress post by slug. |
+ * | `GET_POSTS` | `GetPostsRequestService` | Retrieves paginated WordPress posts. |
+ * | `GET_CATEGORIES` | — | Retrieves all WordPress categories. |
  *
  * @example
  * // Incoming microservice message
@@ -124,6 +126,28 @@ export class WordpressController {
     return this.wordpressService.getPosts(pagination);
   }
 
+  /**
+   * **Handle a WordPress categories retrieval request**
+   *
+   * Listens for category requests from the microservice transport
+   * layer and delegates the operation to `WordpressService`.
+   *
+   * @returns {Promise<GetCategoriesResponseService>} The WordPress
+   * categories returned by the service.
+   *
+   * @remarks
+   * - Listens for messages matching `WORDPRESS_PATTERNS.GET_CATEGORIES`.
+   * - Does not require a message payload.
+   * - Delegates all WordPress communication and error handling
+   *   to `WordpressService.getCategories()`.
+   * - Propagates errors rejected by the service to the caller.
+   *
+   * @example
+   * // Incoming microservice message
+   * {
+   *   pattern: WORDPRESS_PATTERNS.GET_CATEGORIES,
+   * }
+   */
   @MessagePattern(WORDPRESS_PATTERNS.GET_CATEGORIES)
   getCategories(): Promise<GetCategoriesResponseService> {
     return this.wordpressService.getCategories();
