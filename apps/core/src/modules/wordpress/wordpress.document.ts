@@ -154,14 +154,6 @@ export const GET_POST = `
   }
 `;
 
-export const GET_CATEGORIES = `
-  query GetCategories {
-    categories(first: 100, where: { orderby: NAME, order: ASC }) {
-      nodes { databaseId slug name count }
-    }
-  }
-`;
-
 // Top-level comments, each with its direct replies (two levels).
 // For deeper threads, nest another `replies { nodes { ... } }` inside.
 export const GET_COMMENTS = `

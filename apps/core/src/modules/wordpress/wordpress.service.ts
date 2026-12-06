@@ -12,13 +12,13 @@ import type {
   CreateCommentVariablesWP,
 } from "@live-bid/services/types";
 
-import {GET_POST} from "./document";
 import {PinoLogger} from "nestjs-pino";
+import {GET_POST, GET_CATEGORIES} from "./document";
 import {ConfigService} from "@app/core/common/modules";
 import {Injectable, OnModuleInit} from "@nestjs/common";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
-import {CREATE_COMMENT, GET_CATEGORIES, GET_COMMENTS} from "./wordpress.document";
+import {CREATE_COMMENT, GET_COMMENTS} from "./wordpress.document";
 import type {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 
 /**
