@@ -28,7 +28,7 @@ import {GetPostResponseService, GetPostsResponseWP, GetPostsRequestService, GetC
  * - **Response Handling:** Converts the returned RxJS Observables into
  *   Promises using `firstValueFrom()`.
  * - **Input Validation:** Validates pagination and sorting arguments
- *   using `PaginationSchema` through `ZodPipe`.
+ *   using `GetPostsSchema` through `ZodPipe`.
  * - **Separation of Concerns:** Contains no direct WordPress API
  *   communication or content-fetching logic; those responsibilities
  *   belong to the Core service.
@@ -39,6 +39,7 @@ import {GetPostResponseService, GetPostsResponseWP, GetPostsRequestService, GetC
  * |---|---|---|
  * | `post` | `slug: String` | Retrieves a WordPress post by its slug. |
  * | `posts` | `input: BasePaginationInputs` | Retrieves paginated WordPress posts with sorting options. |
+ * | `categories` | — | Retrieves all WordPress categories. |
  *
  * @example
  * query GetPost {
@@ -65,6 +66,16 @@ import {GetPostResponseService, GetPostsResponseWP, GetPostsRequestService, GetC
  *       total
  *       totalPages
  *     }
+ *   }
+ * }
+ *
+ * @example
+ * query GetCategories {
+ *   categories {
+ *     databaseId
+ *     name
+ *     slug
+ *     count
  *   }
  * }
  */
