@@ -1,23 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, Clock3, MessageCircle } from "lucide-react";
+import type {ArchivePostView} from "../../types";
+import {getAuthorName} from "@/feature/Blog/Archive/utils";
+import {ArrowRight, Clock3, MessageCircle} from "lucide-react";
 import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
-import type { ArchivePostView } from "../../types";
 
 interface PostCardProps {
   post: ArchivePostView;
-}
-
-function getAuthorName(post: ArchivePostView) {
-  const author = post.author?.node;
-
-  if (!author) return "تیم تحریریه";
-
-  const fullName = [author.firstName, author.lastName]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
-
-  return fullName || author.name || "تیم تحریریه";
 }
 
 function formatDate(date: string) {
@@ -25,14 +13,14 @@ function formatDate(date: string) {
 
   if (Number.isNaN(value.getTime())) return null;
 
-  return new Intl.DateTimeFormat("fa-IR", {
+  return new Intl.DateTimeFormat("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
   }).format(value);
 }
 
-export default function PostCard({ post }: PostCardProps) {
+export default function PostCard({post}: PostCardProps) {
   const image = post.featuredImage?.node;
   const category = post.categories.nodes[0];
   const author = post.author?.node;
@@ -43,7 +31,7 @@ export default function PostCard({ post }: PostCardProps) {
       <Link
         href={`/blog/${post.slug}`}
         aria-label={post.title}
-        className="relative block aspect-[16/9] overflow-hidden bg-[#111827]"
+        className="relative block aspect-video overflow-hidden bg-[#111827]"
       >
         {image ? (
           <UnoptimizedImage
@@ -54,10 +42,10 @@ export default function PostCard({ post }: PostCardProps) {
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-950 via-[#1b202c] to-violet-950" />
+          <div className="absolute inset-0 bg-linear-to-br from-indigo-950 via-[#1b202c] to-violet-950"/>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-60" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent opacity-60"/>
 
         {category && (
           <span className="absolute right-4 top-4 rounded-full border border-white/10 bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
@@ -69,10 +57,10 @@ export default function PostCard({ post }: PostCardProps) {
       <div className="flex flex-1 flex-col p-5">
         <div className="mb-3 flex items-center gap-3 text-xs text-[#77819e]">
           {date && <span>{date}</span>}
-          <span className="size-1 rounded-full bg-indigo-400" />
+          <span className="size-1 rounded-full bg-indigo-400"/>
           <span className="inline-flex items-center gap-1.5">
-            <Clock3 size={13} />
-            {post.readingTime} دقیقه
+            <Clock3 size={13}/>
+            {post.readingTime} Minutes
           </span>
         </div>
 
@@ -88,7 +76,7 @@ export default function PostCard({ post }: PostCardProps) {
           </p>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.07] pt-4 mt-6">
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
           <div className="flex min-w-0 items-center gap-2 text-xs text-[#77819e]">
             {author?.avatar?.url ? (
               <UnoptimizedImage
@@ -109,14 +97,14 @@ export default function PostCard({ post }: PostCardProps) {
           <div className="flex shrink-0 items-center gap-3 text-xs text-[#77819e]">
             {post.commentCount > 0 && (
               <span className="inline-flex items-center gap-1">
-                <MessageCircle size={13} />
+                <MessageCircle size={13}/>
                 {post.commentCount}
               </span>
             )}
 
             <span className="inline-flex items-center gap-1 font-semibold text-indigo-300 transition-all group-hover:gap-2">
-              مطالعه
-              <ArrowLeft size={14} />
+              Read
+              <ArrowRight size={14}/>
             </span>
           </div>
         </div>

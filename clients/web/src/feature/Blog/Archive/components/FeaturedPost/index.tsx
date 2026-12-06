@@ -1,23 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, Clock3 } from "lucide-react";
+import {ArrowLeft, Clock3} from "lucide-react";
+import type {ArchivePostView} from "../../types";
+import {getAuthorName} from "@/feature/Blog/Archive/utils";
 import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
-import type { ArchivePostView } from "../../types";
 
 interface FeaturedPostProps {
   post: ArchivePostView;
-}
-
-function getAuthorName(post: ArchivePostView) {
-  const author = post.author?.node;
-
-  if (!author) return "تیم تحریریه";
-
-  const fullName = [author.firstName, author.lastName]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
-
-  return fullName || author.name || "تیم تحریریه";
 }
 
 function formatDate(date: string) {
@@ -32,7 +20,7 @@ function formatDate(date: string) {
   }).format(value);
 }
 
-export default function FeaturedPost({ post }: FeaturedPostProps) {
+export default function FeaturedPost({post}: FeaturedPostProps) {
   const image = post.featuredImage?.node;
   const category = post.categories.nodes[0];
   const author = post.author?.node;
@@ -43,22 +31,22 @@ export default function FeaturedPost({ post }: FeaturedPostProps) {
       <Link
         href={`/blog/${post.slug}`}
         aria-label={post.title}
-        className="relative min-h-64 overflow-hidden bg-[#111827] lg:order-2 lg:min-h-[390px]"
+        className="relative min-h-64 overflow-hidden bg-[#111827] lg:order-2 lg:min-h-97.5"
       >
         {image ? (
           <UnoptimizedImage
             src={image.sourceUrl}
             alt={image.altText || post.title}
             fill
-            priority
+            loading="lazy"
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-950 via-[#1b202c] to-violet-950" />
+          <div className="absolute inset-0 bg-linear-to-br from-indigo-950 via-[#1b202c] to-violet-950"/>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-[#111827]/60 via-transparent to-transparent"/>
 
         <span className="absolute right-5 top-5 rounded-full border border-white/10 bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
           مقاله منتخب
@@ -92,10 +80,10 @@ export default function FeaturedPost({ post }: FeaturedPostProps) {
                 alt={getAuthorName(post)}
                 width={30}
                 height={30}
-                className="size-[30px] rounded-full object-cover"
+                className="size-7.5 rounded-full object-cover"
               />
             ) : (
-              <span className="flex size-[30px] items-center justify-center rounded-full bg-indigo-500/15 text-xs text-indigo-300">
+              <span className="flex size-7.5 items-center justify-center rounded-full bg-indigo-500/15 text-xs text-indigo-300">
                 {getAuthorName(post).charAt(0)}
               </span>
             )}
@@ -105,7 +93,7 @@ export default function FeaturedPost({ post }: FeaturedPostProps) {
           {date && <span>{date}</span>}
 
           <span className="inline-flex items-center gap-1.5">
-            <Clock3 size={14} />
+            <Clock3 size={14}/>
             {post.readingTime} دقیقه مطالعه
           </span>
         </div>
@@ -115,7 +103,7 @@ export default function FeaturedPost({ post }: FeaturedPostProps) {
           className="mt-7 inline-flex w-fit items-center gap-2 text-sm font-semibold text-indigo-300 transition-all hover:gap-3 hover:text-indigo-200"
         >
           <span>مطالعه مقاله</span>
-          <ArrowLeft size={16} />
+          <ArrowLeft size={16}/>
         </Link>
       </div>
     </article>
