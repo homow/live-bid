@@ -89,7 +89,7 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-white">
           <Filter size={17} className="text-indigo-300"/>
-          <h3 className="font-bold">فیلتر مقاله ها</h3>
+          <h3 className="font-bold">Filter Articles</h3>
         </div>
 
         {hasFilters && (
@@ -99,7 +99,7 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
             className="flex items-center gap-1.5 text-xs text-[#a1a7b8] transition hover:text-white"
           >
             <X size={14}/>
-            حذف فیلترها
+            Clear filters
           </button>
         )}
       </div>
@@ -107,7 +107,7 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
       <div className="space-y-5">
         <div>
           <p className="mb-3 text-xs font-medium text-[#8992aa]">
-            دسته بندی ها
+            Categories
           </p>
 
           <div className="flex flex-wrap gap-2">
@@ -125,14 +125,14 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
                       : "border-white/[0.07] bg-white/3 text-[#a1a7b8] hover:border-white/20 hover:text-white"
                   }`}
                 >
-                  {category.name.toLocaleLowerCase() === 'uncategorized' ? 'متفرقه' : category.name}
+                  {category.name.toLocaleLowerCase() === 'uncategorized' ? 'Uncategorized' : category.name}
                 </button>
               );
             })}
 
             {!categories.length && (
               <span className="text-xs text-[#77819e]">
-                دسته بندی موجود نیست
+                No categories available
               </span>
             )}
           </div>
@@ -140,7 +140,7 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
 
         <div>
           <p className="mb-3 text-xs font-medium text-[#8992aa]">
-            برچسب ها
+            Tags
           </p>
 
           <div className="flex flex-wrap gap-2">
@@ -165,7 +165,7 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
 
             {!tags.length && (
               <span className="text-xs text-[#77819e]">
-                برچسبی موجود نیست
+                No tags available
               </span>
             )}
           </div>
