@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {formatDate} from "@/lib";
 import type {ArchivePostView} from "../../types";
 import {getAuthorName} from "@/feature/Blog/Archive/utils";
 import {ArrowRight, Clock3, MessageCircle} from "lucide-react";
@@ -6,18 +7,6 @@ import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
 
 interface PostCardProps {
   post: ArchivePostView;
-}
-
-function formatDate(date: string) {
-  const value = new Date(date);
-
-  if (Number.isNaN(value.getTime())) return null;
-
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(value);
 }
 
 export default function PostCard({post}: PostCardProps) {

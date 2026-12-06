@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {formatDate} from "@/lib";
 import {ArrowRight, Clock3} from "lucide-react";
 import type {ArchivePostView} from "../../types";
 import {getAuthorName} from "@/feature/Blog/Archive/utils";
@@ -6,18 +7,6 @@ import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
 
 interface FeaturedPostProps {
   post: ArchivePostView;
-}
-
-function formatDate(date: string) {
-  const value = new Date(date);
-
-  if (Number.isNaN(value.getTime())) return null;
-
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(value);
 }
 
 export default function FeaturedPost({post}: FeaturedPostProps) {
