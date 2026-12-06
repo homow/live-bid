@@ -18,6 +18,31 @@ final class LiveBid_SEO
         add_action('save_post_post', [$this, 'save_post']);
         add_action('graphql_register_types', [$this, 'register_graphql_fields']);
         add_action('save_post_post', [$this, 'save_reading_time'], 20, 3);
+        add_action('plugins_loaded', [$this, 'register_meta']);
+    }
+
+    public function register_meta(): void
+    {
+        $fields = [
+            '_livebid_seo_title' => ['SEO title', 'sanitize_text_field'],
+            '_livebid_seo_description' => ['SEO meta description', 'sanitize_textarea_field'],
+            '_livebid_focus_keyword' => ['Primary SEO keyword', 'sanitize_text_field'],
+            '_livebid_canonical_url' => ['Canonical URL', 'esc_url_raw'],
+            '_livebid_robots_index' => ['Allow search engine indexing (0 or 1)', fn ($v) => in_array((string) $v, ['0', '1'], true) ? (string) $v : '1'],
+            '_livebid_robots_follow' => ['Allow search engines to follow links (0 or 1)', fn ($v) => in_array((string) $v, ['0', '1'], true) ? (string) $v : '1'],
+        ];
+
+        foreach ($fields as $key => [$description, $sanitize]) {
+            register_post_meta('post', $key, [
+                'type' => 'string',
+                'single' => true,
+                'default' => '1',
+                'description' => $description,
+                'sanitize_callback' => $sanitize,
+                'auth_callback' => fn ($allowed, $meta_key, $post_id) => current_user_can('edit_post', $post_id),
+                'show_in_rest' => true,
+            ]);
+        }
     }
 
     public function register_meta_box(): void
