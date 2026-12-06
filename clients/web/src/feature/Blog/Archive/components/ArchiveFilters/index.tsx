@@ -2,14 +2,21 @@
 
 import {Filter, X} from "lucide-react";
 import {useCallback, useMemo} from "react";
-import type {ArchivePostView} from "../../types";
+import type {ArchivePostTag} from "../../types";
+import type {Category} from "../../graphql/queries/get-categories";
 import {usePathname, useRouter, useSearchParams} from "next/navigation";
 
 interface ArchiveFiltersProps {
-  posts: ArchivePostView[];
+  categories: Category[];
+  tags: ArchivePostTag[];
 }
 
-export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
+export default function ArchiveFilters(
+  {
+    categories,
+    tags,
+  }: ArchiveFiltersProps
+) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -23,30 +30,6 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
     () => searchParams.getAll("tag").map(Number).filter(Number.isInteger),
     [searchParams],
   );
-
-  const categories = useMemo(() => {
-    const items = new Map<number, { databaseId: number; name: string; slug: string }>();
-
-    posts.forEach((post) => {
-      post.categories.nodes.forEach((category) => {
-        items.set(category.databaseId, category);
-      });
-    });
-
-    return Array.from(items.values());
-  }, [posts]);
-
-  const tags = useMemo(() => {
-    const items = new Map<number, { databaseId: number; name: string; slug: string }>();
-
-    posts.forEach((post) => {
-      post.tags.nodes.forEach((tag) => {
-        items.set(tag.databaseId, tag);
-      });
-    });
-
-    return Array.from(items.values());
-  }, [posts]);
 
   const updateFilters = useCallback(
     (key: "category" | "tag", id: number) => {
@@ -65,7 +48,10 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
       params.delete("page");
 
       const query = params.toString();
-      router.push(query ? `${pathname}?${query}#articles` : `${pathname}#articles`);
+
+      router.push(
+        query ? `${pathname}?${query}#articles` : `${pathname}#articles`,
+      );
     },
     [pathname, router, searchParams],
   );
@@ -79,10 +65,13 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
 
     const query = params.toString();
 
-    router.push(query ? `${pathname}?${query}#articles` : `${pathname}#articles`);
+    router.push(
+      query ? `${pathname}?${query}#articles` : `${pathname}#articles`,
+    );
   };
 
-  const hasFilters = selectedCategories.length > 0 || selectedTags.length > 0;
+  const hasFilters =
+    selectedCategories.length > 0 || selectedTags.length > 0;
 
   return (
     <section className="mb-8 rounded-2xl border border-white/[0.07] bg-[#171c28] p-5">
@@ -118,14 +107,18 @@ export default function ArchiveFilters({posts}: ArchiveFiltersProps) {
                 <button
                   key={category.databaseId}
                   type="button"
-                  onClick={() => updateFilters("category", category.databaseId)}
+                  onClick={() =>
+                    updateFilters("category", category.databaseId)
+                  }
                   className={`rounded-full border px-3 py-2 text-xs transition ${
                     active
                       ? "border-indigo-400/40 bg-indigo-500/15 text-indigo-200"
                       : "border-white/[0.07] bg-white/3 text-[#a1a7b8] hover:border-white/20 hover:text-white"
                   }`}
                 >
-                  {category.name.toLocaleLowerCase() === 'uncategorized' ? 'Uncategorized' : category.name}
+                  {category.name.toLowerCase() === "uncategorized"
+                    ? "Uncategorized"
+                    : category.name}
                 </button>
               );
             })}
