@@ -95,7 +95,7 @@ export class WordpressResolver {
    * @example
    * const post = await wordpressResolver.post("getting-started");
    */
-  @Decorators.GetPostDecorators()
+  @Decorators.GetWPDecorators()
   @Query(() => Outputs.GetPostOutput)
   async post(
     @Args(
@@ -133,7 +133,7 @@ export class WordpressResolver {
    * - **Validation:** Applies `PaginationSchema` through `ZodPipe`
    *   before the resolver executes.
    * - **Authorization and Policies:** Applies the guards, interceptors,
-   *   or other behavior configured by `GetPostDecorators()`.
+   *   or other behavior configured by `GetWPDecorators()`.
    * - **Microservice Communication:** Sends the pagination payload to
    *   the WordPress microservice using `WORDPRESS_PATTERNS.GET_POSTS`.
    * - **Observable Handling:** Uses `firstValueFrom()` to convert the
@@ -167,7 +167,7 @@ export class WordpressResolver {
    *   }
    * }
    */
-  @Decorators.GetPostDecorators()
+  @Decorators.GetWPDecorators()
   @Query(() => Outputs.GetPostsOutput)
   posts(
     @Args(
@@ -182,5 +182,11 @@ export class WordpressResolver {
         pagination satisfies GetPostsRequestService
       )
     );
+  }
+
+  @Decorators.GetWPDecorators()
+  @Query(() => String)
+  categories() {
+    return 'categories';
   }
 }
