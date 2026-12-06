@@ -1,4 +1,5 @@
 import {ArrowDownLeft, BookOpen} from "lucide-react";
+import Link from "next/link";
 
 export function BlogHeader() {
   return (
@@ -22,13 +23,13 @@ export function BlogHeader() {
           and technology — all in one place.
         </p>
 
-        <a
-          href="#articles"
+        <Link
+          href={'#articles'}
           className="inline-flex items-center gap-2 pt-2 text-sm font-semibold text-white transition-colors hover:text-indigo-300"
         >
           <span>Browse articles</span>
           <ArrowDownLeft size={17}/>
-        </a>
+        </Link>
       </div>
     </header>
   );

@@ -1,17 +1,17 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { BookOpen, FileText } from "lucide-react";
-import FeaturedPost from "../FeaturedPost";
 import PostCard from "../PostCard";
-import type { ArchivePostView } from "../../types";
+import FeaturedPost from "../FeaturedPost";
+import {BookOpen, FileText} from "lucide-react";
+import type {ArchivePostView} from "../../types";
+import {motion, useReducedMotion} from "framer-motion";
 
 interface PostGridProps {
   posts: ArchivePostView[];
   total: number;
 }
 
-export default function PostGrid({ posts, total }: PostGridProps) {
+export default function PostGrid({posts, total}: PostGridProps) {
   const shouldReduceMotion = useReducedMotion();
   const featuredPost = posts[0];
   const remainingPosts = posts.slice(1);
@@ -44,13 +44,13 @@ export default function PostGrid({ posts, total }: PostGridProps) {
     return (
       <div className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 bg-[#1b202c]/60 px-6 text-center">
         <span className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-300">
-          <FileText size={28} />
+          <FileText size={28}/>
         </span>
         <h2 className="text-lg font-bold text-white">
-          هنوز مقاله ای منتشر نشده
+          No articles published yet
         </h2>
         <p className="mt-2 text-sm text-[#77819e]">
-          به زودی مطالب جدیدی اینجا قرار می گیره.
+          New content will appear here soon.
         </p>
       </div>
     );
@@ -64,7 +64,7 @@ export default function PostGrid({ posts, total }: PostGridProps) {
           initial="hidden"
           animate="visible"
         >
-          <FeaturedPost post={featuredPost} />
+          <FeaturedPost post={featuredPost}/>
         </motion.div>
       )}
 
@@ -73,16 +73,16 @@ export default function PostGrid({ posts, total }: PostGridProps) {
           <div className="mb-6 flex items-center justify-between gap-4">
             <div>
               <div className="mb-2 flex items-center gap-2 text-xs font-medium text-indigo-300">
-                <BookOpen size={14} />
-                <span>برای خواندن</span>
+                <BookOpen size={14}/>
+                <span>Worth reading</span>
               </div>
               <h2 className="text-xl font-bold text-white sm:text-2xl">
-                آخرین مقاله ها
+                Latest Articles
               </h2>
             </div>
 
             <span className="rounded-full border border-white/[0.07] bg-[#1b202c] px-3 py-1.5 text-xs text-[#a1a7b8]">
-              {total.toLocaleString("fa-IR")} مقاله
+              {total.toLocaleString("en-US")} articles
             </span>
           </div>
 
@@ -97,12 +97,12 @@ export default function PostGrid({ posts, total }: PostGridProps) {
                 key={post.databaseId}
                 variants={itemVariants}
                 whileHover={
-                  shouldReduceMotion ? undefined : { y: -5 }
+                  shouldReduceMotion ? undefined : {y: -5}
                 }
-                transition={{ duration: 0.25 }}
+                transition={{duration: 0.25}}
                 className="h-full"
               >
-                <PostCard post={post} />
+                <PostCard post={post}/>
               </motion.div>
             ))}
           </motion.div>

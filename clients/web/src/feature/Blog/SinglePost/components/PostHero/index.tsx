@@ -1,8 +1,8 @@
-import { htmlToText } from "html-to-text";
-import { H1 } from "@/Components/Ui/typography/typography";
-import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
-import type { Post } from "@/feature/Blog/SinglePost/types";
+import {htmlToText} from "html-to-text";
 import PostCategories from "../PostCategories";
+import {H1} from "@/Components/Ui/typography/typography";
+import type {Post} from "@/feature/Blog/SinglePost/types";
+import UnoptimizedImage from "@/Components/Ui/UnoptimizedImage";
 
 type PostHeroProps = Pick<Post, "title" | "excerpt" | "categories"> & {
   image?: {
@@ -11,16 +11,18 @@ type PostHeroProps = Pick<Post, "title" | "excerpt" | "categories"> & {
   };
 };
 
-export default function PostHero({
-  title,
-  excerpt,
-  categories,
-  image,
-}: PostHeroProps) {
+export default function PostHero(
+  {
+    title,
+    excerpt,
+    categories,
+    image,
+  }: PostHeroProps
+) {
   return (
     <header className="container my-4 space-y-6">
       <div className="mx-auto max-w-4xl space-y-5">
-        <PostCategories categories={categories} />
+        <PostCategories categories={categories}/>
 
         <H1 dir="rtl" className="text-right">
           {title}
