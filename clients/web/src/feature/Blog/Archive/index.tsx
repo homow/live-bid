@@ -11,6 +11,13 @@ interface ArchiveProps {
   }>;
 }
 
+/**
+ * Parses one or more raw search-param values into a de-duplicated
+ * array of positive integers.
+ *
+ * @param value - A single string or array of strings from the URL.
+ * @returns {number[]} Unique positive safe integers.
+ */
 function parseIds(value?: string | string[]): number[] {
   if (!value) return [];
 
@@ -23,6 +30,13 @@ function parseIds(value?: string | string[]): number[] {
   )];
 }
 
+/**
+ * Blog archive page.
+ *
+ * Fetches a paginated list of WordPress posts with optional category
+ * and tag filters, converts excerpts to plain text, and renders the
+ * blog header, filters, and post grid.
+ */
 export default async function Archive({searchParams}: ArchiveProps) {
   const params = await searchParams;
 
@@ -72,22 +86,22 @@ export default async function Archive({searchParams}: ArchiveProps) {
   }));
 
   return (
-    <main className="container py-14" dir="rtl">
+    <main className="container py-14">
       <BlogHeader/>
 
       <div className="mb-7 flex items-center justify-between gap-4">
         <div>
           <p className="mb-2 text-xs font-medium text-indigo-300">
-            مجله Live Bid
+            Live Bid Blog
           </p>
 
           <h2 className="text-xl font-bold text-white sm:text-2xl">
-            دنیای مقاله ها
+            Explore the World of Articles
           </h2>
         </div>
 
         <span className="rounded-full border border-white/[0.07] bg-[#1b202c] px-3 py-2 text-xs text-[#a1a7b8]">
-          {pageInfo.total.toLocaleString("fa-IR")} مقاله
+          {pageInfo.total.toLocaleString("en-US")} articles
         </span>
       </div>
 
