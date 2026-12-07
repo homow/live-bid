@@ -10,9 +10,9 @@ import {
   Tag as TagIcon,
 } from "lucide-react";
 import {cn} from "@/lib/utils";
-import {useCallback, useMemo, useState, type ReactNode} from "react";
 import type {ArchiveTag} from "../../graphql/queries/get-tags";
 import type {Category} from "../../graphql/queries/get-categories";
+import {useCallback, useMemo, useState, type ReactNode} from "react";
 import {usePathname, useRouter, useSearchParams} from "next/navigation";
 
 interface ArchiveFiltersProps {
@@ -220,6 +220,7 @@ export default function ArchiveFilters(
 
       router.push(
         query ? `${pathname}?${query}#articles` : `${pathname}#articles`,
+        {scroll: false},
       );
     },
     [pathname, router, searchParams],
@@ -236,6 +237,7 @@ export default function ArchiveFilters(
 
     router.push(
       query ? `${pathname}?${query}#articles` : `${pathname}#articles`,
+      {scroll: false},
     );
   }, [pathname, router, searchParams]);
 
