@@ -1,9 +1,12 @@
 import {Module} from "@nestjs/common";
-import {WordpressService} from "./wordpress.service";
+import * as Services from "./services";
 import {WordpressController} from "./wordpress.controller";
 
 @Module({
-  providers: [WordpressService],
   controllers: [WordpressController],
+  providers: [
+    Services.WordpressService,
+    Services.WordpressApiService,
+  ],
 })
 export class WordpressModule {}

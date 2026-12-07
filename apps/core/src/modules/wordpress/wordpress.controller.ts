@@ -1,5 +1,5 @@
 import {Controller} from "@nestjs/common";
-import {WordpressService} from "./wordpress.service";
+import {WordpressService} from "./services";
 import {PostIdTypeWP} from "@live-bid/services/enums";
 import {MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
