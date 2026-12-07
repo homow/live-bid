@@ -31,11 +31,12 @@ import type {GetCategoriesResponseService, GetPostResponseService, GetPostsReque
  * | `GET_POST` | `string` | Retrieves a WordPress post by slug. |
  * | `GET_POSTS` | `GetPostsRequestService` | Retrieves paginated WordPress posts. |
  * | `GET_CATEGORIES` | — | Retrieves all WordPress categories. |
+ * | `GET_TAGS` | — | Retrieves all WordPress tags. |
  *
  * @example
  * // Incoming microservice message
  * {
- *   pattern: WORDPRESS_MESSAGES.GET_POST,
+ *   pattern: WORDPRESS_PATTERNS.GET_POST,
  *   data: "getting-started"
  * }
  */
@@ -153,6 +154,41 @@ export class WordpressController {
     return this.wordpressService.getCategories();
   }
 
+  /**
+   * Handles requests to retrieve WordPress tags.
+   *
+   * Listens for tag retrieval requests from the microservice
+   * transport layer and delegates the operation to `WordpressService`.
+   *
+   * @returns {Promise<GetTagsResponseService>} The WordPress tags
+   * returned by the service.
+   *
+   * @remarks
+   * - **Transport:** Uses NestJS microservice message handling through
+   *   `@MessagePattern()`.
+   * - **Message Pattern:** Responds to `WORDPRESS_PATTERNS.GET_TAGS`.
+   * - **Payload:** Does not require a message payload.
+   * - **Delegation:** Forwards the request to `WordpressService.getTags()`.
+   * - **Business Logic:** Does not communicate directly with WordPress
+   *   or perform response transformation.
+   * - **Error Handling:** Propagates errors rejected by the service
+   *   to the message handler's caller.
+   *
+   * @example
+   * // Incoming microservice message
+   * {
+   *   pattern: WORDPRESS_PATTERNS.GET_TAGS,
+   * }
+   *
+   * // Returns
+   * [
+   *   {
+   *     databaseId: 15,
+   *     name: "account",
+   *     slug: "account",
+   *   },
+   * ]
+   */
   @MessagePattern(WORDPRESS_PATTERNS.GET_TAGS)
   getTags(): Promise<GetTagsResponseService> {
     return this.wordpressService.getTags();
