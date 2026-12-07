@@ -5,13 +5,13 @@ import type {
   GetPostsResponseWP,
   GetPostVariablesWP,
   GetCommentsResponseWP,
-  GetPostResponseServiceWP,
-  GetTagsResponseService,
-  GetPostsRequestServiceWP,
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
   CreateCommentVariablesWP,
+  GetPostResponseServiceWP,
+  GetTagsResponseServiceWP,
+  GetPostsRequestServiceWP,
   GetCategoriesResponseServiceWP,
 } from "@live-bid/services/types";
 
@@ -256,7 +256,7 @@ export class WordpressService {
    * Fetches the available tags from WordPress using
    * the `GetTags` GraphQL operation.
    *
-   * @returns {Promise<GetTagsResponseService>} An array of WordPress
+   * @returns {Promise<GetTagsResponseServiceWP>} An array of WordPress
    * tags containing their database ID, name, and slug.
    *
    * @remarks
@@ -284,7 +284,7 @@ export class WordpressService {
    * //   },
    * // ]
    */
-  async getTags(): Promise<GetTagsResponseService> {
+  async getTags(): Promise<GetTagsResponseServiceWP> {
     const result = await this.wordpressApiService.gqlRequest<GetTagsResponseWP['data']>('GetTags', GET_TAGS);
 
     if (!result || !result.tags.nodes.length) throw new AppException({
