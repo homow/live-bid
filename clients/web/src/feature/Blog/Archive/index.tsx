@@ -1,7 +1,8 @@
 import {htmlToText} from "html-to-text";
+import {GET_TAGS} from "./graphql/queries/get-tags";
 import {GET_POSTS} from "./graphql/queries/get-posts";
+import type {ArchiveTag} from "./graphql/queries/get-tags";
 import {GET_CATEGORIES} from "./graphql/queries/get-categories";
-import type {ArchivePostTag} from "@/feature/Blog/Archive/types";
 import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
 import {BlogHeader, PostGrid, ArchiveFilters, Pagination} from "./components";
 
@@ -61,7 +62,7 @@ export default async function Archive({searchParams}: ArchiveProps) {
     cache: new InMemoryCache(),
   });
 
-  const [result, categoriesResult] = await Promise.all([
+  const [result, categoriesResult, tagsResult] = await Promise.all([
     client.query({
       query: GET_POSTS,
       variables: {
@@ -80,27 +81,24 @@ export default async function Archive({searchParams}: ArchiveProps) {
       query: GET_CATEGORIES,
       fetchPolicy: "no-cache",
     }),
+    client.query({
+      query: GET_TAGS,
+      fetchPolicy: "no-cache",
+    }),
   ]);
 
-  if (!result.data || !categoriesResult.data) {
-    throw new Error("Failed to fetch blog posts.");
+  if (!result.data || !categoriesResult.data || !tagsResult.data) {
+    throw new Error("Failed to fetch blog archive data.");
   }
 
   const {posts, pageInfo} = result.data.posts;
   const categories = categoriesResult.data.categories;
+  const availableTags: ArchiveTag[] = tagsResult.data.tags;
 
   const formattedPosts = posts.map((post) => ({
     ...post,
     plainExcerpt: htmlToText(post.excerpt || ""),
   }));
-
-  const availableTags: ArchivePostTag[] = Array.from(
-    new Map(
-      posts.flatMap((post) =>
-        post.tags.nodes.map((tag) => [tag.databaseId, tag]),
-      ),
-    ).values(),
-  );
 
   return (
     <main className="container py-14">
