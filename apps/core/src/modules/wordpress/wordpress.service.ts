@@ -1,4 +1,4 @@
-import type {
+import {
   RequirePostsWP,
   GetPostResponseWP,
   GetPostsResponseWP,
@@ -9,7 +9,7 @@ import type {
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
-  CreateCommentVariablesWP, GetCategoriesResponseService,
+  CreateCommentVariablesWP, GetCategoriesResponseService, GetTagsResponseWP,
 } from "@live-bid/services/types";
 
 import {PinoLogger} from "nestjs-pino";
@@ -613,8 +613,8 @@ export class WordpressService implements OnModuleInit {
   }
 
   async getTags() {
-    const result = await this.gqlRequest('GetTags', GET_TAGS);
-    console.dir(result, {depth: null});
+    const result = await this.gqlRequest<GetTagsResponseWP['data']>('GetTags', GET_TAGS);
+    console.dir(result?.tags.nodes, {depth: null});
   }
 
   /**
