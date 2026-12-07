@@ -1,7 +1,7 @@
 import {PinoLogger} from "nestjs-pino";
-import {Injectable, OnModuleInit} from "@nestjs/common";
 import {AppException} from "@live-bid/services/lib";
 import {ConfigService} from "@app/core/common/modules";
+import {Injectable, OnModuleInit} from "@nestjs/common";
 import type {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 
 /**

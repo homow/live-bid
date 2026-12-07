@@ -1,4 +1,4 @@
-import {
+import type {
   RequirePostsWP,
   GetTagsResponseWP,
   GetPostResponseWP,
@@ -67,45 +67,32 @@ const pageSize = (n?: number): number =>
 /**
  * **WordpressService**
  *
- * Central service responsible for communicating with the external
- * WordPress GraphQL API and providing WordPress content operations
- * to the Core microservice.
+ * Provides application-level operations for retrieving and managing
+ * WordPress content through the Core microservice.
  *
- * Encapsulates GraphQL request execution, authentication headers,
- * request timeouts, response validation, error mapping, and
- * structured logging.
+ * Delegates all external WordPress API communication to
+ * {@link WordpressApiService}.
  *
  * @remarks
- * - **External Communication:** all WordPress API requests are executed
- *   through the private `request()` method.
- * - **Authentication:** authenticates requests using the
- *   `X-LiveBid-Secret` HTTP header.
- * - **Timeout Handling:** aborts requests that exceed the configured
- *   5-second timeout.
- * - **Error Mapping:** converts network, HTTP, JSON parsing, and
- *   GraphQL failures into application-level `AppException` instances.
- * - **Logging:** records internal failure details through `PinoLogger`
- *   without exposing raw WordPress errors to API consumers.
- * - **Pagination:** applies bounded page sizes to collection queries.
- * - **Lifecycle Validation:** verifies required WordPress configuration
- *   during module initialization.
+ * - **Responsibility:** Handles WordPress content operations including
+ *   posts, categories, tags, and comments.
+ * - **API Delegation:** Uses `WordpressApiService` for REST and GraphQL
+ *   requests.
+ * - **Separation of Concerns:** Keeps content-related operations separate
+ *   from HTTP communication, authentication, timeout handling, and
+ *   response processing.
+ * - **Pagination:** Normalizes comment page sizes using `pageSize()`.
  *
  * ### Supported operations
  *
- * | Method | Description |
- * |---|---|
- * | `getPosts` | Retrieves paginated WordPress posts. |
- * | `getPost` | Retrieves a single post by its identifier. |
- * | `getCategories` | Retrieves WordPress categories. |
- * | `getTags` | Retrieves WordPress tags. |
- * | `getComments` | Retrieves paginated post comments. |
- * | `createComment` | Creates a comment on a WordPress post. |
- *
- * @example
- * const post = await wordpressService.getPost({
- *   idType: PostIdTypeWP.SLUG,
- *   id: "getting-started",
- * });
+ * | Method | API | Description |
+ * |---|---|---|
+ * | `getPosts` | REST | Retrieves paginated WordPress posts. |
+ * | `getPost` | GraphQL | Retrieves a single post by its identifier. |
+ * | `getCategories` | GraphQL | Retrieves WordPress categories. |
+ * | `getTags` | GraphQL | Retrieves WordPress tags. |
+ * | `getComments` | GraphQL | Retrieves paginated post comments. |
+ * | `createComment` | GraphQL | Creates a comment on a WordPress post. |
  */
 @Injectable()
 export class WordpressService {
@@ -136,8 +123,8 @@ export class WordpressService {
    * - **Pagination Metadata:** Reads `x-wp-total` and `x-wp-totalpages`
    *   from the HTTP response headers and converts their values to numbers.
    * - **Missing Headers:** Defaults missing pagination header values to zero.
-   * - **Request Delegation:** Uses `httpRequest()` for HTTP execution,
-   *   response parsing, and pagination header extraction.
+   * - **Request Delegation:** Delegates HTTP communication and response
+   *   processing to `WordpressApiService.httpRequest()`.
    *
    * @example
    * const result = await wordpressService.getPosts({
@@ -194,22 +181,17 @@ export class WordpressService {
    * @param variables - GraphQL variables identifying the requested post,
    * including its identifier type and value.
    *
-   * @returns {Promise<PostWP | null>} The matching WordPress post,
-   * or `null` when the requested post does not exist.
+   * @returns {Promise<GetPostResponseService>} The matching WordPress post.
    *
    * @remarks
-   * - Supports the identifier strategies defined by `GetPostVariablesWP`.
-   * - Executes the request through the centralized `request()` method.
-   * - Extracts the `post` property from the GraphQL response data.
-   * - Treats a missing post as a normal lookup result rather than
-   * an application-level error.
-   * - Propagates communication and GraphQL errors handled by `request()`.
+   * - **Identifier:** Supports the identifier strategies defined by
+   *   `GetPostVariablesWP`.
+   * - **Request Delegation:** Delegates GraphQL communication and response
+   *   processing to `WordpressApiService.gqlRequest()`.
+   * - **Response Extraction:** Returns the `post` property from the response.
+   * - **Missing Post:** Throws a not-found exception when no post is returned.
    *
-   * @example
-   * const post = await wordpressService.getPost({
-   *   idType: PostIdTypeWP.SLUG,
-   *   id: "getting-started",
-   * });
+   * @throws {AppException} 404 — The requested post was not found.
    */
   async getPost(variables: GetPostVariablesWP): Promise<GetPostResponseService> {
     const data = await this.wordpressApiService.gqlRequest<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
@@ -217,7 +199,6 @@ export class WordpressService {
     const post = data?.post;
     if (!post) throwNotFound('Post', 'slug');
 
-    // A missing post is a normal case (null), not an error.
     return post;
   }
 
@@ -332,10 +313,11 @@ export class WordpressService {
    * - Enforces the configured maximum page size.
    * - Defaults to retrieving top-level comments by setting `parent: 0`.
    * - Applies ascending or descending ordering according to
-   * the `COMMENT_DATE` ordering field configured by this query.
+   *   the `COMMENT_DATE` ordering field configured by this query.
    * - Caller-provided `where` properties can override the default
-   * `parent` and `orderby` values.
-   * - Delegates request execution and error handling to `request()`.
+   *   `parent` and `orderby` values.
+   * - Delegates GraphQL communication and error handling to
+   *   `WordpressApiService.gqlRequest()`.
    *
    * @example
    * const comments = await wordpressService.getComments({
@@ -369,16 +351,17 @@ export class WordpressService {
    *
    * @remarks
    * - **Client Metadata:** forwards the originating client IP and
-   * User-Agent through custom HTTP headers.
+   *   User-Agent through custom HTTP headers.
    * - **IP Forwarding:** uses `X-LiveBid-Client-IP` to preserve the
-   * original client IP instead of exposing the Core service IP as
-   * the comment author's source.
+   *   original client IP instead of exposing the Core service IP as
+   *   the comment author's source.
    * - **User-Agent Forwarding:** uses `X-LiveBid-Client-User-Agent`
-   * to preserve the originating client's browser information.
+   *   to preserve the originating client's browser information.
    * - **Optional Headers:** metadata headers are included only when
-   * their corresponding values are available.
-   * - **Request Execution:** delegates HTTP communication,
-   * timeout handling, and error mapping to `request()`.
+   *   their corresponding values are available.
+   * - **Request Execution:** delegates GraphQL communication,
+   *   timeout handling, and error mapping to
+   *   `WordpressApiService.gqlRequest()`.
    * - Returns the `createComment` property from the GraphQL response.
    *
    * @example
