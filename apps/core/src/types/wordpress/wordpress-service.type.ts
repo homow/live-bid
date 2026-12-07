@@ -1,5 +1,6 @@
 export type WordpressGqlOperation =
   | "GetPost"
+  | "GetTags"
   | "GetPosts"
   | "GetComments"
   | "GetCategories"

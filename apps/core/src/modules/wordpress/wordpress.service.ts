@@ -13,12 +13,12 @@ import type {
 } from "@live-bid/services/types";
 
 import {PinoLogger} from "nestjs-pino";
-import {GET_POST, GET_CATEGORIES} from "./document";
 import {ConfigService} from "@app/core/common/modules";
 import {Injectable, OnModuleInit} from "@nestjs/common";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
-import {AppException, throwNotFound} from "@live-bid/services/lib";
+import {GET_POST, GET_CATEGORIES, GET_TAGS} from "./document";
 import {CREATE_COMMENT, GET_COMMENTS} from "./wordpress.document";
+import {AppException, throwNotFound} from "@live-bid/services/lib";
 import type {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 
 /**
@@ -607,7 +607,14 @@ export class WordpressService implements OnModuleInit {
       message: 'No categories returned from WordPress',
     });
 
+    await this.getTags();
+
     return result?.categories.nodes;
+  }
+
+  async getTags() {
+    const result = await this.gqlRequest('GetTags', GET_TAGS);
+    console.dir(result, {depth: null});
   }
 
   /**
