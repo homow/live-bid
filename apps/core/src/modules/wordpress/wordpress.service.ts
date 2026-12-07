@@ -9,7 +9,7 @@ import {
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
-  CreateCommentVariablesWP, GetCategoriesResponseService, GetTagsResponseWP,
+  CreateCommentVariablesWP, GetCategoriesResponseService, GetTagsResponseWP, GetTagsResponseService,
 } from "@live-bid/services/types";
 
 import {PinoLogger} from "nestjs-pino";
@@ -607,14 +607,19 @@ export class WordpressService implements OnModuleInit {
       message: 'No categories returned from WordPress',
     });
 
-    await this.getTags();
-
-    return result?.categories.nodes;
+    return result.categories.nodes;
   }
 
-  async getTags() {
+  async getTags(): Promise<GetTagsResponseService> {
     const result = await this.gqlRequest<GetTagsResponseWP['data']>('GetTags', GET_TAGS);
-    console.dir(result?.tags.nodes, {depth: null});
+
+    if (!result || !result.tags.nodes.length) throw new AppException({
+      statusCode: 404,
+      code: 'WP_TAGS_NOT_FOUND',
+      message: 'No tags returned from WordPress',
+    });
+
+    return result.tags.nodes;
   }
 
   /**
