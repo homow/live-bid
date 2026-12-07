@@ -1,9 +1,16 @@
+import type {
+  GetPostsResponseWP,
+  GetPostResponseServiceWP,
+  GetPostsRequestServiceWP,
+  GetTagsResponseServiceWP,
+  GetCategoriesResponseServiceWP,
+} from "@live-bid/services/types";
+
 import {Controller} from "@nestjs/common";
 import {WordpressService} from "./services";
 import {PostIdTypeWP} from "@live-bid/services/enums";
 import {MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import type {GetCategoriesResponseServiceWP, GetPostResponseServiceWP, GetPostsRequestServiceWP, GetPostsResponseWP, GetTagsResponseService} from "@live-bid/services/types";
 
 /**
  * **WordpressController**
@@ -160,7 +167,7 @@ export class WordpressController {
    * Listens for tag retrieval requests from the microservice
    * transport layer and delegates the operation to `WordpressService`.
    *
-   * @returns {Promise<GetTagsResponseService>} The WordPress tags
+   * @returns {Promise<GetTagsResponseServiceWP>} The WordPress tags
    * returned by the service.
    *
    * @remarks
@@ -190,7 +197,7 @@ export class WordpressController {
    * ]
    */
   @MessagePattern(WORDPRESS_PATTERNS.GET_TAGS)
-  getTags(): Promise<GetTagsResponseService> {
+  getTags(): Promise<GetTagsResponseServiceWP> {
     return this.wordpressService.getTags();
   }
 }
