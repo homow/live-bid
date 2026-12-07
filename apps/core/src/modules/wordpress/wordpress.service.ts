@@ -96,6 +96,7 @@ const pageSize = (n?: number): number =>
  * | `getPosts` | Retrieves paginated WordPress posts. |
  * | `getPost` | Retrieves a single post by its identifier. |
  * | `getCategories` | Retrieves WordPress categories. |
+ * | `getTags` | Retrieves WordPress tags. |
  * | `getComments` | Retrieves paginated post comments. |
  * | `createComment` | Creates a comment on a WordPress post. |
  *
@@ -587,16 +588,35 @@ export class WordpressService implements OnModuleInit {
    * Fetches the available categories from WordPress using
    * the `GetCategories` GraphQL operation.
    *
-   * @returns {Promise<GetCategoriesResponseWP["data"]>} The GraphQL data
-   * containing the WordPress categories.
+   * @returns {Promise<GetCategoriesResponseService>} An array of
+   * WordPress categories containing their database ID, name,
+   * slug, and post count.
    *
    * @remarks
-   * - Executes the `GET_CATEGORIES` GraphQL document.
-   * - Does not require additional GraphQL variables.
-   * - Delegates HTTP communication and error handling to `request()`.
+   * - **GraphQL Operation:** Executes the `GET_CATEGORIES` document.
+   * - **Variables:** Does not require additional GraphQL variables.
+   * - **Request Execution:** Delegates GraphQL request execution,
+   *   HTTP communication, and response validation to `gqlRequest()`.
+   * - **Response Extraction:** Returns the category nodes from
+   *   `result.categories.nodes`.
+   * - **Empty Response:** Throws an application-level exception
+   *   when WordPress returns an empty category collection.
+   *
+   * @throws {AppException} 404 — No categories were returned by WordPress.
+   * @throws {AppException} 502 — WordPress communication or GraphQL request failed.
    *
    * @example
    * const categories = await wordpressService.getCategories();
+   *
+   * // Returns:
+   * // [
+   * //   {
+   * //     databaseId: 1,
+   * //     name: "Technology",
+   * //     slug: "technology",
+   * //     count: 12,
+   * //   },
+   * // ]
    */
   async getCategories(): Promise<GetCategoriesResponseService> {
     const result = await this.gqlRequest<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
@@ -610,6 +630,40 @@ export class WordpressService implements OnModuleInit {
     return result.categories.nodes;
   }
 
+  /**
+   * **Retrieve WordPress tags**
+   *
+   * Fetches the available tags from WordPress using
+   * the `GetTags` GraphQL operation.
+   *
+   * @returns {Promise<GetTagsResponseService>} An array of WordPress
+   * tags containing their database ID, name, and slug.
+   *
+   * @remarks
+   * - **GraphQL Operation:** Executes the `GET_TAGS` GraphQL document.
+   * - **Variables:** Does not require additional GraphQL variables.
+   * - **Request Execution:** Delegates HTTP communication,
+   *   response parsing, and GraphQL error handling to `gqlRequest()`.
+   * - **Response Extraction:** Returns the tag nodes from
+   *   `result.tags.nodes`.
+   * - **Empty Response:** Throws an application-level exception
+   *   when WordPress returns an empty tag collection.
+   *
+   * @throws {AppException} 404 — No tags were returned by WordPress.
+   * @throws {AppException} 502 — WordPress communication or GraphQL request failed.
+   *
+   * @example
+   * const tags = await wordpressService.getTags();
+   *
+   * // Returns:
+   * // [
+   * //   {
+   * //     databaseId: 15,
+   * //     name: "account",
+   * //     slug: "account",
+   * //   },
+   * // ]
+   */
   async getTags(): Promise<GetTagsResponseService> {
     const result = await this.gqlRequest<GetTagsResponseWP['data']>('GetTags', GET_TAGS);
 
