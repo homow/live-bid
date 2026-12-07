@@ -9,7 +9,7 @@ import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {BasePaginationInputs} from "@app/gateway/common/inputs";
 import {GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
-import {GetPostResponseService, GetPostsResponseWP, GetPostsRequestService, GetCategoriesResponseService} from "@live-bid/services/types";
+import {GetPostResponseServiceWP, GetPostsResponseWP, GetPostsRequestServiceWP, GetCategoriesResponseServiceWP, GetTagsResponseServiceWP} from "@live-bid/services/types";
 
 /**
  * **WordpressResolver**
@@ -40,6 +40,7 @@ import {GetPostResponseService, GetPostsResponseWP, GetPostsRequestService, GetC
  * | `post` | `slug: String` | Retrieves a WordPress post by its slug. |
  * | `posts` | `input: BasePaginationInputs` | Retrieves paginated WordPress posts with sorting options. |
  * | `categories` | — | Retrieves all WordPress categories. |
+ * | `tags` | — | Retrieves all WordPress tags. |
  *
  * @example
  * query GetPost {
@@ -101,7 +102,7 @@ export class WordpressResolver {
    *   in the Core microservice.
    * - Uses `firstValueFrom()` to resolve the response Observable into a Promise.
    * - Does not perform local post lookup, caching, or response transformation.
-   * - If the requested post does not exist, the underlying service may return `null`.
+   * - If the requested post does not exist, the Core service throws a NotFound exception.
    *
    * @example
    * const post = await wordpressResolver.post("getting-started");
@@ -114,7 +115,7 @@ export class WordpressResolver {
       {type: () => String},
     ) slug: string,
   ): Promise<Outputs.GetPostOutput> {
-    return firstValueFrom<GetPostResponseService>(
+    return firstValueFrom<GetPostResponseServiceWP>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_POST,
         slug,
@@ -190,7 +191,7 @@ export class WordpressResolver {
     return firstValueFrom<GetPostsResponseWP>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_POSTS,
-        pagination satisfies GetPostsRequestService
+        pagination satisfies GetPostsRequestServiceWP
       )
     );
   }
@@ -201,7 +202,7 @@ export class WordpressResolver {
    * Forwards the request to the Core microservice and returns the
    * full list of WordPress categories.
    *
-   * @returns {Promise<GetCategoriesResponseService>} The categories
+   * @returns {Promise<GetCategoriesResponseServiceWP>} The categories
    * returned by the Core service.
    *
    * @remarks
@@ -209,17 +210,45 @@ export class WordpressResolver {
    * - Uses `firstValueFrom()` to resolve the response Observable.
    * - Delegates all WordPress communication and error handling
    *   to the Core microservice.
-   * - Returns an empty list when WordPress has no categories.
+   * - Throws a NotFound exception if WordPress returns no categories.
    *
    * @example
    * const categories = await wordpressResolver.categories();
    */
   @Decorators.GetWPDecorators()
   @Query(() => [Outputs.GetCategoriesOutput])
-  categories(): Promise<GetCategoriesResponseService> {
-    return firstValueFrom<GetCategoriesResponseService>(
+  categories(): Promise<GetCategoriesResponseServiceWP> {
+    return firstValueFrom<GetCategoriesResponseServiceWP>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_CATEGORIES,
+        '',
+      )
+    );
+  }
+
+  /**
+   * Retrieve WordPress tags.
+   *
+   * Forwards the request to the Core microservice and returns
+   * the list of WordPress tags.
+   *
+   * @returns {Promise<GetTagsResponseServiceWP>} The tags returned by the Core service.
+   *
+   * @remarks
+   * - Sends a request using `WORDPRESS_PATTERNS.GET_TAGS`.
+   * - Uses `firstValueFrom()` to resolve the response Observable.
+   * - Delegates WordPress communication and error handling to the Core microservice.
+   * - Throws a NotFound exception if WordPress returns no tags.
+   *
+   * @example
+   * const tags = await wordpressResolver.tags();
+   */
+  @Decorators.GetWPDecorators()
+  @Query(() => [Outputs.GetTagsOutput])
+  tags(): Promise<GetTagsResponseServiceWP> {
+    return firstValueFrom<GetTagsResponseServiceWP>(
+      this.coreClient.send(
+        WORDPRESS_PATTERNS.GET_TAGS,
         '',
       )
     );

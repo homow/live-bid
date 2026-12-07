@@ -1,3 +1,3 @@
 import type {RequireCategoriesWP} from "../../../wordpress";
 
-export type GetCategoriesResponseService = RequireCategoriesWP[];
+export type GetCategoriesResponseServiceWP = RequireCategoriesWP[];

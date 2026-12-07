@@ -5,14 +5,14 @@ import type {
   GetPostsResponseWP,
   GetPostVariablesWP,
   GetCommentsResponseWP,
-  GetPostResponseService,
+  GetPostResponseServiceWP,
   GetTagsResponseService,
-  GetPostsRequestService,
+  GetPostsRequestServiceWP,
   GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
   CreateCommentVariablesWP,
-  GetCategoriesResponseService,
+  GetCategoriesResponseServiceWP,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
@@ -138,7 +138,7 @@ export class WordpressService {
    * // result.pageInfo.total
    * // result.pageInfo.totalPages
    */
-  async getPosts({page, limit, orderBy, sortBy, categories, tags}: GetPostsRequestService): Promise<GetPostsResponseWP> {
+  async getPosts({page, limit, orderBy, sortBy, categories, tags}: GetPostsRequestServiceWP): Promise<GetPostsResponseWP> {
     const params = new URLSearchParams({
       page: String(page),
       per_page: String(limit),
@@ -181,7 +181,7 @@ export class WordpressService {
    * @param variables - GraphQL variables identifying the requested post,
    * including its identifier type and value.
    *
-   * @returns {Promise<GetPostResponseService>} The matching WordPress post.
+   * @returns {Promise<GetPostResponseServiceWP>} The matching WordPress post.
    *
    * @remarks
    * - **Identifier:** Supports the identifier strategies defined by
@@ -193,7 +193,7 @@ export class WordpressService {
    *
    * @throws {AppException} 404 — The requested post was not found.
    */
-  async getPost(variables: GetPostVariablesWP): Promise<GetPostResponseService> {
+  async getPost(variables: GetPostVariablesWP): Promise<GetPostResponseServiceWP> {
     const data = await this.wordpressApiService.gqlRequest<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
 
     const post = data?.post;
@@ -208,7 +208,7 @@ export class WordpressService {
    * Fetches the available categories from WordPress using
    * the `GetCategories` GraphQL operation.
    *
-   * @returns {Promise<GetCategoriesResponseService>} An array of
+   * @returns {Promise<GetCategoriesResponseServiceWP>} An array of
    * WordPress categories containing their database ID, name,
    * slug, and post count.
    *
@@ -238,7 +238,7 @@ export class WordpressService {
    * //   },
    * // ]
    */
-  async getCategories(): Promise<GetCategoriesResponseService> {
+  async getCategories(): Promise<GetCategoriesResponseServiceWP> {
     const result = await this.wordpressApiService.gqlRequest<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
 
     if (!result || !result.categories.nodes.length) throw new AppException({

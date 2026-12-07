@@ -187,7 +187,7 @@ export class WordpressApiService implements OnModuleInit {
    *   },
    * });
    */
-  async handleResponse(params: WordpressHandleResponseParams): Promise<Response> {
+  private async handleResponse(params: WordpressHandleResponseParams): Promise<Response> {
     let res: Response;
     let url: string;
 

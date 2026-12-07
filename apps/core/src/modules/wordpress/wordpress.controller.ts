@@ -3,7 +3,7 @@ import {WordpressService} from "./services";
 import {PostIdTypeWP} from "@live-bid/services/enums";
 import {MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import type {GetCategoriesResponseService, GetPostResponseService, GetPostsRequestService, GetPostsResponseWP, GetTagsResponseService} from "@live-bid/services/types";
+import type {GetCategoriesResponseServiceWP, GetPostResponseServiceWP, GetPostsRequestServiceWP, GetPostsResponseWP, GetTagsResponseService} from "@live-bid/services/types";
 
 /**
  * **WordpressController**
@@ -71,7 +71,7 @@ export class WordpressController {
   @MessagePattern(WORDPRESS_PATTERNS.GET_POST)
   getPost(
     @Payload() slug: string,
-  ): Promise<GetPostResponseService> {
+  ): Promise<GetPostResponseServiceWP> {
     return this.wordpressService.getPost({
       idType: PostIdTypeWP.SLUG,
       id: slug,
@@ -122,7 +122,7 @@ export class WordpressController {
    */
   @MessagePattern(WORDPRESS_PATTERNS.GET_POSTS)
   getPosts(
-    @Payload() pagination: GetPostsRequestService,
+    @Payload() pagination: GetPostsRequestServiceWP,
   ): Promise<GetPostsResponseWP> {
     return this.wordpressService.getPosts(pagination);
   }
@@ -133,7 +133,7 @@ export class WordpressController {
    * Listens for category requests from the microservice transport
    * layer and delegates the operation to `WordpressService`.
    *
-   * @returns {Promise<GetCategoriesResponseService>} The WordPress
+   * @returns {Promise<GetCategoriesResponseServiceWP>} The WordPress
    * categories returned by the service.
    *
    * @remarks
@@ -150,7 +150,7 @@ export class WordpressController {
    * }
    */
   @MessagePattern(WORDPRESS_PATTERNS.GET_CATEGORIES)
-  getCategories(): Promise<GetCategoriesResponseService> {
+  getCategories(): Promise<GetCategoriesResponseServiceWP> {
     return this.wordpressService.getCategories();
   }
 
