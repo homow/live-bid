@@ -3,7 +3,7 @@ import {WordpressService} from "./wordpress.service";
 import {PostIdTypeWP} from "@live-bid/services/enums";
 import {MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import type {GetCategoriesResponseService, GetPostResponseService, GetPostsRequestService, GetPostsResponseWP} from "@live-bid/services/types";
+import type {GetCategoriesResponseService, GetPostResponseService, GetPostsRequestService, GetPostsResponseWP, GetTagsResponseService} from "@live-bid/services/types";
 
 /**
  * **WordpressController**
@@ -151,5 +151,10 @@ export class WordpressController {
   @MessagePattern(WORDPRESS_PATTERNS.GET_CATEGORIES)
   getCategories(): Promise<GetCategoriesResponseService> {
     return this.wordpressService.getCategories();
+  }
+
+  @MessagePattern(WORDPRESS_PATTERNS.GET_TAGS)
+  getTags(): Promise<GetTagsResponseService> {
+    return this.wordpressService.getTags();
   }
 }
