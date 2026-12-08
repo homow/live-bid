@@ -200,6 +200,14 @@ export default function ArchiveFilters(
     [searchParams],
   );
 
+  const orderBy =
+    searchParams.get("orderBy") === "created_at"
+      ? "created_at"
+      : "updated_at";
+
+  const sortBy =
+    searchParams.get("sortBy") === "asc" ? "asc" : "desc";
+
   const updateFilters = useCallback(
     (key: "category" | "tag", id: number) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -214,6 +222,23 @@ export default function ArchiveFilters(
         : [...current, value];
 
       next.forEach((item) => params.append(key, item));
+      params.delete("page");
+
+      const query = params.toString();
+
+      router.push(
+        query ? `${pathname}?${query}#articles` : `${pathname}#articles`,
+        {scroll: false},
+      );
+    },
+    [pathname, router, searchParams],
+  );
+
+  const updateSorting = useCallback(
+    (key: "orderBy" | "sortBy", value: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+
+      params.set(key, value);
       params.delete("page");
 
       const query = params.toString();
@@ -241,25 +266,25 @@ export default function ArchiveFilters(
     );
   }, [pathname, router, searchParams]);
 
-  const selectedFilters = useMemo(() => {
-    const categoryFilters = categories
+  const selectedCategoryFilters = useMemo(
+    () => categories
       .filter((item) => selectedCategories.includes(item.databaseId))
       .map((item) => ({
         id: item.databaseId,
         name: item.name,
-        key: "category" as const,
-      }));
+      })),
+    [categories, selectedCategories],
+  );
 
-    const tagFilters = tags
+  const selectedTagFilters = useMemo(
+    () => tags
       .filter((item) => selectedTags.includes(item.databaseId))
       .map((item) => ({
         id: item.databaseId,
         name: item.name,
-        key: "tag" as const,
-      }));
-
-    return [...categoryFilters, ...tagFilters];
-  }, [categories, tags, selectedCategories, selectedTags]);
+      })),
+    [tags, selectedTags],
+  );
 
   const selectedCount = selectedCategories.length + selectedTags.length;
 
@@ -302,6 +327,42 @@ export default function ArchiveFilters(
         </div>
       </div>
 
+      <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="flex min-w-0 flex-col gap-2 text-[11px] font-medium text-[#8992aa]">
+          Sort by
+          <select
+            value={orderBy}
+            onChange={(event) =>
+              updateSorting(
+                "orderBy",
+                event.target.value,
+              )
+            }
+            className="h-10 w-full min-w-0 rounded-lg border border-white/[0.07] bg-[#0c111b] px-3 text-xs text-white outline-none transition focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10"
+          >
+            <option value="created_at">Creation date</option>
+            <option value="updated_at">Last updated</option>
+          </select>
+        </label>
+
+        <label className="flex min-w-0 flex-col gap-2 text-[11px] font-medium text-[#8992aa]">
+          Sort order
+          <select
+            value={sortBy}
+            onChange={(event) =>
+              updateSorting(
+                "sortBy",
+                event.target.value,
+              )
+            }
+            className="h-10 w-full min-w-0 rounded-lg border border-white/[0.07] bg-[#0c111b] px-3 text-xs text-white outline-none transition focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10"
+          >
+            <option value="desc">Descending</option>
+            <option value="asc">Ascending</option>
+          </select>
+        </label>
+      </div>
+
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
         <FilterGroup
           title="Categories"
@@ -324,31 +385,53 @@ export default function ArchiveFilters(
         />
       </div>
 
-      {selectedFilters.length > 0 && (
-        <div className="mt-4 border-t border-white/[0.07] pt-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[11px] font-medium text-[#8992aa]">
-              Active filters
-            </p>
-            <span className="text-[10px] text-[#68728b]">
-              Select a chip to remove it
-            </span>
-          </div>
+      {(selectedCategoryFilters.length > 0 || selectedTagFilters.length > 0) && (
+        <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 border-t border-white/[0.07] pt-3 sm:grid-cols-2">
+          {selectedCategoryFilters.length > 0 && (
+            <div className="min-w-0">
+              <p className="mb-2 text-[11px] font-medium text-[#8992aa]">
+                Active categories ({selectedCategoryFilters.length})
+              </p>
 
-          <div className="flex flex-wrap gap-2">
-            {selectedFilters.map((item) => (
-              <button
-                key={`${item.key}-${item.id}`}
-                type="button"
-                onClick={() => updateFilters(item.key, item.id)}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-indigo-400/20 bg-indigo-400/10 py-1.5 pl-3 pr-2 text-[11px] text-indigo-200 transition hover:border-rose-400/30 hover:bg-rose-400/10 hover:text-rose-200"
-                title={`Remove ${item.name}`}
-              >
-                <span className="max-w-48 truncate">{item.name}</span>
-                <X size={12} className="shrink-0"/>
-              </button>
-            ))}
-          </div>
+              <div className="flex max-h-32 min-w-0 flex-wrap gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:#394258_transparent] scrollbar-thin">
+                {selectedCategoryFilters.map((item) => (
+                  <button
+                    key={`category-${item.id}`}
+                    type="button"
+                    onClick={() => updateFilters("category", item.id)}
+                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-indigo-400/20 bg-indigo-400/10 py-1.5 pl-3 pr-2 text-[11px] text-indigo-200 transition hover:border-rose-400/30 hover:bg-rose-400/10 hover:text-rose-200"
+                    title={`Remove ${item.name}`}
+                  >
+                    <span className="max-w-48 truncate">{item.name}</span>
+                    <X size={12} className="shrink-0"/>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {selectedTagFilters.length > 0 && (
+            <div className="min-w-0">
+              <p className="mb-2 text-[11px] font-medium text-[#8992aa]">
+                Active tags ({selectedTagFilters.length})
+              </p>
+
+              <div className="flex max-h-32 min-w-0 flex-wrap gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:#394258_transparent] scrollbar-thin">
+                {selectedTagFilters.map((item) => (
+                  <button
+                    key={`tag-${item.id}`}
+                    type="button"
+                    onClick={() => updateFilters("tag", item.id)}
+                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-indigo-400/20 bg-indigo-400/10 py-1.5 pl-3 pr-2 text-[11px] text-indigo-200 transition hover:border-rose-400/30 hover:bg-rose-400/10 hover:text-rose-200"
+                    title={`Remove ${item.name}`}
+                  >
+                    <span className="max-w-48 truncate">{item.name}</span>
+                    <X size={12} className="shrink-0"/>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>

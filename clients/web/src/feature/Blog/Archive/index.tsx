@@ -11,6 +11,8 @@ interface ArchiveProps {
     category?: string | string[];
     tag?: string | string[];
     page?: string;
+    orderBy?: string;
+    sortBy?: string;
   }>;
 }
 
@@ -52,6 +54,11 @@ export default async function Archive({searchParams}: ArchiveProps) {
       ? requestedPage
       : 1;
 
+  const orderBy =
+    params.orderBy === "created_at" ? "created_at" : "updated_at";
+
+  const sortBy = params.sortBy === "asc" ? "asc" : "desc";
+
   const client = new ApolloClient({
     link: new HttpLink({
       uri: process.env.GRAPHQL_URL,
@@ -69,8 +76,8 @@ export default async function Archive({searchParams}: ArchiveProps) {
         input: {
           page,
           limit: 7,
-          orderBy: "updated_at",
-          sortBy: "desc",
+          orderBy,
+          sortBy,
           ...(categoryIds.length ? {categories: categoryIds} : {}),
           ...(tags.length ? {tags} : {}),
         },
