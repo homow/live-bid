@@ -1,7 +1,7 @@
 import {Injectable} from "@nestjs/common";
 import {buildEmailHtml} from "@live-bid/services/lib";
-import {ConfigService} from "@app/auth/common/modules";
 import {MailService} from "@live-bid/services/modules";
+import {ConfigService} from "@app/auth/common/modules";
 import {NormalizeClientInfoType} from "@live-bid/services/types";
 
 /**
