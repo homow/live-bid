@@ -45,9 +45,8 @@ describe("UsersService", () => {
   // |     getPublicProfile     |
   // ============================
   describe("getPublicProfile", () => {
-    it("returns the four public fields and nothing else", async () => {
+    it("returns the three public fields and nothing else", async () => {
       await expect(ctx.service.getPublicProfile({user_id: USER_ID})).resolves.toEqual({
-        role: safeUser.role,
         username: safeUser.username,
         is_active: safeUser.is_active,
         display_name: safeUser.display_name,
