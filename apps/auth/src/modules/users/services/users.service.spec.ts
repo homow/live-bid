@@ -46,7 +46,7 @@ describe("UsersService", () => {
   // ============================
   describe("getPublicProfile", () => {
     it("returns the four public fields and nothing else", async () => {
-      await expect(ctx.service.getPublicProfile(USER_ID)).resolves.toEqual({
+      await expect(ctx.service.getPublicProfile({user_id: USER_ID})).resolves.toEqual({
         role: safeUser.role,
         username: safeUser.username,
         is_active: safeUser.is_active,
@@ -55,7 +55,7 @@ describe("UsersService", () => {
     });
 
     it("never leaks the email, the id or the timestamps", async () => {
-      const profile = await ctx.service.getPublicProfile(USER_ID);
+      const profile = await ctx.service.getPublicProfile({user_id: USER_ID});
 
       expect(profile).not.toHaveProperty("email");
       expect(profile).not.toHaveProperty("id");
@@ -63,7 +63,7 @@ describe("UsersService", () => {
     });
 
     it("reads through the cache", async () => {
-      await ctx.service.getPublicProfile(USER_ID);
+      await ctx.service.getPublicProfile({user_id: USER_ID});
 
       expect(ctx.usersCache.getOrSetUserCache).toHaveBeenCalledWith(USER_ID);
     });

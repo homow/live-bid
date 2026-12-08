@@ -101,10 +101,10 @@ describe("UsersController", () => {
   const controller = new UsersController(service as never);
 
   it("passes the user id through for both profile reads", async () => {
-    await expect(controller.getPublicProfile("u1")).resolves.toBe("public");
+    await expect(controller.getPublicProfile({user_id: 'u1'})).resolves.toBe("public");
     await expect(controller.getMyProfile("u1")).resolves.toBe("mine");
 
-    expect(service.getPublicProfile).toHaveBeenCalledWith("u1");
+    expect(service.getPublicProfile).toHaveBeenCalledWith({user_id: "u1"});
     expect(service.getMyProfile).toHaveBeenCalledWith("u1");
   });
 
