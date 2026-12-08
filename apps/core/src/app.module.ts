@@ -72,6 +72,7 @@ import {ConfigService, ConfigModule} from "@app/core/common/modules";
     // App Modules
     Modules.WalletsModule,
     Modules.WordpressModule,
+    Modules.NotificationModule,
   ],
 })
 export class AppModule {}
