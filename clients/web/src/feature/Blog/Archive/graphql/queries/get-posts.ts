@@ -5,7 +5,7 @@ export interface GetPostsVariables {
   input: {
     page: number;
     limit: number;
-    orderBy: "updated_at";
+    orderBy: "created_at" | "updated_at";
     sortBy: "desc" | "asc";
     categories?: number[];
     tags?: number[];
