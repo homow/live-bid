@@ -10,6 +10,7 @@ import {
   Tag as TagIcon,
 } from "lucide-react";
 import {cn} from "@/lib/utils";
+import {SortSelect} from "@/components/ui/sort-select";
 import type {ArchiveTag} from "../../graphql/queries/get-tags";
 import type {Category} from "../../graphql/queries/get-categories";
 import {useCallback, useMemo, useState, type ReactNode} from "react";
@@ -328,39 +329,25 @@ export default function ArchiveFilters(
       </div>
 
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex min-w-0 flex-col gap-2 text-[11px] font-medium text-[#8992aa]">
-          Sort by
-          <select
-            value={orderBy}
-            onChange={(event) =>
-              updateSorting(
-                "orderBy",
-                event.target.value,
-              )
-            }
-            className="h-10 w-full min-w-0 rounded-lg border border-white/[0.07] bg-[#0c111b] px-3 text-xs text-white outline-none transition focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10"
-          >
-            <option value="created_at">Creation date</option>
-            <option value="updated_at">Last updated</option>
-          </select>
-        </label>
+        <SortSelect
+          label="Sort by"
+          value={orderBy}
+          options={[
+            {label: "Creation date", value: "created_at"},
+            {label: "Last updated", value: "updated_at"},
+          ]}
+          onValueChange={(value) => updateSorting("orderBy", value)}
+        />
 
-        <label className="flex min-w-0 flex-col gap-2 text-[11px] font-medium text-[#8992aa]">
-          Sort order
-          <select
-            value={sortBy}
-            onChange={(event) =>
-              updateSorting(
-                "sortBy",
-                event.target.value,
-              )
-            }
-            className="h-10 w-full min-w-0 rounded-lg border border-white/[0.07] bg-[#0c111b] px-3 text-xs text-white outline-none transition focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10"
-          >
-            <option value="desc">Descending</option>
-            <option value="asc">Ascending</option>
-          </select>
-        </label>
+        <SortSelect
+          label="Sort order"
+          value={sortBy}
+          options={[
+            {label: "Descending", value: "desc"},
+            {label: "Ascending", value: "asc"},
+          ]}
+          onValueChange={(value) => updateSorting("sortBy", value)}
+        />
       </div>
 
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
