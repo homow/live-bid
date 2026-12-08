@@ -1,6 +1,7 @@
 # Only Databases
 services:
   postgres:
+    profiles: ["backend"]
     image: postgres:16-alpine
     container_name: live-bid-postgres-host
     restart: on-failure
@@ -19,6 +20,7 @@ services:
       retries: 5
 
   redis:
+    profiles: ["backend"]
     image: redis:7-alpine
     container_name: live-bid-redis-host
     restart: on-failure
@@ -36,6 +38,7 @@ services:
 
   # WordPress database (MySQL)
   wordpress-db:
+    profiles: ["cms"]
     image: mysql:8.0
     container_name: live-bid-wordpress-db-host
     restart: on-failure
@@ -55,6 +58,7 @@ services:
 
   # WordPress (headless CMS + admin panel)
   wordpress:
+    profiles: ["cms"]
     build:
       context: ../wordpress
     image: live-bid-wordpress:host

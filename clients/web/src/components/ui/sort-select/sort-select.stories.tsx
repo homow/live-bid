@@ -1,7 +1,6 @@
-import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react";
-
-import { SortSelect } from "./index";
+import {useState} from "react";
+import {SortSelect} from "./index";
+import type {Meta, StoryObj} from "@storybook/nextjs-vite";
 
 const meta = {
   title: "UI/SortSelect",
@@ -12,7 +11,7 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="w-80 rounded-xl bg-[#151923] p-6">
-        <Story />
+        <Story/>
       </div>
     ),
   ],
@@ -23,13 +22,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const dateOptions = [
-  { label: "Creation date", value: "created_at" },
-  { label: "Last updated", value: "updated_at" },
+  {label: "Creation date", value: "created_at"},
+  {label: "Last updated", value: "updated_at"},
 ];
 
 const directionOptions = [
-  { label: "Descending", value: "desc" },
-  { label: "Ascending", value: "asc" },
+  {label: "Descending", value: "desc"},
+  {label: "Ascending", value: "asc"},
 ];
 
 export const SortByDate: Story = {
