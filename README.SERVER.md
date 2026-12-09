@@ -1,584 +1,622 @@
-# ⚙️ Server — Backend
+# ⚙️ Server --- Backend
 
-Detailed documentation for the Live Bid backend: a **NestJS microservices** system with a GraphQL gateway, Redis-based transport, and PostgreSQL (via Drizzle ORM).
+Detailed documentation for the Live Bid backend: a **NestJS
+microservices** system with a public GraphQL gateway, internal Auth and
+Core services, Redis-based transport, PostgreSQL with Drizzle ORM, and
+WordPress integration for blog content.
 
-> 📖 For the project overview and client documentation, see the [main README](./README.md).
-> 📖 Service-specific docs:
-> [gateway](./apps/gateway/README.md) · [auth](./apps/auth/README.md) · [core](./apps/core/README.md) · [apps overview](./apps/README.md)
+> 📖 For the project overview and client documentation, see the [main
+> README](./README.md). 📖 Service-specific docs:
+> [gateway](./apps/gateway/README.md) · [auth](./apps/auth/README.md) ·
+> [core](./apps/core/README.md) · [apps overview](./apps/README.md)
 
----
+------------------------------------------------------------------------
 
 ## 📑 Table of Contents
 
 - [Architecture](#-architecture)
 - [Services](#-services)
 - [Project Structure](#-project-structure)
+- [Shared Packages](#-shared-packages)
 - [Tech Stack](#-tech-stack)
 - [Prerequisites](#-prerequisites)
-- [Environment Variables](#-environment-variables)
+- [Environment Configuration](#-environment-configuration)
 - [Getting Started](#-getting-started)
 - [Database](#-database)
 - [GraphQL API](#-graphql-api)
+- [WordPress Integration](#-wordpress-integration)
 - [Authentication Flow](#-authentication-flow)
 - [Inter-Service Communication](#-inter-service-communication)
 - [Development Guidelines](#-development-guidelines)
 - [Available Scripts](#-available-scripts)
+- [Backend Highlights](#-backend-highlights)
+- [Backend Roadmap](#-backend-roadmap)
 
----
+------------------------------------------------------------------------
 
 ## 🏗️ Architecture
 
-<!-- @formatter:off -->
-```mermaid
-flowchart TB
-    subgraph SERVICES["⚙️ Backend Microservices"]
-        direction LR
+The backend consists of three NestJS services:
 
-        Gateway["<b>Gateway</b><br/>GraphQL API<br/><b>:3001</b>"]
-        Auth["<b>Auth</b><br/>Users · Tokens"]
-        Core["<b>Core</b><br/>Auctions · Wallet"]
+- **Gateway** is the public entry point and exposes the GraphQL API to
+  the web client.
+- **Auth** handles registration, login, users, roles, and
+  authentication tokens.
+- **Core** contains domain-level functionality, including
+  wallet-related features and the WordPress integration used to
+  retrieve blog content.
+
+Gateway communicates with Auth and Core through NestJS `ClientProxy`
+over Redis Transport. Redis is also used for caching and Pub/Sub.
+PostgreSQL stores application data and is accessed through Drizzle ORM.
+
+WordPress is an external platform. Core communicates with it through its
+REST API and WPGraphQL.
+
+```{=html}
+<!-- @formatter:off -->
+```
+``` mermaid
+flowchart TB
+    subgraph APP["Application Services"]
+        direction LR
+        Gateway["Gateway<br/>GraphQL API"]
+        Auth["Auth<br/>Users · Roles · Tokens"]
+        Core["Core<br/>Wallet · WordPress Integration"]
     end
 
-    Redis[("<b>Redis</b><br/>Transport · Cache · Pub/Sub")]
-    DB[("<b>PostgreSQL</b><br/>Drizzle ORM")]
+    WordPress["WordPress<br/>REST API · WPGraphQL"]
+    Redis[("Redis<br/>Transport · Cache · Pub/Sub")]
+    DB[("PostgreSQL<br/>Drizzle ORM")]
 
     Gateway -->|ClientProxy| Auth
     Gateway -->|ClientProxy| Core
+    Core -->|REST API / WPGraphQL| WordPress
 
-    Gateway <-->|Transport| Redis
-    Auth <-->|Transport| Redis
-    Core <-->|Transport| Redis
+    Gateway <-->|Redis Transport / PubSub| Redis
+    Auth <-->|Redis Transport| Redis
+    Core <-->|Redis Transport| Redis
 
-    Gateway -->|Database| DB
-    Auth -->|Database| DB
-    Core -->|Database| DB
+    Gateway --> DB
+    Auth --> DB
+    Core --> DB
 
     classDef gateway fill:#1E3A5F,stroke:#60A5FA,color:#EFF6FF,stroke-width:2px;
     classDef service fill:#263449,stroke:#64748B,color:#E2E8F0,stroke-width:1.5px;
-    classDef cache fill:#352B52,stroke:#A78BFA,color:#F3E8FF,stroke-width:2px;
-    classDef database fill:#1F3D35,stroke:#34D399,color:#D1FAE5,stroke-width:2px;
+    classDef external fill:#3B2F24,stroke:#D6A76C,color:#FEF3C7,stroke-width:1.5px;
+    classDef cache fill:#302B4A,stroke:#A78BFA,color:#EDE9FE,stroke-width:1.5px;
+    classDef database fill:#203B35,stroke:#6EE7B7,color:#D1FAE5,stroke-width:1.5px;
 
     class Gateway gateway;
     class Auth,Core service;
+    class WordPress external;
     class Redis cache;
     class DB database;
 
     linkStyle default stroke:#94A3B8,stroke-width:1.5px;
 ```
+
+```{=html}
 <!-- @formatter:on -->
+```
 
-- **Gateway** exposes a public GraphQL API and communicates with internal services via **Redis transport** (`Transport.REDIS`).
-- **Auth** and **Core** are pure microservices — no HTTP ports, no GraphQL. They listen on Redis channels for message patterns.
-- **Redis** is used for three things: microservice transport, cache layer, and GraphQL subscriptions PubSub.
-- **PostgreSQL** is the single source of truth, accessed through Drizzle ORM.
+- **Gateway** exposes the public GraphQL API and forwards internal
+  requests to Auth and Core.
+- **Auth** and **Core** run as internal microservices and receive
+  messages through Redis Transport.
+- **Redis** supports microservice transport, caching, and Pub/Sub used
+  by the real-time infrastructure.
+- **PostgreSQL** is the primary relational database, accessed through
+  Drizzle ORM.
+- **WordPress** is an external content platform accessed by Core
+  through REST API and WPGraphQL.
 
----
+> The diagram shows the logical service relationships. Verify database
+> and Redis connections against each service's runtime configuration
+> when changing deployment topology.
+
+------------------------------------------------------------------------
 
 ## 🧩 Services
 
-| Service     | Mode               | Responsibility                                                  |
-|-------------|--------------------|-----------------------------------------------------------------|
-| **gateway** | HTTP + GraphQL     | Public API surface, guards, cache, throttling, WebSocket        |
-| **auth**    | Redis microservice | Registration, login, JWT & refresh tokens, user CRUD            |
-| **core**    | Redis microservice | Domain logic (auctions, wallet, chat) — **not yet implemented** |
+  -----------------------------------------------------------------------
+Service Mode Responsibility
+  ----------------------- ----------------------- -----------------------
+**gateway**             HTTP + GraphQL Public API, resolvers,
+guards, cache, rate
+limiting, and WebSocket
+infrastructure
 
-> ⚠️ **Core service is currently a skeleton** (only `app.module.ts` + `main.ts`). Auction and wallet logic are planned for future releases.
+**auth**                Redis microservice Registration, login,
+users, roles, JWT, and
+refresh-token
+management
 
----
+**core**                Redis microservice Domain functionality,
+wallet features, and
+WordPress integration
+for blog content
+  -----------------------------------------------------------------------
 
-## 📁 Project Structure
+### Gateway
 
-```
-apps/
-├── gateway/                  # GraphQL API (Apollo) + WebSocket
-│   └── src/
-│       ├── main.ts           # Bootstrap, CORS, helmet, cookies
-│       ├── app.module.ts
-│       ├── common/           # Decorators, guards, interceptors, filters, pipes
-│       ├── graphql/
-│       │   ├── graphql.module.ts
-│       │   └── resolvers/
-│       │       ├── auth/     # register, login, refresh, logout
-│       │       └── health/
-│       ├── lib/
-│       │   ├── configs/      # env, apollo-driver, throttle, complexity
-│       │   └── utils/        # get-req-res, normalize-client-info
-│       └── types/
-│
-├── auth/                     # Authentication microservice
-│   └── src/
-│       ├── main.ts           # Redis microservice bootstrap
-│       ├── app.module.ts
-│       ├── lib/              # config, crypto utils
-│       └── modules/
-│           ├── auth/         # controller, service, repository, token util
-│           └── user/         # controller, service, cache, repository
-│
-└── core/                     # (future) auctions, wallet, chat
-    └── src/
-        ├── main.ts
-        └── app.module.ts
+Gateway is the public entry point for backend requests. It:
 
-packages/
-├── contracts/                # Shared between client & server
-│   └── src/
-│       ├── enums/            # UserRoleEnum, ...
-│       ├── schemas/          # Zod schemas (auth, common)
-│       └── messages/         # (reserved)
-│
-└── services/                 # Backend-only shared code
-    └── src/
-        ├── bootstrap/        # NestJS bootstrap helpers + colored logs
-        ├── cache/            # Redis cache module & service
-        ├── common/           # DB exception filter
-        ├── database/         # Drizzle client, schema, seed
-        ├── events/           # (reserved)
-        ├── lib/              # logger config, exceptions, time utils
-        ├── messages/         # Inter-service message patterns
-        ├── names/            # Service & token name constants
-        └── types/            # Request/response DTOs, gateway types
+- Exposes the GraphQL API to the client.
+- Validates incoming data using the project's Zod validation pipeline.
+- Forwards authentication-related requests to Auth.
+- Forwards domain and blog-related requests to Core.
+- Applies API-level guards, caching, and request throttling.
+- Provides the GraphQL and WebSocket infrastructure.
 
-infra/docker-compose.yaml     # Postgres + Redis
-migrations/                   # Drizzle-generated SQL migrations
-```
+### Auth
 
-### 📚 Shared Packages
+Auth is an internal microservice. It receives requests through Redis
+Transport rather than exposing a public HTTP or GraphQL API.
 
-| Package                 | Used By          | Purpose                                                      |
-|-------------------------|------------------|--------------------------------------------------------------|
-| **@live-bid/contracts** | Client + Server  | Single source of truth: Zod schemas, enums, shared types     |
-| **@live-bid/services**  | Backend services | DB schema (Drizzle), cache, message patterns, internal types |
+Its responsibilities include:
 
-> **Rule of thumb:** Anything the client needs to know (validation rules, enums) lives in `contracts/`. Anything backend-only (DB schema, internal messaging) lives in `services/`.
-
----
-
-## 📚 Tech Stack
+- User registration and login.
+- Credential validation.
+- Access-token generation and verification.
+- Refresh-token validation and rotation.
+- User and role management.
 
 ### Core
 
-| Tech                      | Version  | Description                  |
-|---------------------------|----------|------------------------------|
-| **@nestjs/core**          | ^11.0.1  | Backend framework            |
-| **@nestjs/graphql**       | ^13.4.4  | GraphQL (code-first)         |
-| **@apollo/server**        | ^5.5.1   | GraphQL server               |
-| **graphql**               | ^16.14.2 | GraphQL runtime              |
-| **@nestjs/microservices** | ^11.1.29 | Redis transport for services |
+Core contains backend domain functionality and is no longer just the
+skeleton described in earlier documentation.
 
-### Auth & Security
+Its currently documented responsibilities include:
 
-| Tech                         | Version | Description                     |
-|------------------------------|---------|---------------------------------|
-| **@nestjs/jwt**              | ^11.0.2 | JWT signing/verification        |
-| **@nestjs/passport**         | ^11.0.5 | Passport strategy layer         |
-| **passport-jwt**             | ^4.0.1  | JWT strategy                    |
-| **bcrypt**                   | ^6.0.0  | Password hashing                |
-| **helmet**                   | ^8.3.0  | HTTP security headers           |
-| **cookie-parser**            | ^1.4.7  | Cookie parsing for tokens       |
-| **@nestjs/throttler**        | ^6.5.0  | Rate limiting                   |
-| **graphql-query-complexity** | ^2.0.0  | Prevent abusive GraphQL queries |
+- Wallet-related functionality.
+- WordPress integration for retrieving blog content.
+- Handling internal requests from Gateway related to Core
+  functionality and blog content.
 
-### Real-time
+Auction and per-auction chat features should not be considered
+implemented merely because they appear in the future roadmap.
 
-| Tech                            | Version  | Description                  |
-|---------------------------------|----------|------------------------------|
-| **@nestjs/websockets**          | ^11.1.29 | WebSocket layer (Socket.IO)  |
-| **graphql-ws**                  | ^6.2.1   | GraphQL over WebSocket       |
-| **graphql-redis-subscriptions** | ^2.7.0   | Redis-backed PubSub for subs |
+------------------------------------------------------------------------
 
-### Database & Cache
+## 📁 Project Structure
 
-| Tech            | Version  | Description               |
-|-----------------|----------|---------------------------|
-| **drizzle-orm** | ^0.45.2  | Type-safe ORM             |
-| **pg**          | ^8.23.0  | PostgreSQL driver         |
-| **ioredis**     | ^6.0.0   | Redis client              |
-| **drizzle-kit** | ^0.31.10 | Migrations & studio (dev) |
+The following is a high-level view of the backend and shared packages:
 
-### Validation & Observability
+``` text
+apps/
+├── gateway/                 # Public GraphQL API
+│   └── src/
+│       ├── common/          # Guards, pipes, interceptors, decorators, config
+│       ├── graphql/         # GraphQL module and resolvers
+│       └── ...
+│
+├── auth/                    # Authentication microservice
+│   └── src/
+│       ├── common/          # Shared modules and config
+│       └── modules/         # Auth, users, and related modules
+│
+└── core/                    # Domain services
+    └── src/
+        ├── common/          # Shared modules and config
+        └── modules/
+            ├── wallet/      # Wallet functionality
+            └── wordpress/   # WordPress integration
 
-| Tech             | Version | Description                |
-|------------------|---------|----------------------------|
-| **zod**          | ^4.4.3  | Schema validation          |
-| **nestjs-zod**   | ^5.5.0  | Zod integration for NestJS |
-| **nestjs-pino**  | ^4.6.1  | Structured logging         |
-| **pino-http**    | ^11.0.0 | HTTP request logging       |
-| **pino-pretty**  | ^13.1.3 | Pretty logs (dev)          |
-| **geoip-lite**   | ^2.0.3  | Client IP geolocation      |
-| **ua-parser-js** | ^2.0.10 | Client device detection    |
+packages/
+├── contracts/               # Shared client/server contracts
+└── services/                # Backend-only shared modules and types
 
-### Tooling
+infra/
+└── docker-compose.yaml      # Local infrastructure
 
-| Tech             | Version   | Description              |
-|------------------|-----------|--------------------------|
-| **typescript**   | ^5.7.3    | Type safety              |
-| **concurrently** | ^10.0.4   | Run services in parallel |
-| **tsx**          | (via npx) | Run TS scripts           |
+migrations/                  # Database migrations
+```
 
----
+> This is a high-level overview, not an exhaustive listing of every
+> source file. Refer to each service's own README and source tree for
+> implementation details.
+
+### 📚 Shared Packages
+
+  -------------------------------------------------------------------------
+Package Used By Purpose
+  ------------------------- ----------------------- -----------------------
+**@live-bid/contracts**   Client + Server Shared Zod schemas,
+enums, and contracts
+
+**@live-bid/services**    Backend services Drizzle database
+schema, cache, message
+patterns, and internal
+types
+  -------------------------------------------------------------------------
+
+**Rule of thumb:**
+
+- Shared validation schemas, enums, and contracts required by both the
+  client and server belong in `packages/contracts`.
+- Backend-only code, such as database schemas, internal messaging, and
+  service types, belongs in `packages/services`.
+
+------------------------------------------------------------------------
+
+## 📚 Tech Stack
+
+The exact dependency versions are defined in the relevant `package.json`
+files. The following table lists the main technologies used by the
+backend.
+
+Area Technology
+  --------------------- ----------------------------------------------------
+Framework NestJS
+API GraphQL, Apollo Server
+Microservices NestJS Microservices, Redis Transport
+Authentication JWT, Passport, bcrypt
+Database PostgreSQL, Drizzle ORM
+Cache and Messaging Redis, ioredis
+Validation Zod, nestjs-zod
+Real-time WebSocket, graphql-ws, graphql-redis-subscriptions
+Logging nestjs-pino, Pino
+Security Helmet, NestJS Throttler
+
+------------------------------------------------------------------------
 
 ## ✅ Prerequisites
 
-- **Node.js** `^20+`
-- **npm** `^10+` (workspaces support)
-- **Docker** & **Docker Compose** (for Postgres + Redis)
-- **PostgreSQL 16** (via Docker)
-- **Redis 7** (via Docker)
+To run the backend locally, you need:
 
----
+- Node.js compatible with the project's workspace configuration.
+- npm with Workspaces support.
+- Docker and Docker Compose.
+- PostgreSQL.
+- Redis.
 
-## 🔧 Environment Variables
+The project's Docker Compose configuration can be used to start the
+local PostgreSQL and Redis infrastructure.
 
-Each service loads its own `.env` file from `apps/<service>/.env`. Copy the examples first:
+------------------------------------------------------------------------
 
-```bash
-cp .env.example .env                          # root (drizzle-kit)
-cp apps/gateway/.env.example apps/gateway/.env
-cp apps/auth/.env.example apps/auth/.env
-cp apps/core/.env.example apps/core/.env
+## ⚙️ Environment Configuration
+
+Each backend service has its own Config module. Environment variables
+are validated using the schema defined for that service and exposed
+through its `ConfigService`.
+
+The Config module follows this structure:
+
+``` text
+apps/
+├── gateway/src/common/modules/config/
+│   ├── config.module.ts
+│   ├── config.service.ts
+│   ├── env.schema.ts
+│   └── index.ts
+├── auth/src/common/modules/config/
+│   ├── config.module.ts
+│   ├── config.service.ts
+│   ├── env.schema.ts
+│   └── index.ts
+└── core/src/common/modules/config/
+    ├── config.module.ts
+    ├── config.service.ts
+    ├── env.schema.ts
+    └── index.ts
 ```
 
-### Root (`.env`) — used by `drizzle-kit`
+  -----------------------------------------------------------------------
+File Responsibility
+  ----------------------------------- -----------------------------------
+`config.module.ts`                  Registers and provides the
+service's configuration module
 
-| Variable       | Example                                              | Description         |
-|----------------|------------------------------------------------------|---------------------|
-| `DATABASE_URL` | `postgresql://user:password@127.0.0.1:5432/live_bid` | Postgres connection |
+`config.service.ts`                 Exposes typed access to
+configuration values
 
-### Gateway (`apps/gateway/.env`)
+`env.schema.ts`                     Defines and validates environment
+variables
 
-| Variable           | Default                 | Description                    |
-|--------------------|-------------------------|--------------------------------|
-| `PORT`             | `3001`                  | HTTP port                      |
-| `HOST`             | `0.0.0.0`               | Bind address                   |
-| `BASE_URL`         | `api`                   | Global path prefix             |
-| `API_VERSION`      | `1`                     | URI versioning                 |
-| `NODE_ENV`         | `development`           | Env mode                       |
-| `APP_URL`    | `http://localhost:3000` | CORS origin                    |
-| `APPLICATION_NAME` | `Live Bid`              | App name                       |
-| `REDIS_HOST`       | `127.0.0.1`             | Redis host (transport + cache) |
-| `REDIS_PORT`       | `6379`                  | Redis port                     |
+`index.ts`                          Exports the public Config module
+API
+  -----------------------------------------------------------------------
 
-### Auth (`apps/auth/.env`)
+Each service loads its own environment file:
 
-| Variable       | Default                                              | Description               |
-|----------------|------------------------------------------------------|---------------------------|
-| `NODE_ENV`     | `development`                                        | Env mode                  |
-| `REDIS_HOST`   | `127.0.0.1`                                          | Redis host (transport)    |
-| `REDIS_PORT`   | `6379`                                               | Redis port                |
-| `JWT_EXPIRES`  | `7d`                                                 | Access token lifetime     |
-| `JWT_SECRET`   | —                                                    | **Required**, 64-byte hex |
-| `DATABASE_URL` | `postgresql://user:password@127.0.0.1:5432/live_bid` | Postgres connection       |
-
-Generate a strong secret:
-
-```bash
-openssl rand -hex 64
-# or
-node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+``` text
+apps/gateway/.env
+apps/auth/.env
+apps/core/.env
 ```
 
-### Core (`apps/core/.env`)
+Use the corresponding service's `ConfigService` to access configuration
+in application code. Keep direct `process.env` access inside the
+configuration layer.
 
-Same as Auth minus JWT variables:
+### WordPress Environment Variables
 
-```env
-NODE_ENV="development"
-REDIS_HOST="127.0.0.1"
-REDIS_PORT="6379"
-DATABASE_URL="postgresql://user:password@127.0.0.1:5432/live_bid"
-```
+The WordPress integration is configured in Core:
 
----
+  -----------------------------------------------------------------------
+Variable Purpose
+  ----------------------------------- -----------------------------------
+`WORDPRESS_HTTP_URL`                Base WordPress URL used for REST
+API requests
+
+`WORDPRESS_GRAPHQL_URL`             WPGraphQL endpoint URL
+
+`WORDPRESS_API_SECRET`              Secret used for authenticated
+integration, according to the
+project's configuration
+  -----------------------------------------------------------------------
+
+Keep actual credentials and secrets in local environment files or the
+deployment platform's secret manager. Never commit real secrets to Git.
+
+------------------------------------------------------------------------
 
 ## 🚀 Getting Started
 
 ### 1. Install dependencies
 
-```bash
+Run from the repository root:
+
+``` bash
 npm install
 ```
 
-### 2. Start infrastructure
+### 2. Prepare environment files
 
-```bash
+Copy the example environment files where available:
+
+``` bash
+cp .env.example .env
+cp apps/gateway/.env.example apps/gateway/.env
+cp apps/auth/.env.example apps/auth/.env
+cp apps/core/.env.example apps/core/.env
+```
+
+Fill in the values for your local environment. Check PostgreSQL, Redis,
+and, if you use the blog integration, WordPress settings.
+
+### 3. Start infrastructure
+
+``` bash
 docker compose -f infra/docker-compose.yaml up -d
 ```
 
-This starts:
+This starts the infrastructure services defined in the Compose file,
+including PostgreSQL and Redis.
 
-- **Postgres 16** on `localhost:5432` (db: `live_bid`, user: `user`, password: `password`)
-- **Redis 7** on `localhost:6379`
+### 4. Run database migrations
 
-### 3. Create the database
-
-If you haven't already (or if you changed credentials), create the database:
-
-```SQL
--- Connect: psql -h 127.0.0.1 -U user -d postgres
-CREATE
-DATABASE live_bid;
-```
-
-Or one-liner:
-
-```bash
-docker exec -it live-bid-postgres psql -U user -d postgres -c "CREATE DATABASE live_bid;"
-```
-
-### 4. Apply migrations
-
-```bash
+``` bash
 npm run db:migrate-dev
 ```
 
-### 5. Start everything
+### 5. Start the project
 
-```bash
+To run the backend services and their required packages:
+
+``` bash
+npm run dev:microservices
+```
+
+To start the full development environment, including the web client,
+use:
+
+``` bash
 npm run dev
 ```
 
-This builds `packages/*` once, then runs all five processes in parallel: `contracts` (watch), `services` (watch), `gateway`, `auth`, `core`, and the web client.
+> The root `package.json` is the source of truth for available scripts
+> and their exact behavior.
 
-**Output:**
-
-```
-✔ Gateway    → http://localhost:3001/api/v1/graphql
-✔ WebSocket  → ws://localhost:3001/graphql
-✔ Auth       → Redis microservice connected
-✔ Core       → Redis microservice connected
-```
-
-### Run only backend
-
-```bash
-npm run dev:microservices    # gateway + auth + core + packages (no web)
-```
-
-### Run specific subsets
-
-```bash
-npm run dev:gateway-auth     # gateway + auth
-npm run dev:gateway-core     # gateway + core
-```
-
----
+------------------------------------------------------------------------
 
 ## 🗄️ Database
 
-Schema lives in `packages/services/src/database/schema/`. Migrations are generated by **Drizzle Kit**.
+Database schemas are defined using Drizzle ORM and are maintained in the
+shared backend package:
 
-### Common commands
-
-```bash
-# Generate a new migration from schema changes
-npm run db:sync              # = db:generate + db:migrate-dev
-
-# Or step-by-step
-npm run db:generate          # generate SQL from schema
-npm run db:migrate-dev       # apply pending migrations
-npm run db:push              # push schema directly (dev-only, no migration file)
-npm run db:studio            # open Drizzle Studio
-npm run db:drop              # drop everything (dangerous)
+``` text
+packages/services/src/database/schema/
 ```
 
-### Base table convention
+Generated migrations are stored in:
 
-Every table inherits from `baseDrizzleTable` (in `packages/services/src/database/schema/common.ts`):
-
-```ts
-export const baseDrizzleTable = {
-  id: uuid('id').primaryKey().$defaultFn(v7),                 // UUID v7
-  created_at: timestamp("created_at", {withTimezone: true}).defaultNow(),
-  updated_at: timestamp("updated_at", {withTimezone: true}).$onUpdateFn(() => new Date()),
-};
+``` text
+migrations/
 ```
 
-### Example table
+### Common Commands
 
-```ts
-// packages/services/src/database/schema/user.schema.ts
-export const user = pgTable("users", {
-  ...baseDrizzleTable,
-  password: varchar("password", {length: 255}).notNull(),
-  email: varchar("email").notNull().unique(),
-  username: varchar("username", {length: 255}).unique(),
-  is_active: boolean("is_active").default(true).notNull(),
-  display_name: varchar("display_name", {length: 60}).notNull(),
-  role: userRoleEnum('role').notNull().default(UserRoleEnum.USER),
-}, (table) => [
-  index("users_is_active_role").on(table.is_active, table.role),
-]);
+``` bash
+# Generate a migration from schema changes
+npm run db:generate
+
+# Apply pending migrations in development
+npm run db:migrate-dev
+
+# Push the schema directly (development only; no migration file)
+npm run db:push
+
+# Open Drizzle Studio
+npm run db:studio
 ```
 
----
+If the combined synchronization script is defined in the root
+`package.json`, it can also be used:
+
+``` bash
+npm run db:sync
+```
+
+> Do not use `db:push` as a replacement for a controlled migration
+> workflow in production.
+
+------------------------------------------------------------------------
 
 ## 🔌 GraphQL API
 
+Gateway exposes the public backend API through GraphQL.
+
 ### Endpoint
 
-```
+The documented default endpoint is:
+
+``` text
 http://localhost:3001/api/v1/graphql
 ```
 
-> ⚠️ The `/api/v1` prefix is applied through `app.setGlobalPrefix("api")` + URI versioning. If you change `BASE_URL` or `API_VERSION` in `.env`, the path changes accordingly.
+The final path depends on the configured `BASE_URL` and `API_VERSION`.
 
-### Playground
+### WebSocket
 
-- **Dev:** GraphiQL enabled at `/api/v1/graphql`
-- **Prod:** disabled (`graphiql: false`, `introspection: false`)
+The Gateway includes GraphQL WebSocket infrastructure for subscriptions.
+The actual connection URL should match the GraphQL and WebSocket
+configuration in the running Gateway.
 
-### WebSocket (subscriptions)
+### Currently Exposed Functionality
 
-```
-ws://localhost:3001/graphql
-```
+The current Gateway resolvers cover these areas:
 
-Handled by `graphql-ws` via `GraphQLModule`. Subscriptions use `graphql-redis-subscriptions` — ready for live auction updates once `core` is implemented.
+- Authentication and user operations.
+- Health checks.
+- Retrieving blog posts from WordPress.
+- Retrieving a single blog post.
+- Retrieving blog categories.
+- Retrieving blog tags.
 
-### Schema
+For exact Query, Mutation, and Type names, refer to the generated
+GraphQL schema in the project. Do not infer operation names from this
+overview.
 
-The generated schema is written to `./schema.graphql` at the project root on each start. This file is consumed by:
+------------------------------------------------------------------------
 
-- `graphql.config.yml` (editor tooling)
-- The client (`clients/web`)
+## 📰 WordPress Integration
 
-### Current schema (v0.1)
+The Live Bid blog is managed through WordPress, and its content is
+displayed in the platform.
 
-```graphql
-type Query {
-    health: String!
-    healthCheck: HealthCheckOutput!
-}
+The integration module is located at:
 
-type Mutation {
-    register(input: RegisterUserInput!): RegisterUserOutput!
-    login(input: LoginUserInput!): LoginUserOutput!
-    refresh: LoginUserOutput!
-    logout: String!
-}
-
-enum UserRoleEnum {
-    ADMIN
-    OWNER
-    USER
-}
+``` text
+apps/core/src/modules/wordpress/
 ```
 
-### Error format
+Core communicates with WordPress through:
 
-All GraphQL errors are normalized by `formatError` in `apollo-driver.config.ts`:
+- **WordPress REST API**
+- **WPGraphQL**
 
-```json
-{
-  "errors": [
-    {
-      "message": "Invalid credentials",
-      "extensions": {
-        "code": "UNAUTHORIZED",
-        "statusCode": 401,
-        "originalError": {}
-      }
-    }
-  ]
-}
+### Request Flow
+
+``` text
+Web Client
+    ↓
+Gateway GraphQL Resolver
+    ↓
+Core Microservice
+    ↓
+WordPress API
+    ↓
+Core
+    ↓
+Gateway
+    ↓
+Web Client
 ```
 
-The `RpcException` filter (`GraphqlExceptionFilter`) converts microservice errors into this shape.
+### Operations Exposed Through Gateway
 
----
+The currently exposed operations include:
+
+- Retrieve a list of posts.
+- Retrieve a single post.
+- Retrieve categories.
+- Retrieve tags.
+
+The integration is configured using Core's `ConfigService` and these
+environment variables:
+
+- `WORDPRESS_HTTP_URL`
+- `WORDPRESS_GRAPHQL_URL`
+- `WORDPRESS_API_SECRET`
+
+WordPress is an independent external service, not part of the NestJS
+microservice codebase.
+
+------------------------------------------------------------------------
 
 ## 🔐 Authentication Flow
 
-Live Bid uses **access + refresh tokens**, both stored as **HTTP-only cookies**.
+Authentication requests enter through Gateway and are handled by Auth.
 
-### Token model
+### Login Flow
 
-| Token       | Location | Lifetime                              | Purpose                        |
-|-------------|----------|---------------------------------------|--------------------------------|
-| **Access**  | Cookie   | 15m (configurable)                    | Signed JWT, sent with requests |
-| **Refresh** | Cookie   | 12h (default) / 7d (`remember: true`) | Opaque token, rotated on use   |
-
-### Cookie attributes
-
-From `apps/auth/src/modules/auth/utils/token.util.ts`:
-
-```typescript
-{
-  httpOnly: true,
-    sameSite
-:
-  isProduction ? "strict" : "lax",
-    secure
-:
-  isProduction,
-    path
-:
-  "/",
-    maxAge
-:
-  <token-specific >,
-}
+``` text
+Client
+  │
+  │ GraphQL Mutation
+  ▼
+Gateway AuthResolver
+  │
+  │ Validate input
+  ▼
+Auth Microservice
+  │
+  │ Verify credentials and manage tokens
+  ▼
+PostgreSQL
+  │
+  ▼
+Auth Response
+  │
+  ▼
+Gateway
+  │
+  │ Set authentication cookies
+  ▼
+Client
 ```
 
-### Flow
+### Token Management
 
-```
-1. Client sends mutation `login(input)`
-       ↓
-2. Gateway validates input via ZodPipe (LoginUserSchema)
-       ↓
-3. Gateway forwards to Auth via Redis (AUTH_PATTERNS.LOGIN)
-       ↓
-4. Auth verifies credentials, generates:
-       - accessToken  (JWT)
-       - refreshToken (opaque: "<userId>:<random>")
-       - stores SHA-256 hash of refreshToken in DB
-       ↓
-5. Auth returns: { user, accessToken, refreshToken, accessOptions, refreshOptions }
-       ↓
-6. Gateway sets both as HTTP-only cookies (using accessOptions/refreshOptions)
-       ↓
-7. Client receives `SafeUser` (no tokens in body)
-```
+The backend uses Access Tokens and Refresh Tokens. Details such as token
+lifetime, cookie attributes, and refresh-token rotation should be
+checked against the current Auth implementation and its environment
+configuration.
 
-### Guards on every request
+The current design uses HTTP-only cookies so that authentication tokens
+are not directly accessible to client-side JavaScript.
 
-Guards are applied **globally** in `apps/gateway/src/app.module.ts`, in this order:
+### Guards
 
-1. `GraphqlThrottleGuard` — rate limiting (Redis-backed)
-2. `AccessTokenGuard` — verifies access JWT from cookie
-3. `RoleGuard` — checks user role against `@Roles()` decorator
+Gateway uses guards to control access to protected requests. These
+include:
 
-Public endpoints opt-out via `@Public()` decorator.
+- Request throttling.
+- Access-token validation.
+- Role-based authorization.
 
-### Refresh flow
+Endpoints that do not require authentication are marked using the
+project's `Public` mechanism.
 
-The `refresh` mutation uses `RefreshGuard`, which:
-
-1. Extracts `refreshToken` cookie
-2. Calls Auth service to validate (`AUTH_PATTERNS.VALIDATE_REFRESH_TOKEN`)
-3. Rotates the refresh token (revokes old, issues new)
-4. Sets fresh cookies
-
-### Logout flow
-
-- Public endpoint (`@Public`)
-- Uses `emit` (fire-and-forget) to revoke the refresh token in Auth
-- Clears both cookies immediately
-- Returns `"User logged out successfully."` without waiting for Auth
-
----
+------------------------------------------------------------------------
 
 ## 🔌 Inter-Service Communication
 
-Microservices communicate via **NestJS `ClientProxy`** over **Redis transport**.
+Internal microservice communication uses NestJS `ClientProxy` with Redis
+Transport.
 
-### Message patterns
+Shared message patterns are defined under:
 
-Defined in `packages/services/src/messages/`:
+``` text
+packages/services/src/messages/
+```
 
-```ts
-// packages/services/src/messages/auth.messages.ts
+An example from the current Auth contract:
+
+``` typescript
 export const AUTH_PATTERNS = {
   REGISTER: "auth.register",
   LOGIN: "auth.login",
@@ -588,198 +626,183 @@ export const AUTH_PATTERNS = {
 } as const;
 ```
 
-> ⚠️ `VALIDATE_REFRESH_TOKEN` has a typo (`vaildate`). It's the current contract — change it in both `messages/` and `auth.controller.ts` if you fix it.
+> **Note:** `auth.vaildate_refresh_token` contains a spelling mistake in
+> the current contract. Do not change it on only one side; update both
+> the shared message definition and every consumer/handler together.
 
-### Service names
+### Service Names
 
-```ts
-// packages/services/src/names/service.names.ts
-export const CORE_SERVICE_NAME = "CORE_SERVICE";
-export const AUTH_SERVICE_NAME = "AUTH_SERVICE";
+Service-name constants are maintained under:
+
+``` text
+packages/services/src/names/
 ```
 
-### Token names (cookie keys)
+### Communication Patterns
 
-```ts
-// packages/services/src/names/token.names.ts
-export const ACCESS_TOKEN_NAME = "accessToken";
-export const REFRESH_TOKEN_NAME = "refreshToken";
-```
+Method Use Case
+  ------------------------------ -------------------------------------
+`client.send(pattern, data)`   Request/response communication
+`client.emit(pattern, data)`   Fire-and-forget event communication
 
-### Request-response vs. event
+### Redis
 
-| Pattern                                              | Use case                                    |
-|------------------------------------------------------|---------------------------------------------|
-| `client.send(pattern, data)` + `firstValueFrom(...)` | Request-response (login, register, refresh) |
-| `client.emit(pattern, data)`                         | Fire-and-forget (logout — no blocking)      |
+Redis is used by the backend for:
 
-### Redis transport options
+- Message transport between microservices.
+- Caching.
+- Pub/Sub required by the GraphQL subscription infrastructure.
 
-From `apps/gateway/src/graphql/graphql.module.ts`:
+Redis connection settings are managed through each service's Config
+module. Ensure that services which communicate with one another use
+compatible Redis host and port settings.
 
-```typescript
-{
-  transport: Transport.REDIS,
-    options
-:
-  {
-    host: config.get<string>("REDIS_HOST"),
-      port
-  :
-    Number(config.get<string>("REDIS_PORT") || 6973),
-      retryAttempts
-  :
-    5,
-      retryDelay
-  :
-    1000,
-      retryStrategy
-  :
-    () => 1000,
-  }
-,
-}
-```
-
-> ⚠️ Fallback port is **6973** in gateway (likely a typo for 6379). Auth and Core default to **6379**. Make sure `REDIS_PORT` is set explicitly in `apps/gateway/.env` to avoid
-> mismatched connections.
-
----
+------------------------------------------------------------------------
 
 ## 📖 Development Guidelines
 
-A quick reference for where to place code when adding new features.
+Use the following locations as a guide when adding or extending backend
+functionality. Check the target service's existing module structure
+before creating new files.
 
-### Adding a new endpoint (GraphQL mutation/query)
+### Common Locations
 
-| Concern                     | Location                                                               |
-|-----------------------------|------------------------------------------------------------------------|
-| **Zod schema** (validation) | `packages/contracts/src/schemas/<domain>/<action>.schema.ts`           |
-| **Enum** (shared values)    | `packages/contracts/src/enums/<name>.enum.ts`                          |
-| **DB table** (Drizzle)      | `packages/services/src/database/schema/<table>.schema.ts`              |
-| **Message pattern**         | `packages/services/src/messages/<service>.messages.ts`                 |
-| **Request/Response types**  | `packages/services/src/types/services-request/` & `services-response/` |
-| **Resolver** (gateway)      | `apps/gateway/src/graphql/resolvers/<domain>/`                         |
-| **Resolver Input/Output**   | `.../resolvers/<domain>/<domain>/inputs/` & `outputs/`                 |
-| **Service logic**           | `apps/<service>/src/modules/<domain>/`                                 |
+Concern Typical Location
+  ------------------------ ------------------------------------------------------
+Zod schemas              `packages/contracts/src/schemas/`
+Shared enums             `packages/contracts/src/enums/`
+Database schemas         `packages/services/src/database/schema/`
+Message patterns         `packages/services/src/messages/`
+Request/response types   `packages/services/src/types/`
+GraphQL resolvers        `apps/gateway/src/graphql/resolvers/`
+Service logic The relevant module under `apps/auth` or `apps/core`
 
-### Setup checklist for a new feature
+### Suggested Feature Workflow
 
-1. **Contract** — define Zod schema + enum in `packages/contracts`
-2. **DB** — define Drizzle table in `packages/services/src/database/schema/`
-3. **Migration** — run `npm run db:sync`
-4. **Message pattern** — add to `packages/services/src/messages/`
-5. **Types** — request/response in `packages/services/src/types/`
-6. **Service** — implement logic in the target microservice (`apps/auth` or `apps/core`)
-7. **Gateway resolver** — expose via GraphQL in `apps/gateway/src/graphql/resolvers/`
-8. **Client** — consume via Apollo in `clients/web`
+1. **Contract:** Define shared Zod schemas and enums in
+   `packages/contracts`.
+2. **Database:** Add or update the Drizzle schema if persistence is
+   required.
+3. **Migration:** Generate and apply the database migration.
+4. **Message Pattern:** Define the internal message contract if Gateway
+   needs to communicate with a microservice.
+5. **Types:** Add request and response types where needed.
+6. **Service:** Implement the business logic in the responsible
+   microservice.
+7. **Gateway Resolver:** Expose the functionality through GraphQL when
+   it is part of the public API.
+8. **Client:** Consume the API from the web client.
 
-### Example: The `login` flow, end to end
+### GraphQL Inputs and Zod Schemas
 
-```
-Client mutation login(input)
-       ↓
-gateway AuthResolver            ← ZodPipe(LoginUserSchema) validates input
-       ↓ (authClient.send AUTH_PATTERNS.LOGIN)
-auth AuthService                ← bcrypt compare + token generation
-       ↓ (Drizzle)
-PostgreSQL
-       ↓
-auth → { user, accessToken, refreshToken, accessOptions, refreshOptions }
-       ↓
-gateway → res.cookie(ACCESS_TOKEN_NAME, ...) + res.cookie(REFRESH_TOKEN_NAME, ...)
-       ↓
-client ← SafeUser
-```
+GraphQL input classes define the shape of API inputs, while Zod schemas
+perform runtime validation. Keep them aligned with the shared contracts,
+but do not treat them as interchangeable.
 
-**Files involved:**
-
-| Layer                 | File                                                      |
-|-----------------------|-----------------------------------------------------------|
-| Contract              | `contracts/schemas/auth/login.schema.ts`                  |
-| GraphQL input         | `gateway/.../auth/inputs/login.input.ts`                  |
-| GraphQL output        | `gateway/.../auth/outputs/login.output.ts`                |
-| Resolver              | `gateway/.../auth/auth.resolver.ts`                       |
-| Message pattern       | `services/messages/auth.messages.ts`                      |
-| Service request type  | `services/types/services-request/auth/login.request.ts`   |
-| Service response type | `services/types/services-response/auth/login.response.ts` |
-| Service logic         | `auth/modules/auth/services/auth.service.ts`              |
-| DB schema             | `services/database/schema/user.schema.ts`                 |
-
----
+------------------------------------------------------------------------
 
 ## 🧰 Available Scripts
 
+The root `package.json` defines the available scripts. The commands
+below are the project's commonly used development, build, and database
+commands; check the package file for the exact current list.
+
 ### Development
 
-| Script                      | Description                                       |
-|-----------------------------|---------------------------------------------------|
-| `npm run dev`               | Build packages + run all services and web         |
-| `npm run dev:all`           | Same as `dev` but **without** rebuilding packages |
-| `npm run dev:microservices` | gateway + auth + core + packages (no web)         |
-| `npm run dev:gateway-auth`  | gateway + auth + packages                         |
-| `npm run dev:gateway-core`  | gateway + core + packages                         |
-| `npm run dev:gateway`       | only gateway                                      |
-| `npm run dev:auth`          | only auth                                         |
-| `npm run dev:core`          | only core                                         |
-| `npm run dev:web`           | only web client                                   |
-| `npm run dev:packages`      | watch contracts + services                        |
+``` bash
+npm run dev
+npm run dev:all
+npm run dev:microservices
+npm run dev:gateway-auth
+npm run dev:gateway-core
+npm run dev:gateway
+npm run dev:auth
+npm run dev:core
+npm run dev:web
+npm run dev:packages
+```
 
 ### Build
 
-| Script                    | Description                 |
-|---------------------------|-----------------------------|
-| `npm run build:all`       | Build every app and package |
-| `npm run build:packages`  | Build contracts + services  |
-| `npm run build:contracts` | Build contracts only        |
-| `npm run build:services`  | Build services only         |
-| `npm run build:gateway`   | Build gateway only          |
-| `npm run build:auth`      | Build auth only             |
-| `npm run build:core`      | Build core only             |
-| `npm run build:web`       | Build web client            |
+``` bash
+npm run build:all
+npm run build:packages
+npm run build:contracts
+npm run build:services
+npm run build:gateway
+npm run build:auth
+npm run build:core
+npm run build:web
+```
 
 ### Database
 
-| Script                    | Description                                 |
-|---------------------------|---------------------------------------------|
-| `npm run db:generate`     | Generate SQL migration from schema changes  |
-| `npm run db:migrate-dev`  | Apply pending migrations                    |
-| `npm run db:migrate-prod` | Run migrations via `seed/migrate.ts` (prod) |
-| `npm run db:push`         | Push schema directly (dev, no migration)    |
-| `npm run db:sync`         | `db:generate` + `db:migrate-dev`            |
-| `npm run db:studio`       | Open Drizzle Studio                         |
-| `npm run db:drop`         | Drop everything (dangerous)                 |
+``` bash
+npm run db:generate
+npm run db:migrate-dev
+npm run db:push
+npm run db:sync
+npm run db:studio
+```
 
----
+------------------------------------------------------------------------
 
-## 🛡️ Highlights
+## ✨ Backend Highlights
 
-- **Zod-first contracts** — schemas shared between client & server via `@live-bid/contracts`
-- **Global guards** — throttle, access token, role — applied at module level
-- **Caching decorators** — `@Cacheable()` / `@CacheEvict()` for resolver-level caching
-- **Redis PubSub** — ready for GraphQL subscriptions (auction updates)
-- **HTTP-only cookie tokens** — no token leakage through client JavaScript
-- **Client info tracking** — IP, device, geo, language via `@NormalizeClientInfo()` decorator
-- **Structured logging** — `nestjs-pino` with pretty output in dev
-- **Type-safe DB** — Drizzle ORM with inferred types
-- **Colored bootstrap logs** — visual confirmation when each service starts
+- **Microservices Architecture:** Clear separation of responsibilities
+  between Gateway, Auth, and Core.
+- **GraphQL API:** Public API exposed through Gateway.
+- **Shared Contracts:** Zod schemas and enums shared between client
+  and server.
+- **Redis Transport:** Internal communication between microservices.
+- **Caching:** Cache infrastructure for data used by the API and
+  services.
+- **Authentication:** Access-token and refresh-token management.
+- **Rate Limiting:** Request throttling at the Gateway layer.
+- **Structured Logging:** Structured application logs using Pino
+  tooling.
+- **Type-safe Database:** PostgreSQL schema and queries managed
+  through Drizzle ORM.
+- **WordPress Integration:** Blog content retrieved through REST API
+  and WPGraphQL.
+- **GraphQL Subscriptions Infrastructure:** Foundation for real-time
+  features.
 
----
+------------------------------------------------------------------------
 
-## 🗺️ Roadmap (Backend)
+## 🗺️ Backend Roadmap
 
-- [x] Auth microservice (register, login, refresh, logout)
-- [x] Gateway GraphQL API + guards + throttling
-- [x] Redis transport + cache module
-- [x] Drizzle schema + migrations
-- [ ] Core microservice — auctions (create, list, bid)
-- [ ] Core microservice — wallet (balance, transactions)
-- [ ] GraphQL subscriptions for live bidding
-- [ ] Per-auction chat over WebSocket
-- [ ] Admin endpoints (user management, moderation)
+The roadmap distinguishes documented existing functionality from planned
+work. Update these checklists as implementation status changes.
 
----
+### Implemented
 
-_See the [main README](./README.md) for project overview and client documentation._
-> 📖 Service-specific docs:
-> [gateway](./apps/gateway/README.md) · [auth](./apps/auth/README.md) · [core](./apps/core/README.md) · [apps overview](./apps/README.md)
+-   [x] Auth microservice and core registration, login, refresh, and
+    logout flows.
+-   [x] GraphQL Gateway.
+-   [x] Redis-based inter-service transport.
+-   [x] Cache module.
+-   [x] Drizzle database schema and migrations.
+-   [x] Independent Config modules for Gateway, Auth, and Core.
+-   [x] Core integration with WordPress.
+-   [x] Gateway operations for retrieving blog posts, categories, and
+    tags.
+
+### Planned
+
+-   [ ] Complete auction lifecycle: create auctions, list auctions, and
+    place bids.
+-   [ ] Real-time auction and bid updates.
+-   [ ] Complete wallet and transaction functionality where
+    implementation remains outstanding.
+-   [ ] Per-auction chat over WebSocket.
+-   [ ] Admin and moderation capabilities.
+
+------------------------------------------------------------------------
+
+*See the [main README](./README.md) for the overall project and client
+documentation.*
+
+> 📖 Service-specific docs: [gateway](./apps/gateway/README.md) ·
+> [auth](./apps/auth/README.md) · [core](./apps/core/README.md) · [apps
+> overview](./apps/README.md)
