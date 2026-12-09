@@ -15,7 +15,7 @@ export default function SinglePost({post}: SinglePostProps) {
     : undefined;
 
   return (
-    <article className="overflow-x-clip py-12 md:py-20">
+    <article className="overflow-x-clip pt-20 pb-10 sm:py-12 md:py-20">
       <PostHero
         image={image}
         title={post.title}

@@ -3,9 +3,9 @@ import type {NextConfig} from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   allowedDevOrigins: [
-    'http://localhost:3000',
-    'http://localhost:8080',
+    '192.168.1.103'
   ],
+
   images: {
     dangerouslyAllowLocalIP: true,
     formats: ['image/avif', 'image/webp'],
