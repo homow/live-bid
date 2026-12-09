@@ -89,7 +89,7 @@ export class UserResolver {
    * }
    * @param input
    */
-  @Decorators.GetPublicProfileDecorators()
+  @Decorators.GetMainUsersDecorators()
   @Query(() => Outputs.PublicProfileOutput, {name: 'publicProfile'})
   publicProfile(
     @Args(
@@ -130,7 +130,7 @@ export class UserResolver {
    *   }
    * }
    */
-  @Decorators.GetMyProfileDecorators()
+  @Decorators.GetMainUsersDecorators()
   @Query(() => Outputs.GetProfileOutput, {name: 'myProfile'})
   myProfile(
     @CurrentUser() user: UserAccess
@@ -169,7 +169,7 @@ export class UserResolver {
    *   }
    * }
    */
-  @Decorators.GetUpdateProfileDecorators()
+  @Decorators.GetMainUsersDecorators()
   @Mutation(() => Outputs.UpdateProfileOutput, {name: 'updateProfile'})
   updateProfile(
     @Args(
@@ -204,7 +204,7 @@ export class UserResolver {
    * @param input - User lookup criteria, such as ID, email, or username.
    * @returns A promise resolving to the matching user as `SafeUser`.
    */
-  @Decorators.GetFindOneUserDecorators()
+  @Decorators.GetAdminUsersDecorators()
   @Query(() => Outputs.FindOneOutput)
   user(
     @Args(
@@ -248,7 +248,7 @@ export class UserResolver {
    * @param input - Validated filtering, sorting, and pagination parameters.
    * @returns A promise resolving to the requested list of users.
    */
-  @Decorators.GetUsersListDecorators()
+  @Decorators.GetAdminUsersDecorators()
   @Query(() => [Outputs.FindOneOutput])
   users(
     @Args(
