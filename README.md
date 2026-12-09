@@ -1,7 +1,7 @@
 # 🎯 Live Bid
 
-A real-time auction platform where users can create and participate in live auctions, manage their wallets, and build their profiles. Per-auction chat functionality is planned for
-future releases.
+A real-time auction platform where users can create and participate in live auctions, manage their wallets, build their profiles, and access blog content powered by WordPress.
+Per-auction chat functionality is planned for future releases.
 
 > ⚠️ **Status:** Early development — features and architecture are still evolving.
 
@@ -112,31 +112,50 @@ capabilities, while PostgreSQL serves as the primary datastore.
 <!-- @formatter:off -->
 ```mermaid
 flowchart TB
-    Gateway["Gateway<br/>GraphQL API"]
-    Auth["Auth<br/>Users · Tokens"]
-    Core["Core<br/>Auctions · Wallet"]
+%% Application Services
+    subgraph APP["Application Services"]
+        direction LR
+        Gateway["Gateway<br/>GraphQL API"]
+        Auth["Auth<br/>Users · Tokens"]
+        Core["Core<br/>Auctions · Wallet"]
+    end
 
+%% External Services
+    WordPress["WordPress<br/>REST API · WPGraphQL"]
+
+%% Infrastructure
+    Redis[("Redis<br/>Cache · Pub/Sub")]
+    DB[("PostgreSQL<br/>Drizzle ORM")]
+
+%% Service Communication
     Gateway --> Auth
     Gateway --> Core
+    Core <--> WordPress
 
-    Gateway --> Redis[("Redis<br/>Cache · Pub/Sub")]
-    Auth --> Redis
-    Core --> Redis
+%% Cache Connections
+    Gateway <--> Redis
+    Auth <--> Redis
+    Core <--> Redis
 
-    Gateway --> DB[("PostgreSQL<br/>Drizzle ORM")]
-    Auth --> DB
-    Core --> DB
+%% Database Connections
+    Gateway <--> DB
+    Auth <--> DB
+    Core <--> DB
 
-    classDef service fill:#202B3C,stroke:#64748B,color:#E2E8F0,stroke-width:1.5px;
-    classDef gateway fill:#243B53,stroke:#60A5FA,color:#F0F9FF,stroke-width:2px;
-    classDef cache fill:#292F46,stroke:#A78BFA,color:#EDE9FE,stroke-width:1.5px;
-    classDef database fill:#263B35,stroke:#6EE7B7,color:#D1FAE5,stroke-width:1.5px;
+%% Styling
+    classDef gateway fill:#1E3A5F,stroke:#60A5FA,color:#EFF6FF,stroke-width:2px;
+    classDef service fill:#263449,stroke:#64748B,color:#E2E8F0,stroke-width:1.5px;
+    classDef external fill:#3B2F24,stroke:#D6A76C,color:#FEF3C7,stroke-width:1.5px;
+    classDef cache fill:#302B4A,stroke:#A78BFA,color:#EDE9FE,stroke-width:1.5px;
+    classDef database fill:#203B35,stroke:#6EE7B7,color:#D1FAE5,stroke-width:1.5px;
 
     class Gateway gateway;
     class Auth,Core service;
+    class WordPress external;
     class Redis cache;
     class DB database;
 
+%% Connection Styling
     linkStyle default stroke:#94A3B8,stroke-width:1.5px;
 ```
 <!-- @formatter:on -->
@@ -145,20 +164,64 @@ flowchart TB
 |---|---|
 | **gateway** | Public GraphQL API, authentication guards, caching, throttling, and WebSocket connections |
 | **auth** | User registration, login, JWT and refresh tokens, and role management |
-| **core** | Domain logic (auctions and wallet) — *currently minimal* |
+| **core** | Core domain logic, wallet functionality, and WordPress integration for blog content |
 
 ## 📁 Structure
 
 ```text
 apps/
-├── gateway/        # Apollo GraphQL, guards, interceptors, and WebSockets
-├── auth/           # Authentication module, users, and tokens
-└── core/           # Auction, wallet, and future chat functionality
+├── gateway/        # Public GraphQL API, guards, interceptors, and WebSockets
+├── auth/           # Authentication, users, and tokens
+└── core/           # Core domain services
 
 packages/
 ├── contracts/      # Shared Zod schemas and enums (client + server)
 └── services/       # Database schema, caching, messaging, and internal types
 ```
+
+## ⚙️ Configuration Management
+
+Each backend microservice maintains its own configuration module.
+Environment variables are validated at application startup using Zod schemas.
+
+All three services follow the same configuration structure:
+
+```text
+apps/
+├── gateway/src/common/modules/config/
+│   ├── config.module.ts
+│   ├── config.service.ts
+│   ├── env.schema.ts
+│   └── index.ts
+├── auth/src/common/modules/config/
+│   ├── config.module.ts
+│   ├── config.service.ts
+│   ├── env.schema.ts
+│   └── index.ts
+└── core/src/common/modules/config/
+    ├── config.module.ts
+    ├── config.service.ts
+    ├── env.schema.ts
+    └── index.ts
+```
+
+| File                | Responsibility                                           |
+| ------------------- | -------------------------------------------------------- |
+| `config.module.ts`  | Registers and configures the NestJS configuration module |
+| `config.service.ts` | Provides typed access to configuration values            |
+| `env.schema.ts`     | Defines and validates environment variables using Zod    |
+| `index.ts`          | Exports the configuration module and service             |
+
+Each service maintains its own environment file:
+
+- `apps/gateway/.env`
+- `apps/auth/.env`
+- `apps/core/.env`
+
+Application code must access environment configuration through the corresponding service's `ConfigService`, rather than reading environment variables directly through
+`process.env`.
+
+This keeps configuration centralized, typed, and validated independently for each microservice.
 
 ## 📚 Tech Stack
 
@@ -193,6 +256,35 @@ packages/
 | **pino-pretty** | ^13.1.3 | Pretty-printed log output |
 | **typescript** | ^5.7.3 | Type safety |
 
+---
+
+## 📝 Blog — WordPress Integration
+
+The Core service integrates with WordPress to provide blog functionality.
+
+The integration is located at:
+
+```text
+apps/core/src/modules/wordpress/
+```
+
+The integration supports communication with WordPress through its REST API and WPGraphQL.
+
+The current Gateway GraphQL API exposes the following blog-related operations:
+
+- Retrieve blog posts
+- Retrieve a single post
+- Retrieve categories
+- Retrieve tags
+
+WordPress connection settings are managed through the Core service's `ConfigService`.
+
+The integration uses the following configuration values:
+
+- `WORDPRESS_HTTP_URL`
+- `WORDPRESS_GRAPHQL_URL`
+- `WORDPRESS_API_SECRET`
+
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -220,7 +312,12 @@ npm run db:migrate-dev
 npm run dev
 ```
 
-The Gateway runs on its configured port. See `apps/gateway/src/lib/configs/env.ts` for the relevant environment configuration.
+The Gateway runs on its configured port.
+
+Each backend service has its own `.env` file and configuration module. Environment variables are validated using the Zod schema defined in the corresponding service's
+`src/common/modules/config/env.schema.ts` file.
+
+See the Configuration Management section for more details.
 
 ### Useful Scripts
 
