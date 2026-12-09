@@ -798,6 +798,206 @@ work. Update these checklists as implementation status changes.
 -   [ ] Per-auction chat over WebSocket.
 -   [ ] Admin and moderation capabilities.
 
+---
+
+## Quick Start for Frontend Developers
+
+This section explains how to run the Live Bid backend environment for frontend development without requiring you to work directly with the NestJS services.
+
+There are two ways to start the environment:
+
+- **Docker-only:** Run the entire application stack using Docker Compose. No local Node.js installation is required.
+- **Local Node.js:** Run infrastructure services with Docker and run the backend and frontend directly on your machine.
+
+### 1. Environment Setup
+
+Before starting, copy the example environment files and configure their values.
+
+Do not commit your `.env` files or share real credentials.
+
+#### Docker-only Setup
+
+From the project root, run:
+
+```bash
+cp .env.example .env
+
+cp infra/.env.example infra/.env
+cp infra/.env.gateway.example infra/.env.gateway
+cp infra/.env.auth.example infra/.env.auth
+cp infra/.env.core.example infra/.env.core
+cp infra/.env.web.example infra/.env.web
+cp infra/.env.wordpress-db.example infra/.env.wordpress-db
+cp infra/.env.wordpress.example infra/.env.wordpress
+```
+
+Configure the environment variables according to your local setup.
+
+Make sure the root `.env` and `infra/.env` contain consistent PostgreSQL credentials because Docker Compose uses the root environment for variable interpolation while the
+PostgreSQL container reads its configuration from `infra/.env`.
+
+#### Local Node.js Setup
+
+If you want to run the backend and frontend directly on your machine, copy these files:
+
+```bash
+cp .env.example .env
+
+cp apps/gateway/.env.example apps/gateway/.env
+cp apps/auth/.env.example apps/auth/.env
+cp apps/core/.env.example apps/core/.env
+cp clients/web/.env.example clients/web/.env
+
+cp infra/.env.wordpress-db.example infra/.env.wordpress-db
+cp infra/.env.wordpress.example infra/.env.wordpress
+```
+
+Configure the database connection and service URLs for local development.
+
+The host-based Compose configuration uses predefined PostgreSQL credentials:
+
+```text
+Database: live_bid
+Username: user
+Password: password
+Host: localhost
+Port: 5432
+```
+
+Make sure the database settings in your local backend environment match these credentials.
+
+### 2. Option A — Docker-only (No Local Node.js)
+
+If Node.js is not installed on your machine, you can start the complete application stack using Docker Compose:
+
+```bash
+docker compose -f infra/docker-compose.yaml up -d
+```
+
+This starts the following services:
+
+- PostgreSQL
+- Redis
+- Gateway
+- Auth
+- Core
+- Web
+- WordPress
+- WordPress Database
+
+Docker builds and runs the application services for you.
+
+### 3. Option B — Local Node.js
+
+If Node.js is installed on your machine, you can run the backend and frontend locally while keeping infrastructure services inside Docker.
+
+#### Step 1: Start Infrastructure Services
+
+Run:
+
+```bash
+docker compose -f infra/docker-compose.host.yaml up -d
+```
+
+This configuration starts:
+
+- PostgreSQL
+- Redis
+- WordPress
+- WordPress Database
+
+The NestJS backend and Next.js frontend are not started by this Compose configuration.
+
+#### Step 2: Install Dependencies
+
+From the project root:
+
+```bash
+npm install
+```
+
+#### Step 3: Run Database Migrations
+
+```bash
+npm run db:migrate-dev
+```
+
+#### Step 4: Build the Backend
+
+```bash
+npm run build:backend
+```
+
+This builds the shared packages and all backend services.
+
+#### Step 5: Start the Backend
+
+```bash
+npm run start:backend
+```
+
+This starts the Gateway, Auth, and Core services.
+
+Keep this terminal running.
+
+#### Step 6: Start the Frontend
+
+Open another terminal in the project root and run:
+
+```bash
+npm install --workspace=clients/web 
+npm run dev:web
+```
+
+The Next.js development server will start.
+
+### 4. Optional: Disable WordPress Services
+
+WordPress and its database are only needed when you are working with WordPress-powered content.
+
+If you do not need them, you can stop both services to reduce resource usage.
+
+For the Docker-only configuration:
+
+```bash
+docker compose -f infra/docker-compose.yaml stop wordpress wordpress-db
+```
+
+For the local Node.js configuration:
+
+```bash
+docker compose -f infra/docker-compose.host.yaml stop wordpress wordpress-db
+```
+
+You can start them again whenever needed:
+
+```bash
+docker compose -f infra/docker-compose.host.yaml start wordpress wordpress-db
+```
+
+Replace the Compose filename with `docker-compose.yaml` if you are using the Docker-only configuration.
+
+### 5. Resource Usage
+
+The complete application stack typically uses less than 2 GB of RAM in the development environment.
+
+Actual memory usage depends on your machine, running services, and workload.
+
+For frontend-only development, stopping WordPress and its database can help reduce resource consumption.
+
+### Quick Reference
+
+| Task | Command |
+|---|---|
+| Start full Docker stack | `docker compose -f infra/docker-compose.yaml up -d` |
+| Start local infrastructure | `docker compose -f infra/docker-compose.host.yaml up -d` |
+| Install dependencies | `npm install` |
+| Run migrations | `npm run db:migrate-dev` |
+| Build backend | `npm run build:backend` |
+| Start backend | `npm run start:backend` |
+| Start frontend | `npm run dev:web` |
+| Stop WordPress | `docker compose -f infra/docker-compose.host.yaml stop wordpress wordpress-db` |
+
 ------------------------------------------------------------------------
 
 *See the [main README](./README.md) for the overall project and client
