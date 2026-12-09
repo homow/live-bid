@@ -218,6 +218,50 @@ if [ "$db_ready" -eq 1 ]; then
     '
   fi
 
+  # 3h. Import the initial content seed exactly once per database.
+  # "started" means a previous attempt was interrupted; retry the
+  # idempotent importer without running the fresh-database guard again.
+  seed_status="$(wp_as_user option get livebid_content_seed_status 2>/dev/null || true)"
+
+  ensure_seed_uploads_writable() {
+    mkdir -p /var/www/html/wp-content/uploads
+    chown www-data:www-data /var/www/html/wp-content/uploads
+  }
+
+  case "$seed_status" in
+    completed)
+      echo "WordPress content seed was already imported."
+      ;;
+
+    started)
+      echo "A previous seed import was interrupted; retrying..."
+      ensure_seed_uploads_writable
+      wp_as_user eval-file /opt/livebid/seed/import.php
+      wp_as_user eval 'update_option("livebid_content_seed_status", "completed", false);'
+      echo "WordPress content seed completed."
+      ;;
+
+    "")
+      echo "Checking whether this is a fresh WordPress database..."
+      wp_as_user eval-file /opt/livebid/seed/guard.php
+
+      # Persist the in-progress state before importing. If the process
+      # stops midway, the next container start safely retries the importer.
+      wp_as_user eval 'update_option("livebid_content_seed_status", "started", false);'
+
+      ensure_seed_uploads_writable
+      wp_as_user eval-file /opt/livebid/seed/import.php
+
+      wp_as_user eval 'update_option("livebid_content_seed_status", "completed", false);'
+      echo "WordPress content seed completed."
+      ;;
+
+    *)
+      echo "ERROR: Unknown content seed status: ${seed_status}" >&2
+      exit 1
+      ;;
+  esac
+
 fi
 
 # ---------------------------------------------------------------------------
