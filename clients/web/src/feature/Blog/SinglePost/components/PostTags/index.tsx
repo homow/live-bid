@@ -1,9 +1,9 @@
 import Link from "next/link";
-import type { Post } from "@/feature/Blog/SinglePost/types";
+import type {Post} from "@/feature/Blog/SinglePost/types";
 
 type PostTagsProps = Pick<Post, "tags">;
 
-export default function PostTags({ tags }: PostTagsProps) {
+export default function PostTags({tags}: PostTagsProps) {
   if (!tags.nodes.length) return null;
 
   return (
@@ -16,7 +16,7 @@ export default function PostTags({ tags }: PostTagsProps) {
       {tags.nodes.map((tag) => (
         <Link
           key={tag.databaseId}
-          href={`/blog/tag/${tag.slug}`}
+          href={`/blog?tag=${tag.databaseId}#articles`}
           className="rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-600 transition-colors hover:bg-gray-100"
         >
           {tag.name}
