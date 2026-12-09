@@ -36,6 +36,10 @@ COPY --chown=www-data:www-data \
     wp-content/plugins/livebid-seo/ \
     /usr/src/wordpress/wp-content/plugins/livebid-seo/
 
+# Bake the initial WordPress content seed into the image.
+# The seed is read-only runtime data; it is never stored in a volume.
+COPY --chown=root:root seed/ /opt/livebid/seed/
+
 # PHP upload limits. The official image keeps PHP's tiny defaults (2 MB per
 # file), which silently rejects normal images in the media uploader. If a
 # reverse proxy goes in front of the admin panel later, its max body size
