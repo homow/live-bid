@@ -1,17 +1,6 @@
-import Image from "next/image";
+import Logo from "@/Components/Ui/logo";
 import {Separator} from "@/Components/Ui/separator";
 import {Span} from "@/Components/Ui/typography/typography";
-
-const Logo = () => (
-  <Image
-    priority
-    width={32}
-    height={32}
-    src="/mascot/logo.png"
-    alt="Live Bid mascot"
-    className="rounded-full object-cover"
-  />
-);
 
 const HeaderLogo = () => {
   return (
