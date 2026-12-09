@@ -194,8 +194,8 @@ export class WordpressApiService implements OnModuleInit {
     const requestInit: globalThis.RequestInit = {
       headers: {
         "Content-Type": "application/json",
-        "X-LiveBid-Secret": this.config.wordpress.secret,
         ...(params.extraHeaders !== undefined ? params.extraHeaders : {}),
+        "X-LiveBid-Secret": this.config.wordpress.secret,
       },
       signal: AbortSignal.timeout(5000),
     };
