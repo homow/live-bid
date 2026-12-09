@@ -1,15 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { BadgeDollarSign, Menu, X } from "lucide-react";
-
-import { Button } from "@/Components/Ui/button/button";
-
-import { Separator } from "@/Components/Ui/separator";
-import { Span } from "@/Components/Ui/typography/typography";
-
-import { navigationItems } from "./navigation";
+import {Menu, X} from "lucide-react";
+import Logo from "@/Components/Ui/logo";
+import {navigationItems} from "./navigation";
+import {Separator} from "@/Components/Ui/separator";
+import {Button} from "@/Components/Ui/button/button";
+import {AnimatePresence, motion} from "framer-motion";
+import {Span} from "@/Components/Ui/typography/typography";
 
 type MobileMenuProps = {
   isOpen: boolean;
@@ -18,12 +16,14 @@ type MobileMenuProps = {
   onAuthOpen: () => void;
 };
 
-const MobileMenu = ({
-  isOpen,
-  onClose,
-  onOpen,
-  onAuthOpen,
-}: MobileMenuProps) => {
+const MobileMenu = (
+  {
+    isOpen,
+    onClose,
+    onOpen,
+    onAuthOpen,
+  }: MobileMenuProps
+) => {
   return (
     <>
       <Button
@@ -33,25 +33,25 @@ const MobileMenu = ({
         onClick={onOpen}
         className="md:hidden"
       >
-        <Menu size={22} />
+        <Menu size={22}/>
       </Button>
 
       <AnimatePresence>
         {isOpen && (
           <>
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              initial={{opacity: 0}}
+              animate={{opacity: 1}}
+              exit={{opacity: 0}}
+              transition={{duration: 0.25}}
               onClick={onClose}
               className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
             />
 
             <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
+              initial={{x: "100%"}}
+              animate={{x: 0}}
+              exit={{x: "100%"}}
               transition={{
                 type: "spring",
                 stiffness: 300,
@@ -61,7 +61,7 @@ const MobileMenu = ({
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <BadgeDollarSign size={24} className="text-indigo-400" />
+                  <Logo/>
 
                   <Span>Live Bid</Span>
                 </div>
@@ -72,11 +72,11 @@ const MobileMenu = ({
                   onClick={onClose}
                   variant="destructive"
                 >
-                  <X size={21} />
+                  <X size={21}/>
                 </Button>
               </div>
 
-              <Separator className="mt-6 bg-slate-800" />
+              <Separator className="mt-6 bg-slate-800"/>
 
               <nav className="mt-8">
                 <ul className="space-y-2">
@@ -90,7 +90,7 @@ const MobileMenu = ({
                           onClick={onClose}
                           className="flex w-full items-center gap-4 rounded-xl px-4 py-3.5 text-left text-sm font-medium text-slate-300 transition-all duration-300 hover:bg-indigo-500/10 hover:text-indigo-400"
                         >
-                          <Icon size={19} />
+                          <Icon size={19}/>
                           {item.label}
                         </Link>
                       </li>
