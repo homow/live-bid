@@ -1,23 +1,34 @@
 import {
   Card,
+  CardTitle,
+  CardHeader,
   CardContent,
   CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/Components/Ui/card/card";
 
-import { H2, H4, P, Span } from "@/Components/Ui/typography/typography";
+import Image from "next/image";
+import {buyerSteps, sellerSteps} from "@/mocks/how-it-works";
+import {H2, H4, P, Span} from "@/Components/Ui/typography/typography";
 
-
-import { buyerSteps, sellerSteps } from "@/mocks/how-it-works";
-
-const Moredetail = () => {
+const MoreDetail = () => {
   return (
     <section className="mx-auto w-full max-w-7xl px-6">
       <div className="mx-auto max-w-2xl text-center">
         <H2>How It Works</H2>
 
         <P>Whether you want to buy or sell, getting started is simple.</P>
+      </div>
+
+      {/* Mascot */}
+      <div className='flex items-center justify-center'>
+        <Image
+          priority
+          width={600}
+          height={600}
+          src="/mascot/base.png"
+          alt="Live Bid mascot"
+          className="rounded-full object-cover"
+        />
       </div>
 
       <div className="mt-14 grid gap-6 md:grid-cols-2">
@@ -47,7 +58,7 @@ type HowItWorksCardProps = {
   }[];
 };
 
-const HowItWorksCard = ({ title, description, steps }: HowItWorksCardProps) => {
+const HowItWorksCard = ({title, description, steps}: HowItWorksCardProps) => {
   return (
     <Card>
       <CardHeader>
@@ -71,4 +82,4 @@ const HowItWorksCard = ({ title, description, steps }: HowItWorksCardProps) => {
   );
 };
 
-export default Moredetail;
+export default MoreDetail;

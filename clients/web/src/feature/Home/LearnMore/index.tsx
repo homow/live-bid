@@ -1,4 +1,4 @@
-import Moredetail from "./Moredetail";
+import MoreDetail from "./MoreDetail";
 import Question from "../question";
 
 import { Card, CardContent } from "@/Components/Ui/card/card";
@@ -9,7 +9,7 @@ import { auctionRules } from "@/mocks/auction-rules";
 const LearnMore = () => {
   return (
     <main className="mt-25 min-h-screen bg-[#151923]">
-      <Moredetail />
+      <MoreDetail />
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <H2>Auction Rules</H2>

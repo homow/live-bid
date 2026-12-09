@@ -10,7 +10,7 @@ import {
   Tag as TagIcon,
 } from "lucide-react";
 import {cn} from "@/lib/utils";
-import {SortSelect} from "@/components/ui/sort-select";
+import {SortSelect} from "@/Components/Ui/sort-select";
 import type {ArchiveTag} from "../../graphql/queries/get-tags";
 import type {Category} from "../../graphql/queries/get-categories";
 import {useCallback, useMemo, useState, type ReactNode} from "react";

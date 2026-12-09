@@ -1,9 +1,10 @@
-import Moredetail from "../LearnMore/Moredetail";
 import Link from "next/link";
+import MoreDetail from "../LearnMore/MoreDetail";
+
 const HowWork = () => {
   return (
     <>
-      <Moredetail />
+      <MoreDetail/>
       <div className="mb-6">
         <Link href="/How-to-Work">
           <div className="mt-10 text-center">
