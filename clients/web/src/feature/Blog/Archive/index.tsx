@@ -111,18 +111,18 @@ export default async function Archive({searchParams}: ArchiveProps) {
     <main className="container py-14">
       <BlogHeader/>
 
-      <div className="mb-7 flex items-center justify-between gap-4">
-        <div>
+      <div className="mb-7 flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <p className="mb-2 text-xs font-medium text-indigo-300">
             Live Bid Blog
           </p>
 
-          <h2 className="text-xl font-bold text-white sm:text-2xl">
+          <h2 className="text-lg font-bold leading-snug text-white sm:text-xl lg:text-2xl">
             Explore the World of Articles
           </h2>
         </div>
 
-        <span className="rounded-full border border-white/[0.07] bg-[#1b202c] px-3 py-2 text-xs text-[#a1a7b8]">
+        <span className="shrink-0 whitespace-nowrap rounded-full border border-white/[0.07] bg-[#1b202c] px-2.5 py-1.5 text-[11px] text-[#a1a7b8] sm:px-3 sm:py-2 sm:text-xs">
           {pageInfo.total.toLocaleString("en-US")} articles
         </span>
       </div>
