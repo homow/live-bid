@@ -1000,6 +1000,28 @@ For frontend-only development, stopping WordPress and its database can help redu
 
 ------------------------------------------------------------------------
 
+**Commit message:**
+
+```
+docs(readme): add frontend developer quick start guide
+```
+
+### **Installing Frontend Packages**
+
+When adding a new package to the frontend workspace, run the following command from the project root:
+
+```
+npm install <package-name> --workspace=clients/web
+```
+
+For example:
+
+```
+npm install zod --workspace=clients/web
+```
+
+---
+
 *See the [main README](./README.md) for the overall project and client
 documentation.*
 
