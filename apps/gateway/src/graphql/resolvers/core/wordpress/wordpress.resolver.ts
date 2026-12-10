@@ -1,3 +1,13 @@
+import type {
+  GetPostsResponseWP,
+  GetCommentsResponseWP,
+  GetPostsRequestServiceWP,
+  GetTagsResponseServiceWP,
+  GetPostResponseServiceWP,
+  GetCommentsRequestService,
+  GetCategoriesResponseServiceWP,
+} from "@live-bid/services/types";
+
 import * as Inputs from './inputs';
 import {firstValueFrom} from "rxjs";
 import * as Outputs from './outputs';
@@ -9,7 +19,6 @@ import {Args, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {GetPostsSchema, type GetPostsSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType} from "@live-bid/contracts/schemas";
-import {GetPostResponseServiceWP, GetPostsResponseWP, GetPostsRequestServiceWP, GetCategoriesResponseServiceWP, GetTagsResponseServiceWP, type GetCommentsRequestService, type GetCommentsResponseWP} from "@live-bid/services/types";
 
 /**
  * **WordpressResolver**
