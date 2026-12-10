@@ -255,22 +255,19 @@ export class WordpressResolver {
   }
 
   @Decorators.GetWPDecorators()
-  @Query(() => String, {name: 'postComments'})
+  @Query(() => [Outputs.GetCommentsOutput], {name: 'postComments'})
   async comments(
     @Args(
       'input',
       {type: () => Inputs.GetCommentsInput},
       new ZodPipe(GetPostCommentsWPSchema)
     ) input: GetPostCommentsWPSchemaType
-  ) {
-    const result = await firstValueFrom<GetCommentsResponseWP[]>(
+  ): Promise<Outputs.GetCommentsOutput[]> {
+    return firstValueFrom<GetCommentsResponseWP[]>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_COMMENTS,
         input satisfies GetCommentsRequestService
       )
     );
-    console.log(result);
-
-    return 'comments';
   }
 }

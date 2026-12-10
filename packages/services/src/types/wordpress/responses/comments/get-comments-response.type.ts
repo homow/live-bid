@@ -1,8 +1,6 @@
 export interface GetCommentsResponseWP {
   id: number;
   post: number;
-  parent: number;
-  author: number;
   author_name: string;
   date: string;
   content: {
