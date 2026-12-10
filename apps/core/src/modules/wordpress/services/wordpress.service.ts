@@ -12,7 +12,7 @@ import type {
   GetPostResponseServiceWP,
   GetTagsResponseServiceWP,
   GetPostsRequestServiceWP,
-  GetCategoriesResponseServiceWP,
+  GetCategoriesResponseServiceWP, GetCommentsRequestService,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
@@ -296,43 +296,25 @@ export class WordpressService {
     return result.tags.nodes;
   }
 
-  /**
-   * **Retrieve paginated WordPress comments**
-   *
-   * Fetches comments from WordPress using the `GetComments`
-   * GraphQL operation.
-   *
-   * @param variables - GraphQL variables controlling pagination
-   * and optional comment filtering.
-   *
-   * @returns {Promise<GetCommentsResponseWP["data"]>} The GraphQL data
-   * containing the requested comments.
-   *
-   * @remarks
-   * - Normalizes the requested page size using `pageSize()`.
-   * - Enforces the configured maximum page size.
-   * - Defaults to retrieving top-level comments by setting `parent: 0`.
-   * - Applies ascending or descending ordering according to
-   *   the `COMMENT_DATE` ordering field configured by this query.
-   * - Caller-provided `where` properties can override the default
-   *   `parent` and `orderby` values.
-   * - Delegates GraphQL communication and error handling to
-   *   `WordpressApiService.gqlRequest()`.
-   *
-   * @example
-   * const comments = await wordpressService.getComments({
-   *   first: 20,
-   *   where: {
-   *     contentId: "123",
-   *   },
-   * });
-   */
-  getComments(variables: GetCommentsVariablesWP): Promise<GetCommentsResponseWP["data"]> {
-    return this.wordpressApiService.gqlRequest<GetCommentsResponseWP['data']>('GetComments', GET_COMMENTS, {
-      ...variables,
-      first: pageSize(variables.first ?? undefined),
-      where: {parent: 0, orderby: "COMMENT_DATE", ...variables.where},
+  async getComments({sortBy, limit, page, postId}: GetCommentsRequestService): Promise<GetCommentsResponseWP[]> {
+    const params = new URLSearchParams({
+      post: String(postId),
+      parent: '0',
+      status: 'approve',
+      page: String(page),
+      per_page: String(limit),
+      orderby: 'date',
+      order: String(sortBy),
+      _fields:
+        'id,post,parent,content,date,author,author_name,author_avatar_urls,first_reply_id',
     });
+
+    const path = `wp/v2/comments?${params.toString()}`;
+
+    const result = await this.wordpressApiService
+      .httpRequest<GetCommentsResponseWP[]>(path, 'GetComments');
+
+    return result.body;
   }
 
   /**

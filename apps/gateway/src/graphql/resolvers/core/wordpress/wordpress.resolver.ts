@@ -8,9 +8,8 @@ import {ClientProxy} from "@nestjs/microservices";
 import {Args, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import {BasePaginationInputs} from "@app/gateway/common/inputs";
 import {GetPostsSchema, type GetPostsSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType} from "@live-bid/contracts/schemas";
-import {GetPostResponseServiceWP, GetPostsResponseWP, GetPostsRequestServiceWP, GetCategoriesResponseServiceWP, GetTagsResponseServiceWP} from "@live-bid/services/types";
+import {GetPostResponseServiceWP, GetPostsResponseWP, GetPostsRequestServiceWP, GetCategoriesResponseServiceWP, GetTagsResponseServiceWP, type GetCommentsRequestService, type GetCommentsResponseWP} from "@live-bid/services/types";
 
 /**
  * **WordpressResolver**
@@ -217,7 +216,7 @@ export class WordpressResolver {
    * const categories = await wordpressResolver.categories();
    */
   @Decorators.GetWPDecorators()
-  @Query(() => [Outputs.GetCategoriesOutput])
+  @Query(() => [Outputs.GetCategoriesOutput], {name: 'postCategories'})
   categories(): Promise<GetCategoriesResponseServiceWP> {
     return firstValueFrom<GetCategoriesResponseServiceWP>(
       this.coreClient.send(
@@ -245,7 +244,7 @@ export class WordpressResolver {
    * const tags = await wordpressResolver.tags();
    */
   @Decorators.GetWPDecorators()
-  @Query(() => [Outputs.GetTagsOutput])
+  @Query(() => [Outputs.GetTagsOutput], {name: 'postTags'})
   tags(): Promise<GetTagsResponseServiceWP> {
     return firstValueFrom<GetTagsResponseServiceWP>(
       this.coreClient.send(
@@ -264,13 +263,14 @@ export class WordpressResolver {
       new ZodPipe(GetPostCommentsWPSchema)
     ) input: GetPostCommentsWPSchemaType
   ) {
-    console.log(input);
-    await firstValueFrom(
+    const result = await firstValueFrom<GetCommentsResponseWP[]>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_COMMENTS,
-        ''
+        input satisfies GetCommentsRequestService
       )
     );
+    console.log(result);
+
     return 'comments';
   }
 }

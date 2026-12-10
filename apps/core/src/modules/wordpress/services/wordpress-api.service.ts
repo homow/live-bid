@@ -363,7 +363,10 @@ export class WordpressApiService implements OnModuleInit {
    *   ['x-wp-total', 'x-wp-totalpages'],
    * );
    */
-  public async httpRequest<TData, THeader extends Record<string, unknown>>(
+  public async httpRequest<
+    TData,
+    THeader extends Record<string, unknown> = Record<string, never>
+  >(
     path: string,
     operation: WordpressHttpOperation,
     extraHeaders: Record<string, string> = {},

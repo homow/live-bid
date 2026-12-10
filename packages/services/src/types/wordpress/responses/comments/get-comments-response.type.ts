@@ -1,14 +1,17 @@
-import type {PageInfoWP} from "../../common";
-import type {CommentWP} from "../../comments";
-import type {GraphQLResponseWP} from "../graphql-response.type";
-
-export type GetCommentsResponseWP = GraphQLResponseWP<{
-  comments: {
-    nodes: (CommentWP & {
-      replies: {
-        nodes: CommentWP[];
-      };
-    })[];
-    pageInfo: PageInfoWP;
+export interface GetCommentsResponseWP {
+  id: number;
+  post: number;
+  parent: number;
+  author: number;
+  author_name: string;
+  date: string;
+  content: {
+    rendered: string;
   };
-}>;
+  author_avatar_urls: {
+    '24': string;
+    '48': string;
+    '96': string;
+  };
+  first_reply_id: number | null;
+}
