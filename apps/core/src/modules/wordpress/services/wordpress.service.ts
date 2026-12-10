@@ -5,64 +5,22 @@ import type {
   GetPostsResponseWP,
   GetPostVariablesWP,
   GetCommentsResponseWP,
-  GetCommentsVariablesWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
   CreateCommentVariablesWP,
   GetPostResponseServiceWP,
   GetTagsResponseServiceWP,
   GetPostsRequestServiceWP,
-  GetCategoriesResponseServiceWP, GetCommentsRequestService,
+  GetCommentsRequestService,
+  GetCategoriesResponseServiceWP,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
+import {CREATE_COMMENT} from "../wordpress.document";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
 import {GET_POST, GET_CATEGORIES, GET_TAGS} from "../document";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
-import {CREATE_COMMENT, GET_COMMENTS} from "../wordpress.document";
 import {WordpressApiService} from "@app/core/modules/wordpress/services/wordpress-api.service";
-
-/**
- * Maximum number of records allowed in a single paginated request.
- *
- * Prevents excessively large WordPress GraphQL queries and
- * helps control response size and external API resource consumption.
- */
-const MAX_PAGE_SIZE = 100;
-
-/**
- * Default number of records returned when the requested page size
- * is missing, invalid, or less than one.
- */
-const DEFAULT_PAGE_SIZE = 10;
-
-/**
- * **Normalize pagination page size**
- *
- * Validates and normalizes a requested page size against the
- * service pagination limits.
- *
- * @param n - Requested number of records per page.
- *
- * @returns {number} A valid page size between 1 and `MAX_PAGE_SIZE`,
- * or `DEFAULT_PAGE_SIZE` when the supplied value is invalid.
- *
- * @remarks
- * - Accepts only safe integers greater than zero.
- * - Caps valid values at `MAX_PAGE_SIZE`.
- * - Falls back to `DEFAULT_PAGE_SIZE` for missing, fractional,
- *   unsafe, zero, or negative values.
- *
- * @example
- * pageSize(25);  // 25
- * pageSize(150); // 100
- * pageSize(0);   // 10
- * pageSize();    // 10
- */
-const pageSize = (n?: number): number =>
-  Number.isSafeInteger(n) && n! > 0
-    ? Math.min(n!, MAX_PAGE_SIZE)
-    : DEFAULT_PAGE_SIZE;
 
 /**
  * **WordpressService**
@@ -296,6 +254,21 @@ export class WordpressService {
     return result.tags.nodes;
   }
 
+  /**
+   * Retrieves a paginated list of approved top-level comments for a WordPress post.
+   *
+   * Comments are fetched through the WordPress REST API and sorted by their
+   * creation date. Each comment includes its author information, rendered
+   * content, avatar URLs, and the ID of its first approved reply, if available.
+   *
+   * @param pagination - Comment retrieval and pagination options.
+   * @param pagination.postId - WordPress post ID.
+   * @param pagination.page - Current page number (1-based).
+   * @param pagination.limit - Maximum number of comments per page.
+   * @param pagination.sortBy - Sort direction: 'asc' (oldest first) or 'desc' (newest first).
+   *
+   * @returns A promise resolving to an array of WordPress comments.
+   */
   async getComments({sortBy, limit, page, postId}: GetCommentsRequestService): Promise<GetCommentsResponseWP[]> {
     const params = new URLSearchParams({
       post: String(postId),
