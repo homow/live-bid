@@ -7,18 +7,6 @@ class GetCommentsContentOutput {
 }
 
 @ObjectType()
-class GetCommentsAvatarUrlsOutput {
-  @Field(() => String)
-  '24': string;
-
-  @Field(() => String)
-  '48': string;
-
-  @Field(() => String)
-  '96': string;
-}
-
-@ObjectType()
 export class GetCommentsOutput {
   @Field(() => Int)
   id: number;
@@ -35,8 +23,6 @@ export class GetCommentsOutput {
   @Field(() => GetCommentsContentOutput)
   content: GetCommentsContentOutput;
 
-  @Field(() => GetCommentsAvatarUrlsOutput)
-  author_avatar_urls: GetCommentsAvatarUrlsOutput;
 
   @Field(() => Int, {nullable: true})
   first_reply_id: number | null;

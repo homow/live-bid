@@ -278,7 +278,7 @@ export class WordpressService {
       orderby: 'date',
       order: String(sortBy),
       _fields:
-        'id,post,content,date,author_name,author_avatar_urls,first_reply_id',
+        'id,post,content,date,author_name,first_reply_id',
     });
 
     const path = `wp/v2/comments?${params.toString()}`;

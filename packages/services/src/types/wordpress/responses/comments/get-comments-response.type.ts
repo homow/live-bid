@@ -6,10 +6,5 @@ export interface GetCommentsResponseWP {
   content: {
     rendered: string;
   };
-  author_avatar_urls: {
-    '24': string;
-    '48': string;
-    '96': string;
-  };
   first_reply_id: number | null;
 }
