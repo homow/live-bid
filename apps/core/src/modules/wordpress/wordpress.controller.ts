@@ -200,4 +200,10 @@ export class WordpressController {
   getTags(): Promise<GetTagsResponseServiceWP> {
     return this.wordpressService.getTags();
   }
+
+  @MessagePattern(WORDPRESS_PATTERNS.GET_COMMENTS)
+  getComments() {
+    console.log('here');
+    return this.wordpressService.getComments({});
+  }
 }
