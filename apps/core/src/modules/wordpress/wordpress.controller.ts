@@ -25,22 +25,23 @@ import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
  * into service method arguments.
  *
  * @remarks
- * - **Transport:** listens for incoming messages through NestJS
+ * - **Transport:** Listens for incoming messages through NestJS
  *   microservice message patterns.
- * - **Message Routing:** uses `WORDPRESS_MESSAGES` to identify
+ * - **Message Routing:** Uses `WORDPRESS_PATTERNS` to identify
  *   the requested WordPress operation.
- * - **Delegation:** forwards content retrieval operations to `WordpressService`.
- * - **Separation of Concerns:** does not communicate directly with the
- *   WordPress GraphQL API or implement content-fetching logic.
+ * - **Delegation:** Forwards WordPress operations to `WordpressService`.
+ * - **Separation of Concerns:** Does not communicate directly with the
+ *   WordPress API or implement content-fetching logic.
  *
- * * ### Handled messages
+ * ### Handled messages
  *
  * | Message Pattern | Payload | Description |
  * |---|---|---|
  * | `GET_POST` | `string` | Retrieves a WordPress post by slug. |
- * | `GET_POSTS` | `GetPostsRequestService` | Retrieves paginated WordPress posts. |
+ * | `GET_POSTS` | `GetPostsRequestServiceWP` | Retrieves paginated WordPress posts. |
  * | `GET_CATEGORIES` | — | Retrieves all WordPress categories. |
  * | `GET_TAGS` | — | Retrieves all WordPress tags. |
+ * | `GET_COMMENTS` | `GetCommentsRequestService` | Retrieves paginated post comments. |
  *
  * @example
  * // Incoming microservice message
@@ -61,15 +62,14 @@ export class WordpressController {
    *
    * @param slug - Unique URL slug identifying the requested WordPress post.
    *
-   * @returns {Promise<PostWP | null>} The matching WordPress post,
-   * or `null` when no post exists for the supplied slug.
+   * @returns {Promise<GetPostResponseServiceWP>} The matching WordPress post.
    *
    * @remarks
-   * - Listens for messages matching `WORDPRESS_MESSAGES.GET_POST`.
+   * - Listens for messages matching `WORDPRESS_PATTERNS.GET_POST`.
    * - Uses `PostIdTypeWP.SLUG` to explicitly identify the lookup strategy.
    * - Passes the slug as the post identifier to `WordpressService.getPost()`.
    * - Does not perform validation, HTTP requests, or response transformation.
-   * - A missing post is treated as a normal lookup result rather than an exception.
+   * - A missing post results in a not-found exception from the service.
    *
    * @example
    * const post = await wordpressService.getPost({

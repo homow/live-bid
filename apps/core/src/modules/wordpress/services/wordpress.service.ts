@@ -33,13 +33,12 @@ import {WordpressApiService} from "@app/core/modules/wordpress/services/wordpres
  *
  * @remarks
  * - **Responsibility:** Handles WordPress content operations including
- *   posts, categories, tags, and comments.
+ *   posts, categories, tags, comments, and comment creation.
  * - **API Delegation:** Uses `WordpressApiService` for REST and GraphQL
  *   requests.
  * - **Separation of Concerns:** Keeps content-related operations separate
  *   from HTTP communication, authentication, timeout handling, and
  *   response processing.
- * - **Pagination:** Normalizes comment page sizes using `pageSize()`.
  *
  * ### Supported operations
  *
@@ -49,7 +48,7 @@ import {WordpressApiService} from "@app/core/modules/wordpress/services/wordpres
  * | `getPost` | GraphQL | Retrieves a single post by its identifier. |
  * | `getCategories` | GraphQL | Retrieves WordPress categories. |
  * | `getTags` | GraphQL | Retrieves WordPress tags. |
- * | `getComments` | GraphQL | Retrieves paginated post comments. |
+ * | `getComments` | REST | Retrieves paginated approved top-level comments for a post. |
  * | `createComment` | GraphQL | Creates a comment on a WordPress post. |
  */
 @Injectable()
