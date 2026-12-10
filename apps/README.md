@@ -1,162 +1,277 @@
-# 📦 `apps/README.md`
+# 📦 Backend Applications
 
-Backend services overview for the Live Bid monorepo. This folder contains three NestJS applications forming a single system: one public **gateway** and two internal
-**microservices** communicating over Redis.
+Backend services overview for the Live Bid monorepo. This folder contains three NestJS applications forming a single system: one public GraphQL gateway and two internal
+microservices communicating over Redis.
 
 > 📖 For full backend setup, environment, and database details, see [`../README.SERVER.md`](../README.SERVER.md).
-> 📖 For project overview and client, see the [main README](../README.md).
+> 📖 For project overview and client information, see the [main README](../README.md).
 
 ---
 
-## 🧭 Overview
+## 🧭 Architecture Overview
 
+<!-- @formatter:off -->
 ```mermaid
 flowchart TB
-    subgraph CLIENTS["Client Layer"]
-        Web["clients/web<br/>Next.js · Apollo GraphQL (HTTP + WS)"]
+    subgraph CLIENT["Client Layer"]
+        WEB["clients/web<br/>Next.js · Apollo GraphQL"]
     end
 
     subgraph APPS["NestJS Applications"]
-        Gateway["gateway<br/>Public GraphQL · :3001<br/>Guards · Cache · Throttle · WS"]
-        Auth["auth<br/>Redis Microservice<br/>users · refresh_tokens"]
-        Core["core<br/>Redis Microservice<br/>wallets · wordpress"]
+        GW["Gateway<br/>HTTP · GraphQL · WebSocket"]
+        AUTH["Auth<br/>Authentication · Users · Roles"]
+        CORE["Core<br/>Wallets · Notifications · WordPress"]
     end
 
-    subgraph PACKAGES["Shared Packages (@live-bid/*)"]
-        Contracts["@live-bid/contracts<br/>Zod Schemas · Enums"]
-        Services["@live-bid/services<br/>Drizzle Schema · Cache · Messages · Types"]
+    subgraph PACKAGES["Shared Packages"]
+        CONTRACTS["@live-bid/contracts<br/>Schemas · Enums · Messages"]
+        SERVICES["@live-bid/services<br/>Database · Cache · Bootstrap · Types"]
     end
 
     subgraph INFRA["Infrastructure"]
-        Redis[("Redis<br/>Transport · Cache · Pub/Sub")]
-        Postgres[("PostgreSQL<br/>Drizzle ORM")]
-        WP["WordPress<br/>GraphQL API"]
+        REDIS[("Redis<br/>Microservice Transport · Cache")]
+        POSTGRES[("PostgreSQL<br/>Drizzle ORM")]
+        WP["WordPress<br/>External GraphQL API"]
+        MAIL["Mail Transport"]
     end
 
-    Web -->|GraphQL HTTP / WS| Gateway
-    Gateway -->|ClientProxy send/emit| Redis
-    Redis <-->|Redis Transport| Auth
-    Redis <-->|Redis Transport| Core
-    Auth --> Postgres
-    Auth --> Redis
-    Core --> Postgres
-    Core --> Redis
-    Core -->|X - LiveBid - Secret| WP
-    Gateway -.-> Contracts
-    Gateway -.-> Services
-    Auth -.-> Contracts
-    Auth -.-> Services
-    Core -.-> Contracts
-    Core -.-> Services
-    Web -.-> Contracts
+    WEB -->|"GraphQL"| GW
+
+    GW -->|"Redis Client"| REDIS
+    REDIS <-->|"Redis Transport"| AUTH
+    REDIS <-->|"Redis Transport"| CORE
+
+    AUTH --> POSTGRES
+    AUTH --> REDIS
+
+    CORE --> POSTGRES
+    CORE --> REDIS
+    CORE --> WP
+    CORE --> MAIL
+
+    GW -.-> CONTRACTS
+    GW -.-> SERVICES
+    AUTH -.-> CONTRACTS
+    AUTH -.-> SERVICES
+    CORE -.-> CONTRACTS
+    CORE -.-> SERVICES
 ```
+<!-- @formatter:on -->
 
 ---
 
-## 🧩 Services
+## 🧩 Applications
 
-| Service     | Type               | Entry file            | Responsibility                                   |
-|-------------|--------------------|-----------------------|--------------------------------------------------|
-| **gateway** | HTTP + GraphQL     | `gateway/src/main.ts` | Public API, auth guards, throttling, caching, WS |
-| **auth**    | Redis microservice | `auth/src/main.ts`    | Registration, login, refresh tokens, user CRUD   |
-| **core**    | Redis microservice | `core/src/main.ts`    | Auctions, wallet, chat — **skeleton only**       |
+| Application | Type | Entry Point | Responsibility |
+|---|---|---|---|
+| **Gateway** | HTTP · GraphQL | `gateway/src/main.ts` | Public API, GraphQL resolvers, guards, caching, throttling |
+| **Auth** | Redis microservice | `auth/src/main.ts` | Authentication, user operations, roles, token management |
+| **Core** | Redis microservice | `core/src/main.ts` | Wallets, notifications, WordPress integration |
 
-### Key differences
+### Gateway
 
-- **`gateway`** — only service with an HTTP server. Owns the public GraphQL API surface. Never talks to the DB directly; delegates to services via Redis.
-- **`auth`** — no HTTP. Listens on Redis for auth-related message patterns. Owns the `users` and `refresh_tokens` tables.
-- **`core`** — no HTTP. Placeholder for the auction domain. Currently only boots up and connects to Redis; no handlers.
+The public entry point of the backend.
+
+- Runs an HTTP server using NestJS Express.
+- Exposes the GraphQL API.
+- Registers Redis clients for Auth and Core.
+- Handles API-level concerns such as authentication, authorization, caching, and request throttling.
+- Configures HTTP security using Helmet, CORS, and cookie parsing.
+
+**GraphQL resolvers:**
+
+| Resolver | Responsibility |
+|---|---|
+| `AuthResolver` | Registration, login, and authentication operations |
+| `UserResolver` | User queries and profile operations |
+| `RolesResolver` | Role-related operations |
+| `HealthResolver` | Health checks |
+| `WordpressResolver` | WordPress content queries |
+
+### Auth
+
+An internal Redis-based microservice responsible for authentication and user-related operations.
+
+- Does not expose an HTTP server or GraphQL API.
+- Handles incoming requests through NestJS message patterns.
+- Manages user and refresh-token persistence.
+- Provides user caching through Redis.
+
+**Modules:**
+
+| Module | Responsibility |
+|---|---|
+| `auth` | Registration, login, refresh-token rotation, logout |
+| `users` | User repository, user services, and user caching |
+| `roles` | Role-related operations |
+
+### Core
+
+An internal Redis-based microservice responsible for application domains outside authentication.
+
+- Does not expose an HTTP server.
+- Receives requests through Redis transport.
+- Uses Drizzle for database access.
+- Imports shared cache and mail modules.
+- Integrates with the external WordPress API.
+
+**Modules:**
+
+| Module | Responsibility |
+|---|---|
+| `wallets` | Wallet operations and persistence |
+| `notification` | Notification handling |
+| `wordpress` | WordPress API integration and content operations |
 
 ---
 
 ## 🔗 Communication
 
-Services never call each other directly. Gateway uses NestJS `ClientProxy` over **Redis transport**:
+Gateway communicates with Auth and Core through NestJS `ClientProxy` clients using Redis transport.
+
+The clients are registered in:
+
+`apps/gateway/src/graphql/graphql.module.ts`
+
+Their service identifiers are imported from:
+
+`@live-bid/services/names`
 
 ```ts
-// gateway → auth
-authClient.send(AUTH_PATTERNS.LOGIN, {userData, clientInfo})
-authClient.emit(AUTH_PATTERNS.LOGOUT, {rawRefreshTokenId})
+ClientsModule.registerAsync([
+  {
+    name: AUTH_SERVICE_NAME,
+    // Redis transport configuration
+  },
+  {
+    name: CORE_SERVICE_NAME,
+    // Redis transport configuration
+  },
+])
 ```
 
-Message patterns and service names live in `packages/services`:
+For request-response communication, use `send()`:
 
-| File                                              | Purpose                                   |
-|---------------------------------------------------|-------------------------------------------|
-| `packages/services/src/messages/auth.messages.ts` | `AUTH_PATTERNS`                           |
-| `packages/services/src/names/service.names.ts`    | `AUTH_SERVICE_NAME`, `CORE_SERVICE_NAME`  |
-| `packages/services/src/names/token.names.ts`      | `ACCESS_TOKEN_NAME`, `REFRESH_TOKEN_NAME` |
+```ts
+authClient.send(AUTH_PATTERNS.LOGIN, {
+  userData,
+  clientInfo,
+});
+```
 
-> ⚠️ **Never hardcode message patterns or service names** in `apps/*`. Import from `@live-bid/services/messages` and `@live-bid/services/names`.
+For event-based communication, use `emit()`:
+
+```ts
+authClient.emit(AUTH_PATTERNS.LOGOUT, {
+  rawRefreshTokenId,
+});
+```
+
+Message patterns and service identifiers are maintained in `packages/services`.
+
+| File | Purpose |
+|---|---|
+| `packages/services/src/messages/` | Microservice message patterns |
+| `packages/services/src/names/service.names.ts` | Service identifiers |
+| `packages/services/src/names/token.names.ts` | Authentication cookie and token names |
+
+> ⚠️ Never hardcode message patterns or service identifiers. Import them from `@live-bid/services`.
 
 ---
 
-## 🧱 Shared Code
+## 🧱 Shared Packages
 
-Both `gateway` and the microservices rely on two workspace packages:
+Backend applications use two workspace packages for shared functionality.
 
-| Package                 | Purpose                                                    |
-|-------------------------|------------------------------------------------------------|
-| **@live-bid/contracts** | Zod schemas, enums — shared with the web client            |
-| **@live-bid/services**  | DB schema, cache module, message patterns, bootstrap utils |
+| Package | Responsibility |
+|---|---|
+| `@live-bid/contracts` | Zod schemas, enums, and shared message definitions |
+| `@live-bid/services` | Database schemas, Drizzle, cache, bootstrap utilities, shared modules, messages, names, and types |
 
-### Path aliases
+### Path Aliases
 
-`tsconfig.json` exposes short imports for every app and package:
+The root TypeScript configuration provides aliases for applications and packages.
 
 ```ts
-import {AUTH_PATTERNS} from "@live-bid/services/messages";     // → packages/services/src/messages
-import {UserRoleEnum} from "@live-bid/contracts/enums";        // → packages/contracts/src/enums
-import {AccessGuard} from "@app/gateway/common";               // → apps/gateway/src/common
-import {TokenUtil} from "@app/auth/lib";                       // → apps/auth/src/lib
+import {AUTH_PATTERNS} from "@live-bid/services/messages";
+import {UserRoleEnum} from "@live-bid/contracts/enums";
+import {AccessGuard} from "@app/gateway/common";
+import {TokenUtil} from "@app/auth/lib";
 ```
 
-| Alias                 | Maps to                  |
-|-----------------------|--------------------------|
-| `@app/gateway/*`      | `apps/gateway/src/*`     |
-| `@app/auth/*`         | `apps/auth/src/*`        |
-| `@app/core/*`         | `apps/core/src/*`        |
+| Alias | Maps to |
+|---|---|
+| `@app/gateway/*` | `apps/gateway/src/*` |
+| `@app/auth/*` | `apps/auth/src/*` |
+| `@app/core/*` | `apps/core/src/*` |
 | `@live-bid/contracts` | `packages/contracts/src` |
-| `@live-bid/services`  | `packages/services/src`  |
+| `@live-bid/services` | `packages/services/src` |
 
-> ⚠️ Apps must **not** import from each other's `src` directly (`@app/auth/*` inside gateway is forbidden). Cross-app imports go through the shared `@live-bid/*` packages.
+> ⚠️ Avoid direct imports from another application's `src` directory. Shared functionality should be exposed through workspace packages.
 
 ---
 
 ## 📁 Folder Structure
 
-```
+```text
 apps/
-├── gateway/                  # Public GraphQL API
+├── gateway/
 │   └── src/
-│       ├── main.ts           # HTTP bootstrap
-│       ├── app.module.ts     # Guards, interceptors, filters applied globally
-│       ├── common/           # Decorators, guards, interceptors, pipes, filters
-│       ├── graphql/          # Apollo module + resolvers
-│       └── lib/              # Configs (env, apollo, throttle) + utils
-│
-├── auth/                     # Auth microservice
-│   └── src/
-│       ├── main.ts           # Redis microservice bootstrap
+│       ├── main.ts
 │       ├── app.module.ts
-│       ├── lib/              # Config, crypto utils
-│       └── modules/
-│           ├── auth/         # controller, service, repository, token util
-│           └── user/         # controller, service, cache, repository
+│       ├── common/
+│       │   ├── decorators/
+│       │   ├── enums/
+│       │   ├── filters/
+│       │   ├── guards/
+│       │   ├── inputs/
+│       │   ├── interceptors/
+│       │   ├── outputs/
+│       │   ├── pipes/
+│       │   └── strategies/
+│       ├── graphql/
+│       │   ├── graphql.module.ts
+│       │   └── resolvers/
+│       │       ├── auth/
+│       │       ├── core/
+│       │       └── health/
+│       ├── lib/
+│       └── types/
 │
-└── core/                     # (future) auctions, wallet, chat
+├── auth/
+│   └── src/
+│       ├── main.ts
+│       ├── app.module.ts
+│       ├── common/
+│       ├── lib/
+│       │   ├── config/
+│       │   └── utils/
+│       ├── modules/
+│       │   ├── auth/
+│       │   ├── roles/
+│       │   └── users/
+│       └── types/
+│
+└── core/
     └── src/
         ├── main.ts
-        └── app.module.ts
+        ├── app.module.ts
+        ├── common/
+        ├── lib/
+        ├── modules/
+        │   ├── notification/
+        │   ├── wallets/
+        │   └── wordpress/
+        └── types/
 ```
 
-Each app has its own `tsconfig.app.json` referenced by `nest-cli.json` (NestJS monorepo mode).
+Each application has its own `tsconfig.app.json` referenced by `nest-cli.json`, following NestJS monorepo mode.
 
 ---
 
-## 🧭 NestJS Monorepo Config
+## 🧭 NestJS Monorepo Configuration
 
-`nest-cli.json` declares three NestJS projects:
+`nest-cli.json` declares the three NestJS applications:
 
 ```json
 {
@@ -178,45 +293,52 @@ Each app has its own `tsconfig.app.json` referenced by `nest-cli.json` (NestJS m
 }
 ```
 
-Build and run individual apps:
+Build and run individual applications:
 
 ```bash
-nest build gateway           # or: npm run build:gateway
-nest start gateway --watch   # or: npm run dev:gateway
+nest build gateway
+nest start gateway --watch
+```
+
+Or use the corresponding workspace scripts:
+
+```bash
+npm run build:gateway
+npm run dev:gateway
 ```
 
 ---
 
-## 📖 Per-Service Docs
+## 📖 Per-Application Documentation
 
-| Service     | README                                          |
-|-------------|-------------------------------------------------|
-| **gateway** | [`apps/gateway/README.md`](./gateway/README.md) |
-| **auth**    | [`apps/auth/README.md`](./auth/README.md)       |
-| **core**    | [`apps/core/README.md`](./core/README.md)       |
+| Application | Documentation |
+|---|---|
+| **Gateway** | [`apps/gateway/README.md`](./gateway/README.md) |
+| **Auth** | [`apps/auth/README.md`](./auth/README.md) |
+| **Core** | [`apps/core/README.md`](./core/README.md) |
 
 ---
 
-## 🗺️ Adding a New Service
+## 🗺️ Adding a New Application
 
-If you're adding a fourth microservice (e.g. `notifications`):
+When introducing a new NestJS application:
 
-1. Create `apps/notifications/` with `src/main.ts` and `src/app.module.ts`
-2. Add an entry to `nest-cli.json` under `projects`
-3. Add path alias in root `tsconfig.json` (`@app/notifications/*`)
-4. Register the service name in `packages/services/src/names/service.names.ts`
-5. Add message patterns in `packages/services/src/messages/notifications.messages.ts`
-6. Register the client in `apps/gateway/src/graphql/graphql.module.ts`
-7. Add `dev:notifications` and `build:notifications` scripts in root `package.json`
-8. Add the service to the `concurrently` commands (`dev:microservices`, `dev:all`)
+1. Create its directory under `apps/` with `src/main.ts` and `src/app.module.ts`.
+2. Register it in `nest-cli.json`.
+3. Add its TypeScript path alias in the root `tsconfig.json`.
+4. Define its service identifier in `packages/services/src/names/`.
+5. Define message patterns in `packages/services/src/messages/` if required.
+6. Register its Redis client in the Gateway if the Gateway needs to communicate with it.
+7. Add the required build and development scripts to the root `package.json`.
+8. Update Docker Compose configurations and backend documentation.
 
 ---
 
 ## 🛡️ Conventions
 
-- **No cross-app imports** — use `@live-bid/*` packages instead
-- **No DB access from gateway** — always go through a service
-- **No HTTP in microservices** — they only speak Redis transport
-- **Message patterns in `packages/services/messages`** — never inline strings
-- **Service names in `packages/services/names`** — never inline strings
-- **Bootstrap logs** — use `thenBootstraps` / `microserviceBootstraps` from `@live-bid/services/bootstrap` for consistent colored output
+- **No direct cross-application imports** — use shared workspace packages.
+- **No direct database access from Gateway** — delegate data operations to backend microservices.
+- **Redis transport for internal microservices** — Gateway communicates with Auth and Core through Redis clients.
+- **Centralized message patterns** — import patterns from `@live-bid/services/messages`.
+- **Centralized service identifiers** — import names from `@live-bid/services/names`.
+- **Consistent bootstrap logging** — use the shared bootstrap utilities from `@live-bid/services/bootstrap`.

@@ -10,6 +10,7 @@ architectural map, not an exhaustive file listing.
 
 ## Backend Overview
 
+<!-- @formatter:off -->
 ```mermaid
 flowchart TB
   ROOT(["LIVE BID · BACKEND"])
@@ -63,6 +64,7 @@ flowchart TB
   style APPLICATIONS fill:#0f172a,stroke:#475569,color:#e2e8f0
   style SHARED fill:#0f172a,stroke:#475569,color:#e2e8f0
 ```
+<!-- @formatter:on -->
 
 ## Repository Layout
 
