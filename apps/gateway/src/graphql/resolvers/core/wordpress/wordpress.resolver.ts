@@ -253,4 +253,16 @@ export class WordpressResolver {
       )
     );
   }
+
+  @Decorators.GetWPDecorators()
+  @Query(() => String, {name: 'postComments'})
+  async comments() {
+    await firstValueFrom(
+      this.coreClient.send(
+        WORDPRESS_PATTERNS.GET_COMMENTS,
+        ''
+      )
+    );
+    return 'comments';
+  }
 }
