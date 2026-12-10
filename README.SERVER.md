@@ -11,30 +11,57 @@ architectural map, not an exhaustive file listing.
 ## Backend Overview
 
 ```mermaid
-graph TD
-    ROOT["live-bid/"]
-    ROOT --> APPS["apps/"]
-    ROOT --> PKGS["packages/"]
-    ROOT --> INFRA["infra/"]
-    ROOT --> MIGR["migrations/"]
-    ROOT --> CFG["Root configuration"]
-    APPS --> GW["gateway/"]
-    APPS --> AUTH["auth/"]
-    APPS --> CORE["core/"]
-    GW --> GQL["GraphQL API"]
-    GW --> MSG["Redis message clients"]
-    AUTH --> AUTHMOD["Authentication, users, roles"]
-    CORE --> COREMOD["Wallets, notifications, WordPress"]
-    GQL --> MSG
-    MSG --> AUTH
-    MSG --> CORE
-    AUTH --> DB["PostgreSQL"]
-    CORE --> DB
-    PKGS --> CONTRACTS["contracts/"]
-    PKGS --> SERVICES["services/"]
-    SERVICES --> DBPKG["Database, Drizzle, shared services"]
-    INFRA --> COMPOSE["Docker Compose configurations"]
-    MIGR --> SQL["SQL migrations and Drizzle metadata"]
+flowchart TB
+  ROOT(["LIVE BID · BACKEND"])
+
+  ROOT --> APPS["Applications"]
+  ROOT --> PACKAGES["Shared Packages"]
+  ROOT --> INFRA["Infrastructure"]
+  ROOT --> MIGRATIONS["Database Migrations"]
+  ROOT --> CONFIG["Root Configuration"]
+
+  subgraph APPLICATIONS["Backend Applications"]
+    direction LR
+    GW["Gateway<br/>GraphQL API"]
+    AUTH["Auth<br/>Authentication · Users · Roles"]
+    CORE["Core<br/>Wallets · Notifications · WordPress"]
+
+    GW -->|"Redis Transport"| AUTH
+    GW -->|"Redis Transport"| CORE
+  end
+
+  APPS --> APPLICATIONS
+
+  subgraph SHARED["Shared Backend Packages"]
+    direction LR
+    CONTRACTS["Contracts<br/>Schemas · Enums · Messages"]
+    SERVICES["Services<br/>Database · Drizzle · Shared Modules"]
+  end
+
+  PACKAGES --> SHARED
+
+  AUTH -->|"Database Access"| DB[("PostgreSQL")]
+  CORE -->|"Database Access"| DB
+
+  INFRA --> COMPOSE["Docker Compose<br/>Development · Host · Test"]
+  MIGRATIONS --> SQL["SQL Migrations<br/>Drizzle Metadata"]
+
+  SERVICES -.->|"Database Layer"| DB
+
+  classDef root fill:#312e81,stroke:#818cf8,color:#fff,stroke-width:2px
+  classDef app fill:#172554,stroke:#60a5fa,color:#fff
+  classDef shared fill:#164e63,stroke:#22d3ee,color:#fff
+  classDef infra fill:#3f3f46,stroke:#a1a1aa,color:#fff
+  classDef database fill:#422006,stroke:#f59e0b,color:#fff
+
+  class ROOT root
+  class GW,AUTH,CORE app
+  class CONTRACTS,SERVICES shared
+  class COMPOSE,SQL,CONFIG infra
+  class DB database
+
+  style APPLICATIONS fill:#0f172a,stroke:#475569,color:#e2e8f0
+  style SHARED fill:#0f172a,stroke:#475569,color:#e2e8f0
 ```
 
 ## Repository Layout
