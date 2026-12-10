@@ -1,16 +1,11 @@
 import {Field, InputType, Int} from "@nestjs/graphql";
+import {BasePaginationInputs} from "@app/gateway/common/inputs";
 
 @InputType()
-export class GetPosts {
-  @Field(() => Int, {nullable: true})
-  first?: number;
+export class GetPostsInput extends BasePaginationInputs {
+  @Field(() => [Int], {nullable: true})
+  categories?: number[];
 
-  @Field(() => Int, {nullable: true})
-  last?: number;
-
-  @Field(() => String, {nullable: true})
-  after?: string;
-
-  @Field(() => String, {nullable: true})
-  before?: string;
+  @Field(() => [Int], {nullable: true})
+  tags?: number[];
 }

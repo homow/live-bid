@@ -16,10 +16,4 @@ export class BasePaginationInputs {
 
   @Field(() => BaseSortByEnum, {defaultValue: BaseSortByEnum.desc, nullable: true})
   sortBy?: BaseSortByEnum;
-
-  @Field(() => [Int], {nullable: true})
-  categories?: number[];
-
-  @Field(() => [Int], {nullable: true})
-  tags?: number[];
 }

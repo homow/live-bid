@@ -203,7 +203,6 @@ export class WordpressController {
 
   @MessagePattern(WORDPRESS_PATTERNS.GET_COMMENTS)
   getComments() {
-    console.log('here');
     return this.wordpressService.getComments({});
   }
 }

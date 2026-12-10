@@ -1,4 +1,5 @@
 import {firstValueFrom} from "rxjs";
+import * as Inputs from './inputs';
 import * as Outputs from './outputs';
 import {Inject} from "@nestjs/common";
 import * as Decorators from './decorators';
@@ -8,7 +9,7 @@ import {Args, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {BasePaginationInputs} from "@app/gateway/common/inputs";
-import {GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
+import {GetPostsSchema, type GetPostsSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType} from "@live-bid/contracts/schemas";
 import {GetPostResponseServiceWP, GetPostsResponseWP, GetPostsRequestServiceWP, GetCategoriesResponseServiceWP, GetTagsResponseServiceWP} from "@live-bid/services/types";
 
 /**
@@ -184,7 +185,7 @@ export class WordpressResolver {
   posts(
     @Args(
       'input',
-      {type: () => BasePaginationInputs},
+      {type: () => Inputs.GetPostsInput},
       new ZodPipe(GetPostsSchema)
     ) pagination: GetPostsSchemaType
   ): Promise<Outputs.GetPostsOutput> {
@@ -256,7 +257,14 @@ export class WordpressResolver {
 
   @Decorators.GetWPDecorators()
   @Query(() => String, {name: 'postComments'})
-  async comments() {
+  async comments(
+    @Args(
+      'input',
+      {type: () => Inputs.GetCommentsInput},
+      new ZodPipe(GetPostCommentsWPSchema)
+    ) input: GetPostCommentsWPSchemaType
+  ) {
+    console.log(input);
     await firstValueFrom(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_COMMENTS,

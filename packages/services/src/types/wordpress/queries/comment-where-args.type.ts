@@ -1,37 +1,39 @@
+import type {NullOrData} from '../../gateway';
+
 export interface CommentWhereArgsWP {
-  authorEmail?: string | null;
-  authorIn?: string[] | null;
-  authorNotIn?: string[] | null;
-  authorUrl?: string | null;
+  authorEmail?: NullOrData<string>;
+  authorIn?: NullOrData<string[]>;
+  authorNotIn?: NullOrData<string[]>;
+  authorUrl?: NullOrData<string>;
 
-  commentIn?: string[] | null;
-  commentNotIn?: string[] | null;
-  commentType?: string | null;
-  commentTypeIn?: string[] | null;
-  commentTypeNotIn?: string | null;
+  commentIn?: NullOrData<string[]>;
+  commentNotIn?: NullOrData<string[]>;
+  commentType?: NullOrData<string>;
+  commentTypeIn?: NullOrData<string[]>;
+  commentTypeNotIn?: NullOrData<string>;
 
-  contentAuthor?: string[] | null;
-  contentAuthorIn?: string[] | null;
-  contentAuthorNotIn?: string[] | null;
-  contentId?: string | null;
-  contentIdIn?: string[] | null;
-  contentIdNotIn?: string[] | null;
-  contentName?: string | null;
-  contentParent?: number | null;
-  contentStatus?: string[] | null;
-  contentType?: string[] | null;
+  contentAuthor?: NullOrData<string[]>;
+  contentAuthorIn?: NullOrData<string[]>;
+  contentAuthorNotIn?: NullOrData<string[]>;
+  contentId?: NullOrData<string>;
+  contentIdIn?: NullOrData<string[]>;
+  contentIdNotIn?: NullOrData<string[]>;
+  contentName?: NullOrData<string>;
+  contentParent?: NullOrData<number>;
+  contentStatus?: NullOrData<string[]>;
+  contentType?: NullOrData<string[]>;
 
-  includeUnapproved?: string[] | null;
-  karma?: number | null;
+  includeUnapproved?: NullOrData<string[]>;
+  karma?: NullOrData<number>;
 
-  order?: string | null;
-  orderby?: string | null;
+  order?: NullOrData<string>;
+  orderby?: NullOrData<string>;
 
-  parent?: number | null;
-  parentIn?: string[] | null;
-  parentNotIn?: string[] | null;
+  parent?: NullOrData<number>;
+  parentIn?: NullOrData<string[]>;
+  parentNotIn?: NullOrData<string[]>;
 
-  search?: string | null;
-  statusIn?: string[] | null;
-  userId?: string | null;
+  search?: NullOrData<string>;
+  statusIn?: NullOrData<string[]>;
+  userId?: NullOrData<string>;
 }
