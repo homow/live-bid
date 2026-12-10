@@ -1,9 +1,11 @@
 import type {
   GetPostsResponseWP,
+  GetCommentsResponseWP,
   GetPostResponseServiceWP,
   GetPostsRequestServiceWP,
   GetTagsResponseServiceWP,
-  GetCategoriesResponseServiceWP, GetCommentsRequestService, GetCommentsResponseWP,
+  GetCommentsRequestService,
+  GetCategoriesResponseServiceWP,
 } from "@live-bid/services/types";
 
 import {Controller} from "@nestjs/common";
@@ -201,6 +203,17 @@ export class WordpressController {
     return this.wordpressService.getTags();
   }
 
+  /**
+   * Handles requests to retrieve WordPress post comments.
+   *
+   * Receives pagination and sorting options through the GET_COMMENTS
+   * message pattern and delegates comment retrieval to WordpressService.
+   *
+   * @param pagination - Comment retrieval and pagination options.
+   * @returns A promise resolving to the requested page of WordPress comments.
+   *
+   * @see WordpressService.getComments
+   */
   @MessagePattern(WORDPRESS_PATTERNS.GET_COMMENTS)
   getComments(
     @Payload() pagination: GetCommentsRequestService
