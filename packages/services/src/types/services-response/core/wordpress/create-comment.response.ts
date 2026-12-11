@@ -1,5 +1,4 @@
-import {CreateCommentResponseWP} from "../../../wordpress";
+export type CreateCommentResponseService = {
+  success?: boolean;
+};
 
-export type CreateCommentResponseService = NonNullable<
-  CreateCommentResponseWP['data']
->['createComment'];

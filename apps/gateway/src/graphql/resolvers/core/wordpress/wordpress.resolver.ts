@@ -22,6 +22,7 @@ import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType, GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
 import {CurrentUser, Role} from "@app/gateway/common/decorators";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
+import {CreateCommentResponseService} from "@live-bid/services/types/services-response/core/wordpress/create-comment.response";
 
 /**
  * **WordpressResolver**
@@ -336,7 +337,7 @@ export class WordpressResolver {
   @Role({
     requiredRole: UserRoleEnum.USER
   })
-  @Mutation(() => String, {name: 'createPostComment'})
+  @Mutation(() => Outputs.CreateCommentOutput, {name: 'createPostComment'})
   async comment(
     @Args(
       'input',
@@ -345,8 +346,8 @@ export class WordpressResolver {
     ) input: CreateWPCommentSchemaType,
     @Context('req') req: Request,
     @CurrentUser() user: UserAccess
-  ) {
-    const result = await firstValueFrom<unknown>(
+  ): Promise<Outputs.CreateCommentOutput> {
+    return firstValueFrom<CreateCommentResponseService>(
       this.coreClient.send(WORDPRESS_PATTERNS.CREATE_COMMENT, {
           commentOn: input.postId,
           content: input.content,
@@ -358,9 +359,5 @@ export class WordpressResolver {
         } satisfies CreateWPCommentRequestService
       )
     );
-
-    console.log(result);
-
-    return 'createPostComment';
   }
 }

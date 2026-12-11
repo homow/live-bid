@@ -360,7 +360,7 @@ export class WordpressService {
           CreateCommentResponseWP['data']
         >('CreateComment', CREATE_COMMENT, variables, headers);
 
-      return response?.createComment;
+      return {success: response?.createComment.success};
     } catch {
       throw new AppException({
         statusCode: 409,
