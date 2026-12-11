@@ -23,7 +23,8 @@ export class GetCommentsOutput {
   @Field(() => GetCommentsContentOutput)
   content: GetCommentsContentOutput;
 
-
-  @Field(() => Int, {nullable: true})
-  first_reply_id: number | null;
+  @Field(() => Int, {
+    description: 'ID of the parent comment. Returns 0 for top-level comments.',
+  })
+  parent: number;
 }

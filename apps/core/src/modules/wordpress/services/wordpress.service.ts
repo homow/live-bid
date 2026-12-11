@@ -254,11 +254,12 @@ export class WordpressService {
   }
 
   /**
-   * Retrieves a paginated list of approved top-level comments for a WordPress post.
+   * Retrieves a paginated list of approved comments for a WordPress post,
+   * including both top-level comments and their replies.
    *
    * Comments are fetched through the WordPress REST API and sorted by their
-   * creation date. Each comment includes its author information, rendered
-   * content, avatar URLs, and the ID of its first approved reply, if available.
+   * creation date. Each comment includes its parent comment ID, allowing
+   * top-level comments and replies to be identified and grouped.
    *
    * @param pagination - Comment retrieval and pagination options.
    * @param pagination.postId - WordPress post ID.
@@ -268,17 +269,22 @@ export class WordpressService {
    *
    * @returns A promise resolving to an array of WordPress comments.
    */
-  async getComments({sortBy, limit, page, postId}: GetCommentsRequestService): Promise<GetCommentsResponseWP[]> {
+  async getComments(
+    {
+      sortBy,
+      limit,
+      page,
+      postId,
+    }: GetCommentsRequestService
+  ): Promise<GetCommentsResponseWP[]> {
     const params = new URLSearchParams({
       post: String(postId),
-      parent: '0',
       status: 'approve',
       page: String(page),
       per_page: String(limit),
       orderby: 'date',
       order: String(sortBy),
-      _fields:
-        'id,post,content,date,author_name,first_reply_id',
+      _fields: 'id,post,parent,content,date,author_name',
     });
 
     const path = `wp/v2/comments?${params.toString()}`;

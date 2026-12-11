@@ -3,8 +3,8 @@ export interface GetCommentsResponseWP {
   post: number;
   author_name: string;
   date: string;
+  parent: number;
   content: {
     rendered: string;
   };
-  first_reply_id: number | null;
 }
