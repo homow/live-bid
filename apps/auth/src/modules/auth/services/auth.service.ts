@@ -194,6 +194,7 @@ export class AuthService {
         sub: user.id,
         role: user.role,
         jti: randomUUID() + Date.now(),
+        display_name: user.display_name,
       },
       userData.remember
     );
@@ -369,9 +370,10 @@ export class AuthService {
           // Generate refresh and access tokens
           const tokens = this.tokenUtil.getAccessAndRefreshTokens(
             {
+              jti: v7(),
               sub: user.id,
               role: user.role,
-              jti: v7(),
+              display_name: user.display_name,
             },
             remember_me
           );
