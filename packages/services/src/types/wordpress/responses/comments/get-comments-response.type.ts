@@ -1,3 +1,12 @@
+import type {NullOrData} from "../../../gateway";
+
+export type LiveBidCommentAuthor = {
+  livebid_user_id: string;
+  display_name: string;
+  avatar_url: NullOrData<string>;
+  role: string;
+};
+
 export interface GetCommentsResponseWP {
   id: number;
   post: number;
@@ -7,4 +16,5 @@ export interface GetCommentsResponseWP {
   content: {
     rendered: string;
   };
+  livebid_author: NullOrData<LiveBidCommentAuthor>;
 }

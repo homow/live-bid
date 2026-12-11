@@ -1,6 +1,21 @@
 import {Field, Int, ObjectType} from '@nestjs/graphql';
 
 @ObjectType()
+class LiveBidCommentAuthorOutput {
+  @Field(() => String)
+  livebid_user_id: string;
+
+  @Field(() => String)
+  display_name: string;
+
+  @Field(() => String, {nullable: true})
+  avatar_url: string | null;
+
+  @Field(() => String)
+  role: string;
+}
+
+@ObjectType()
 class GetCommentsContentOutput {
   @Field(() => String)
   rendered: string;
@@ -27,4 +42,7 @@ export class GetCommentsOutput {
     description: 'ID of the parent comment. Returns 0 for top-level comments.',
   })
   parent: number;
+
+  @Field(() => LiveBidCommentAuthorOutput, {nullable: true})
+  livebid_author: LiveBidCommentAuthorOutput | null;
 }

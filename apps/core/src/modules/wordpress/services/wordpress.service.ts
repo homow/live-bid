@@ -288,7 +288,7 @@ export class WordpressService {
       per_page: String(limit),
       orderby: 'date',
       order: String(sortBy),
-      _fields: 'id,post,parent,content,date,author_name',
+      _fields: 'id,post,parent,content,date,author_name,livebid_author',
     });
 
     const path = `wp/v2/comments?${params.toString()}`;
