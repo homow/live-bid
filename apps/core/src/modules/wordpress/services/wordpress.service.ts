@@ -10,18 +10,19 @@ import {
   GetPostResponseServiceWP,
   GetTagsResponseServiceWP,
   GetPostsRequestServiceWP,
+  CreateCommentVariablesWP,
   GetCommentsRequestService,
-  GetCategoriesResponseServiceWP, CreateWPCommentRequestService, CreateCommentInputWP, CreateCommentVariablesWP,
+  CreateWPCommentRequestService,
+  GetCategoriesResponseServiceWP,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
+import {ConfigService} from "@app/core/common/modules";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {GET_POST, GET_CATEGORIES, GET_TAGS, CREATE_COMMENT} from "../document";
 import {WordpressApiService} from "@app/core/modules/wordpress/services/wordpress-api.service";
-import {ConfigService} from "@app/core/common/modules";
-import {CreateCommentInput} from "@app/gateway/graphql/resolvers/core/wordpress/inputs";
-import {CreateCommentResponseService} from "@live-bid/services/types/services-response/core/wordpress/create-comment.response";
+import {CreateWPCommentResponseService} from "@live-bid/services/types/services-response/core/wordpress/create-comment.response";
 
 /**
  * **WordpressService**
@@ -339,7 +340,7 @@ export class WordpressService {
    *   },
    * );
    */
-  async createComment(data: CreateWPCommentRequestService): Promise<CreateCommentResponseService | undefined> {
+  async createComment(data: CreateWPCommentRequestService): Promise<CreateWPCommentResponseService | undefined> {
     const {userAgent, ip, ...others} = data;
 
     const variables: CreateCommentVariablesWP = {

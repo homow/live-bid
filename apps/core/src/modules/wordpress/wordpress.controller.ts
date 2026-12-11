@@ -5,7 +5,8 @@ import type {
   GetPostsRequestServiceWP,
   GetTagsResponseServiceWP,
   GetCommentsRequestService,
-  GetCategoriesResponseServiceWP, CreateWPCommentRequestService,
+  CreateWPCommentRequestService,
+  GetCategoriesResponseServiceWP,
 } from "@live-bid/services/types";
 
 import {Controller} from "@nestjs/common";

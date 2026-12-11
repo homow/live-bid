@@ -1,11 +1,14 @@
 import type {
-  CreateWPCommentRequestService,
-  GetCategoriesResponseServiceWP,
-  GetCommentsRequestService, GetCommentsResponseService,
-  GetPostResponseServiceWP,
-  GetPostsRequestServiceWP,
+  UserAccess,
   GetPostsResponseWP,
-  GetTagsResponseServiceWP, UserAccess,
+  GetPostsRequestServiceWP,
+  GetTagsResponseServiceWP,
+  GetPostResponseServiceWP,
+  GetCommentsRequestService,
+  GetCommentsResponseService,
+  CreateWPCommentRequestService,
+  CreateWPCommentResponseService,
+  GetCategoriesResponseServiceWP,
 } from "@live-bid/services/types";
 
 import type {Request} from 'express';
@@ -16,13 +19,12 @@ import {Inject} from "@nestjs/common";
 import * as Decorators from './decorators';
 import {ZodPipe} from "@app/gateway/common/pipes";
 import {ClientProxy} from "@nestjs/microservices";
-import {Args, Context, Mutation, Query, Resolver} from "@nestjs/graphql";
+import {UserRoleEnum} from "@live-bid/contracts/enums";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType, GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
 import {CurrentUser, Role} from "@app/gateway/common/decorators";
-import {UserRoleEnum} from "@live-bid/contracts/enums";
-import {CreateCommentResponseService} from "@live-bid/services/types/services-response/core/wordpress/create-comment.response";
+import {Args, Context, Mutation, Query, Resolver} from "@nestjs/graphql";
+import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType, GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
 
 /**
  * **WordpressResolver**
@@ -347,7 +349,7 @@ export class WordpressResolver {
     @Context('req') req: Request,
     @CurrentUser() user: UserAccess
   ): Promise<Outputs.CreateCommentOutput> {
-    return firstValueFrom<CreateCommentResponseService>(
+    return firstValueFrom<CreateWPCommentResponseService>(
       this.coreClient.send(WORDPRESS_PATTERNS.CREATE_COMMENT, {
           commentOn: input.postId,
           content: input.content,

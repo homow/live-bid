@@ -1,4 +1,4 @@
-export type CreateCommentResponseService = {
+export type CreateWPCommentResponseService = {
   success?: boolean;
 };
 
