@@ -191,3 +191,72 @@ function livebid_users_upsert(WP_REST_Request $request): WP_REST_Response|WP_Err
         'user' => $user,
     ], 200);
 }
+
+/**
+ * Exposes Live Bid author data in WordPress comment REST responses.
+ *
+ * The comment must have a `_livebid_user_id` comment meta
+ * containing the corresponding Live Bid user UUID.
+ */
+function livebid_users_register_comment_author_field(): void
+{
+    register_rest_field('comment', 'livebid_author', [
+        'get_callback' => 'livebid_users_get_comment_author',
+        'schema' => [
+            'description' => 'Live Bid author profile.',
+            'type' => ['object', 'null'],
+            'context' => ['view', 'edit'],
+            'properties' => [
+                'livebid_user_id' => [
+                    'type' => 'string',
+                ],
+                'display_name' => [
+                    'type' => 'string',
+                ],
+                'avatar_url' => [
+                    'type' => ['string', 'null'],
+                ],
+                'role' => [
+                    'type' => 'string',
+                ],
+            ],
+        ],
+    ]);
+}
+add_action('rest_api_init', 'livebid_users_register_comment_author_field');
+
+function livebid_users_get_comment_author(array $comment): ?array
+{
+    global $wpdb;
+
+    $comment_id = (int) ($comment['id'] ?? 0);
+
+    if ($comment_id <= 0) {
+        return null;
+    }
+
+    $livebid_user_id = get_comment_meta(
+        $comment_id,
+        '_livebid_user_id',
+        true
+    );
+
+    if (!is_string($livebid_user_id) || $livebid_user_id === '') {
+        return null;
+    }
+
+    $table_name = $wpdb->prefix . 'livebid_users';
+
+    $user = $wpdb->get_row(
+        $wpdb->prepare(
+            "SELECT livebid_user_id, display_name, avatar_url, role
+             FROM {$table_name}
+             WHERE livebid_user_id = %s
+             LIMIT 1",
+            $livebid_user_id
+        ),
+        ARRAY_A
+    );
+
+    return $user ?: null;
+}
