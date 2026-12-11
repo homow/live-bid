@@ -54,6 +54,7 @@ const payload: AccessTokenPayload = {
   sub: "user-1",
   role: UserRoleEnum.USER,
   jti: "jti-1",
+  display_name: 'user'
 };
 
 afterEach(() => {

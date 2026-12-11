@@ -17,7 +17,7 @@ import {ClientProxy} from "@nestjs/microservices";
 import {Args, Context, Mutation, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import {GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType, GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
+import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType, GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
 import {CurrentUser, Role} from "@app/gateway/common/decorators";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
 
@@ -336,9 +336,15 @@ export class WordpressResolver {
   })
   @Mutation(() => String, {name: 'createPostComment'})
   comment(
+    @Args(
+      'input',
+      {type: () => Inputs.CreateCommentInput},
+      new ZodPipe(CreateWPCommentSchema)
+    ) input: CreateWPCommentSchemaType,
     @Context('req') req: Request,
     @CurrentUser() user: UserAccess
   ) {
+    console.log(input);
     console.log(user);
     console.log(req.headers['user-agent']);
     return 'createPostComment';
