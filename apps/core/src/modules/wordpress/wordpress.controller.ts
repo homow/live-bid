@@ -5,7 +5,7 @@ import type {
   GetPostsRequestServiceWP,
   GetTagsResponseServiceWP,
   GetCommentsRequestService,
-  GetCategoriesResponseServiceWP,
+  GetCategoriesResponseServiceWP, CreateWPCommentRequestService,
 } from "@live-bid/services/types";
 
 import {Controller} from "@nestjs/common";
@@ -219,5 +219,12 @@ export class WordpressController {
     @Payload() pagination: GetCommentsRequestService
   ): Promise<GetCommentsResponseWP[]> {
     return this.wordpressService.getComments(pagination);
+  }
+
+  @MessagePattern(WORDPRESS_PATTERNS.CREATE_COMMENT)
+  createComment(
+    @Payload() payload: CreateWPCommentRequestService,
+  ) {
+    return this.wordpressService.createComment(payload);
   }
 }

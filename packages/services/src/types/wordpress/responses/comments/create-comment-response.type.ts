@@ -5,5 +5,5 @@ export type CreateCommentResponseWP = GraphQLResponseWP<{
   createComment: {
     success: boolean;
     comment: CommentWP | null;
-  } | null;
+  };
 }>;

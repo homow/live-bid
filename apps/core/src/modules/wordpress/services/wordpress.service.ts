@@ -1,4 +1,4 @@
-import type {
+import {
   RequirePostsWP,
   GetTagsResponseWP,
   GetPostResponseWP,
@@ -7,21 +7,21 @@ import type {
   GetCommentsResponseWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
-  CreateCommentVariablesWP,
   GetPostResponseServiceWP,
   GetTagsResponseServiceWP,
   GetPostsRequestServiceWP,
   GetCommentsRequestService,
-  GetCategoriesResponseServiceWP,
+  GetCategoriesResponseServiceWP, CreateWPCommentRequestService, CreateCommentInputWP, CreateCommentVariablesWP,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
-import {CREATE_COMMENT} from "../wordpress.document";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
-import {GET_POST, GET_CATEGORIES, GET_TAGS} from "../document";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
+import {GET_POST, GET_CATEGORIES, GET_TAGS, CREATE_COMMENT} from "../document";
 import {WordpressApiService} from "@app/core/modules/wordpress/services/wordpress-api.service";
 import {ConfigService} from "@app/core/common/modules";
+import {CreateCommentInput} from "@app/gateway/graphql/resolvers/core/wordpress/inputs";
+import {CreateCommentResponseService} from "@live-bid/services/types/services-response/core/wordpress/create-comment.response";
 
 /**
  * **WordpressService**
@@ -339,16 +339,34 @@ export class WordpressService {
    *   },
    * );
    */
-  async createComment(variables: CreateCommentVariablesWP, client?: { ip?: string; userAgent?: string }): Promise<NonNullable<CreateCommentResponseWP['data']>['createComment'] | null | undefined> {
+  async createComment(data: CreateWPCommentRequestService): Promise<CreateCommentResponseService | undefined> {
+    const {userAgent, ip, ...others} = data;
+
+    const variables: CreateCommentVariablesWP = {
+      input: {
+        ...others,
+        author: others.displayName,
+      }
+    };
+
     // Without these, WordPress would see our own IP as the author of every comment.
     const headers: Record<string, string> = {};
-    if (client?.ip) headers["X-LiveBid-Client-IP"] = client.ip;
-    if (client?.userAgent) headers["X-LiveBid-Client-User-Agent"] = client.userAgent;
+    if (ip) headers["X-LiveBid-Client-IP"] = ip;
+    if (userAgent) headers["X-LiveBid-Client-User-Agent"] = userAgent;
 
-    const data = await this.wordpressApiService.gqlRequest<CreateCommentResponseWP['data']>(
-      'CreateComment', CREATE_COMMENT, variables, headers,
-    );
+    try {
+      const response =
+        await this.wordpressApiService.gqlRequest<
+          CreateCommentResponseWP['data']
+        >('CreateComment', CREATE_COMMENT, variables, headers);
 
-    return data?.createComment;
+      return response?.createComment;
+    } catch {
+      throw new AppException({
+        statusCode: 409,
+        code: 'COMMENT_ALREADY_EXISTS',
+        message: 'You have already submitted this comment.',
+      });
+    }
   }
 }

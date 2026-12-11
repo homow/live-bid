@@ -1,12 +1,12 @@
 import type {CreateCommentInputWP} from "../../../wordpress";
 
-export type CreateCommentRequestService = Pick<CreateCommentInputWP,
+export type CreateWPCommentRequestService = Pick<CreateCommentInputWP,
   | 'role'
   | 'content'
   | 'commentOn'
   | 'displayName'
   | 'livebidUserId'
 > & {
-  ip: string;
-  userAgent: string;
+  ip?: string;
+  userAgent?: string;
 };

@@ -1,4 +1,5 @@
 import type {
+  CreateWPCommentRequestService,
   GetCategoriesResponseServiceWP,
   GetCommentsRequestService, GetCommentsResponseService,
   GetPostResponseServiceWP,
@@ -7,6 +8,7 @@ import type {
   GetTagsResponseServiceWP, UserAccess,
 } from "@live-bid/services/types";
 
+import type {Request} from 'express';
 import * as Inputs from './inputs';
 import {firstValueFrom} from "rxjs";
 import * as Outputs from './outputs';
@@ -335,7 +337,7 @@ export class WordpressResolver {
     requiredRole: UserRoleEnum.USER
   })
   @Mutation(() => String, {name: 'createPostComment'})
-  comment(
+  async comment(
     @Args(
       'input',
       {type: () => Inputs.CreateCommentInput},
@@ -344,9 +346,21 @@ export class WordpressResolver {
     @Context('req') req: Request,
     @CurrentUser() user: UserAccess
   ) {
-    console.log(input);
-    console.log(user);
-    console.log(req.headers['user-agent']);
+    const result = await firstValueFrom<unknown>(
+      this.coreClient.send(WORDPRESS_PATTERNS.CREATE_COMMENT, {
+          commentOn: input.postId,
+          content: input.content,
+          ip: req.ip,
+          userAgent: req.headers['user-agent'],
+          role: user.role,
+          livebidUserId: user.userId,
+          displayName: user.display_name,
+        } satisfies CreateWPCommentRequestService
+      )
+    );
+
+    console.log(result);
+
     return 'createPostComment';
   }
 }
