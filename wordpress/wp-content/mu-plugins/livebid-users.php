@@ -1,0 +1,173 @@
+
+<?php
+/**
+ * Plugin Name: Live Bid Users
+ * Description: Stores local profile replicas of Live Bid users for WordPress comments.
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+define('LIVEBID_USERS_DB_VERSION', '1.0.0');
+
+/**
+ * Create or upgrade the Live Bid users table.
+ */
+function livebid_users_install_table(): void
+{
+    global $wpdb;
+
+    $table_name = $wpdb->prefix . 'livebid_users';
+
+    if (get_option('livebid_users_db_version') === LIVEBID_USERS_DB_VERSION) {
+        return;
+    }
+
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+    $charset_collate = $wpdb->get_charset_collate();
+
+    $sql = "CREATE TABLE {$table_name} (
+        id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+        livebid_user_id char(36) NOT NULL,
+        display_name varchar(191) NOT NULL DEFAULT '',
+        avatar_url text DEFAULT NULL,
+        created_at datetime NOT NULL,
+        updated_at datetime NOT NULL,
+        PRIMARY KEY  (id),
+        UNIQUE KEY livebid_user_id (livebid_user_id)
+    ) {$charset_collate};";
+
+    dbDelta($sql);
+
+    update_option('livebid_users_db_version', LIVEBID_USERS_DB_VERSION, false);
+}
+
+add_action('plugins_loaded', 'livebid_users_install_table', 20);
+
+/**
+ * Register Live Bid user endpoints.
+ */
+function livebid_users_register_routes(): void
+{
+    register_rest_route('livebid/v1', '/users', [
+        'methods' => WP_REST_Server::CREATABLE,
+        'callback' => 'livebid_users_upsert',
+        'permission_callback' => 'livebid_api_request_allowed',
+        'args' => [
+            'livebid_user_id' => [
+                'required' => true,
+                'type' => 'string',
+                'validate_callback' => 'livebid_users_validate_uuid',
+            ],
+            'display_name' => [
+                'required' => true,
+                'type' => 'string',
+                'validate_callback' => static function ($value): bool {
+                    return is_string($value)
+                        && trim($value) !== ''
+                        && mb_strlen(trim($value)) <= 191;
+                },
+            ],
+            'avatar_url' => [
+                'required' => false,
+                'type' => ['string', 'null'],
+                'default' => null,
+                'sanitize_callback' => static function ($value) {
+                    return $value === null || $value === ''
+                        ? null
+                        : esc_url_raw($value);
+                },
+                'validate_callback' => static function ($value): bool {
+                    return $value === null
+                        || $value === ''
+                        || (is_string($value) && filter_var($value, FILTER_VALIDATE_URL));
+                },
+            ],
+        ],
+    ]);
+}
+
+add_action('rest_api_init', 'livebid_users_register_routes');
+
+/**
+ * Validate a UUIDv7 identifier.
+ */
+function livebid_users_validate_uuid($value): bool
+{
+    return is_string($value)
+        && preg_match(
+            '/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i',
+            $value
+        ) === 1;
+}
+
+/**
+ * Create or update a Live Bid user profile.
+ */
+function livebid_users_upsert(WP_REST_Request $request): WP_REST_Response|WP_Error
+{
+    global $wpdb;
+
+    $table_name = $wpdb->prefix . 'livebid_users';
+
+    $user_id = strtolower($request->get_param('livebid_user_id'));
+    $display_name = trim($request->get_param('display_name'));
+    $avatar_url = $request->get_param('avatar_url');
+
+    $now = current_time('mysql', true);
+
+    $sql = $wpdb->prepare(
+        "INSERT INTO {$table_name}
+            (livebid_user_id, display_name, avatar_url, created_at, updated_at)
+         VALUES (%s, %s, %s, %s, %s)
+         ON DUPLICATE KEY UPDATE
+            display_name = VALUES(display_name),
+            avatar_url = VALUES(avatar_url),
+            updated_at = IF(
+                NOT (display_name <=> VALUES(display_name))
+                OR NOT (avatar_url <=> VALUES(avatar_url)),
+                VALUES(updated_at),
+                updated_at
+            )",
+        $user_id,
+        $display_name,
+        $avatar_url,
+        $now,
+        $now
+    );
+
+    $result = $wpdb->query($sql);
+
+    if ($result === false) {
+        return new WP_Error(
+            'livebid_user_upsert_failed',
+            'Failed to save the Live Bid user.',
+            ['status' => 500]
+        );
+    }
+
+    $user = $wpdb->get_row(
+        $wpdb->prepare(
+            "SELECT livebid_user_id, display_name, avatar_url, created_at, updated_at
+             FROM {$table_name}
+             WHERE livebid_user_id = %s",
+            $user_id
+        ),
+        ARRAY_A
+    );
+
+    if (!$user) {
+        return new WP_Error(
+            'livebid_user_not_found',
+            'The Live Bid user could not be retrieved after saving.',
+            ['status' => 500]
+        );
+    }
+
+    return new WP_REST_Response([
+        'success' => true,
+        'user' => $user,
+    ], 200);
+}

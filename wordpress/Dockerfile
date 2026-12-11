@@ -18,6 +18,9 @@ RUN pear update-channels \
     && pecl install redis \
     && docker-php-ext-enable redis
 
+# Install pdo_mysql extension for database connection.
+RUN docker-php-ext-install pdo_mysql
+
 # Bake the required plugins into the image.
 # Only the uploads volume and the database are persistent, so anything
 # installed at container start would vanish on the next recreate. Installing
