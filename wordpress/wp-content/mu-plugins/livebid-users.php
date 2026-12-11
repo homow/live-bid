@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('LIVEBID_USERS_DB_VERSION', '1.0.0');
+define('LIVEBID_USERS_DB_VERSION', '1.1.0');
 
 /**
  * Create or upgrade the Live Bid users table.
@@ -31,6 +31,7 @@ function livebid_users_install_table(): void
         id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
         livebid_user_id char(36) NOT NULL,
         display_name varchar(191) NOT NULL DEFAULT '',
+        role varchar(16) NOT NULL DEFAULT 'USER',
         avatar_url text DEFAULT NULL,
         created_at datetime NOT NULL,
         updated_at datetime NOT NULL,
@@ -69,6 +70,13 @@ function livebid_users_register_routes(): void
                         && mb_strlen(trim($value)) <= 191;
                 },
             ],
+            'role' => [
+                'required' => false,
+                'type' => 'string',
+                'default' => 'USER',
+                'sanitize_callback' => 'strtoupper',
+                'validate_callback' => 'livebid_users_validate_role',
+            ],
             'avatar_url' => [
                 'required' => false,
                 'type' => ['string', 'null'],
@@ -93,6 +101,15 @@ add_action('rest_api_init', 'livebid_users_register_routes');
 /**
  * Validate a UUIDv7 identifier.
  */
+function livebid_users_validate_role($value): bool
+{
+    return is_string($value)
+        && in_array($value, ['USER', 'ADMIN', 'OWNER'], true);
+}
+
+/**
+ * Validate a UUIDv7 identifier.
+ */
 function livebid_users_validate_uuid($value): bool
 {
     return is_string($value)
@@ -113,25 +130,29 @@ function livebid_users_upsert(WP_REST_Request $request): WP_REST_Response|WP_Err
 
     $user_id = strtolower($request->get_param('livebid_user_id'));
     $display_name = trim($request->get_param('display_name'));
+    $role = strtoupper($request->get_param('role') ?: 'USER');
     $avatar_url = $request->get_param('avatar_url');
 
     $now = current_time('mysql', true);
 
     $sql = $wpdb->prepare(
         "INSERT INTO {$table_name}
-            (livebid_user_id, display_name, avatar_url, created_at, updated_at)
-         VALUES (%s, %s, %s, %s, %s)
+            (livebid_user_id, display_name, role, avatar_url, created_at, updated_at)
+         VALUES (%s, %s, %s, %s, %s, %s)
          ON DUPLICATE KEY UPDATE
-            display_name = VALUES(display_name),
-            avatar_url = VALUES(avatar_url),
             updated_at = IF(
                 NOT (display_name <=> VALUES(display_name))
+                OR NOT (role <=> VALUES(role))
                 OR NOT (avatar_url <=> VALUES(avatar_url)),
                 VALUES(updated_at),
                 updated_at
-            )",
+            ),
+            display_name = VALUES(display_name),
+            role = VALUES(role),
+            avatar_url = VALUES(avatar_url)",
         $user_id,
         $display_name,
+        $role,
         $avatar_url,
         $now,
         $now
@@ -149,7 +170,7 @@ function livebid_users_upsert(WP_REST_Request $request): WP_REST_Response|WP_Err
 
     $user = $wpdb->get_row(
         $wpdb->prepare(
-            "SELECT livebid_user_id, display_name, avatar_url, created_at, updated_at
+            "SELECT livebid_user_id, display_name, role, avatar_url, created_at, updated_at
              FROM {$table_name}
              WHERE livebid_user_id = %s",
             $user_id
