@@ -17,6 +17,7 @@ $seedDir = getenv('LIVEBID_SEED_DIR') ?: '/opt/livebid/seed';
 $postsFile = $seedDir . '/posts.xml';
 $attachmentsFile = $seedDir . '/attachments.xml';
 $uploadsSource = $seedDir . '/uploads';
+$commentsFile = $seedDir . '/comments.json';
 
 function lb_fail(string $message): void
 {
@@ -249,6 +250,87 @@ function lb_import_meta(SimpleXMLElement $item, int $postId, int $authorId): voi
     }
 }
 
+function lb_import_comments(string $file, int $postId): int
+{
+    if (!is_file($file)) {
+        lb_fail("Comments file not found: {$file}");
+    }
+
+    $raw = file_get_contents($file);
+    $data = json_decode($raw, true);
+
+    if (!is_array($data) || !isset($data['comments']) || !is_array($data['comments'])) {
+        lb_fail("Invalid comments JSON: {$file}");
+    }
+
+    if ((int) ($data['post_id'] ?? 0) !== $postId) {
+        lb_fail(
+            "Comments post_id mismatch: expected {$postId}, got " .
+            (int) ($data['post_id'] ?? 0)
+        );
+    }
+
+    $keyToId = [];
+    $imported = 0;
+
+    foreach ($data['comments'] as $c) {
+        $key = (string) ($c['key'] ?? '');
+        if ($key === '') {
+            lb_fail('Comment entry without key.');
+        }
+
+        $existing = get_comments([
+            'post_id' => $postId,
+            'number' => 1,
+            'status' => 'all',
+            'meta_query' => [
+                [
+                    'key' => '_livebid_seed_key',
+                    'value' => $key,
+                    'compare' => '=',
+                ],
+            ],
+        ]);
+
+        if (!empty($existing)) {
+            $keyToId[$key] = (int) $existing[0]->comment_ID;
+            continue;
+        }
+
+        $parentKey = (string) ($c['parent'] ?? '');
+        $parentId = 0;
+        if ($parentKey !== '') {
+            if (!isset($keyToId[$parentKey])) {
+                lb_fail("Comment {$key} references unknown parent {$parentKey}.");
+            }
+            $parentId = $keyToId[$parentKey];
+        }
+
+        $commentData = [
+            'comment_post_ID' => $postId,
+            'comment_author' => (string) ($c['author'] ?? ''),
+            'comment_author_email' => (string) ($c['email'] ?? ''),
+            'comment_content' => (string) ($c['content'] ?? ''),
+            'comment_date' => (string) ($c['date'] ?? current_time('mysql')),
+            'comment_date_gmt' => get_gmt_from_date((string) ($c['date'] ?? current_time('mysql'))),
+            'comment_approved' => 1,
+            'comment_parent' => $parentId,
+        ];
+
+        $commentId = wp_insert_comment($commentData);
+
+        if (!$commentId) {
+            lb_fail("Cannot insert comment {$key}.");
+        }
+
+        add_comment_meta($commentId, '_livebid_seed_key', $key, true);
+        $keyToId[$key] = (int) $commentId;
+        $imported++;
+    }
+
+    return $imported;
+}
+
 /* ---------------------------------------------------------
  * Validate seed files.
  * ------------------------------------------------------ */
@@ -264,8 +346,8 @@ if (count($posts['items']) !== 26) {
     lb_fail("Expected 26 seed posts, found " . count($posts['items']));
 }
 
-if (count($attachments['items']) !== 7) {
-    lb_fail("Expected 7 seed attachments, found " . count($attachments['items']));
+if (count($attachments['items']) !== 2) {
+    lb_fail("Expected 2 seed attachments, found " . count($attachments['items']));
 }
 
 $authorId = lb_author_id();
@@ -338,6 +420,9 @@ foreach ($posts['items'] as $item) {
 
     WP_CLI::log("Imported post ID {$sourceId}");
 }
+
+$commentsImported = lb_import_comments($commentsFile, 5);
+WP_CLI::log("Imported comments: {$commentsImported}");
 
 /* ---------------------------------------------------------
  * Import attachments after their parent posts.
@@ -461,7 +546,8 @@ foreach ($attachments['items'] as $item) {
 
 WP_CLI::success(
     'Seed import completed: ' .
-    count($posts['items']) . ' posts and ' .
-    count($attachments['items']) . ' attachments.'
+    count($posts['items']) . ' posts, ' .
+    count($attachments['items']) . ' attachments, ' .
+    $commentsImported . ' new comments.'
 );
 
