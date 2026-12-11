@@ -1,3 +1,4 @@
+import {UserRoleEnum} from '@app/gateway/common/enums';
 import {Field, Int, ObjectType} from '@nestjs/graphql';
 
 @ObjectType()
@@ -11,8 +12,8 @@ class LiveBidCommentAuthorOutput {
   @Field(() => String, {nullable: true})
   avatar_url: string | null;
 
-  @Field(() => String)
-  role: string;
+  @Field(() => UserRoleEnum)
+  role: UserRoleEnum;
 }
 
 @ObjectType()

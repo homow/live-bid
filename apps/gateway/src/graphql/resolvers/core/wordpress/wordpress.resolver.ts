@@ -1,11 +1,10 @@
 import type {
-  GetPostsResponseWP,
-  GetCommentsResponseWP,
-  GetPostsRequestServiceWP,
-  GetTagsResponseServiceWP,
-  GetPostResponseServiceWP,
-  GetCommentsRequestService,
   GetCategoriesResponseServiceWP,
+  GetCommentsRequestService, GetCommentsResponseService,
+  GetPostResponseServiceWP,
+  GetPostsRequestServiceWP,
+  GetPostsResponseWP,
+  GetTagsResponseServiceWP, UserAccess,
 } from "@live-bid/services/types";
 
 import * as Inputs from './inputs';
@@ -15,10 +14,12 @@ import {Inject} from "@nestjs/common";
 import * as Decorators from './decorators';
 import {ZodPipe} from "@app/gateway/common/pipes";
 import {ClientProxy} from "@nestjs/microservices";
-import {Args, Query, Resolver} from "@nestjs/graphql";
+import {Args, Context, Mutation, Query, Resolver} from "@nestjs/graphql";
 import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
-import {GetPostsSchema, type GetPostsSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType} from "@live-bid/contracts/schemas";
+import {GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType, GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
+import {CurrentUser, Role} from "@app/gateway/common/decorators";
+import {UserRoleEnum} from "@live-bid/contracts/enums";
 
 /**
  * **WordpressResolver**
@@ -322,11 +323,24 @@ export class WordpressResolver {
       new ZodPipe(GetPostCommentsWPSchema)
     ) input: GetPostCommentsWPSchemaType
   ): Promise<Outputs.GetCommentsOutput[]> {
-    return firstValueFrom<GetCommentsResponseWP[]>(
+    return firstValueFrom<GetCommentsResponseService[]>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_COMMENTS,
         input satisfies GetCommentsRequestService
       )
     );
+  }
+
+  @Role({
+    requiredRole: UserRoleEnum.USER
+  })
+  @Mutation(() => String, {name: 'createPostComment'})
+  comment(
+    @Context('req') req: Request,
+    @CurrentUser() user: UserAccess
+  ) {
+    console.log(user);
+    console.log(req.headers['user-agent']);
+    return 'createPostComment';
   }
 }

@@ -1,10 +1,11 @@
 import type {NullOrData} from "../../../gateway";
+import type {UserRoleEnum} from "@live-bid/contracts/enums";
 
 export type LiveBidCommentAuthor = {
   livebid_user_id: string;
   display_name: string;
   avatar_url: NullOrData<string>;
-  role: string;
+  role: UserRoleEnum;
 };
 
 export interface GetCommentsResponseWP {
