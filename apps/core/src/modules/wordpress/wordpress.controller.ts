@@ -43,6 +43,7 @@ import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
  * | `GET_CATEGORIES` | — | Retrieves all WordPress categories. |
  * | `GET_TAGS` | — | Retrieves all WordPress tags. |
  * | `GET_COMMENTS` | `GetCommentsRequestService` | Retrieves paginated post comments. |
+ * | `CREATE_COMMENT` | `CreateWPCommentRequestService` | Creates a comment on a WordPress post. |
  *
  * @example
  * // Incoming microservice message
@@ -222,6 +223,23 @@ export class WordpressController {
     return this.wordpressService.getComments(pagination);
   }
 
+  /**
+   * **Create a WordPress comment**
+   *
+   * Handles `CREATE_COMMENT` messages by forwarding the comment payload
+   * to `WordpressService`.
+   *
+   * @param payload - Comment data including post ID, content, author
+   *   metadata, and originating client information.
+   *
+   * @returns The created comment returned by the service.
+   *
+   * @remarks
+   * - Listens for `WORDPRESS_PATTERNS.CREATE_COMMENT`.
+   * - Delegates all WordPress communication and error handling to
+   *   `WordpressService.createComment()`.
+   * - Does not validate, transform, or persist data locally.
+   */
   @MessagePattern(WORDPRESS_PATTERNS.CREATE_COMMENT)
   createComment(
     @Payload() payload: CreateWPCommentRequestService,

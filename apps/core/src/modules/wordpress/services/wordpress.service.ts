@@ -304,19 +304,19 @@ export class WordpressService {
    * **Create a WordPress comment**
    *
    * Submits a new comment to WordPress using the `CreateComment`
-   * GraphQL operation.
+   * GraphQL operation and returns the operation result.
    *
-   * @param variables - GraphQL variables containing the comment data
-   * required by the WordPress comment mutation.
-   * @param client - Optional originating client metadata.
-   * Includes the client's IP address and User-Agent when available.
+   * @param data - Comment payload containing the target post, content,
+   * author information, and originating client metadata (`ip`,
+   * `userAgent`).
    *
-   * @returns {Promise<CreateCommentResponseWP["data"]["createComment"]>}
-   * The created comment returned by the WordPress GraphQL API.
+   * @returns {Promise<CreateWPCommentResponseService | undefined>}
+   * An object with the `success` flag returned by the WordPress
+   * GraphQL API, or `undefined` if the response is empty.
    *
    * @remarks
-   * - **Client Metadata:** forwards the originating client IP and
-   *   User-Agent through custom HTTP headers.
+   * - **Client Metadata:** the originating client IP and User-Agent are
+   *   extracted from `data` and forwarded via custom HTTP headers.
    * - **IP Forwarding:** uses `X-LiveBid-Client-IP` to preserve the
    *   original client IP instead of exposing the Core service IP as
    *   the comment author's source.
@@ -324,21 +324,26 @@ export class WordpressService {
    *   to preserve the originating client's browser information.
    * - **Optional Headers:** metadata headers are included only when
    *   their corresponding values are available.
+   * - **Author Mapping:** maps `displayName` to the WordPress `author`
+   *   field before sending.
    * - **Request Execution:** delegates GraphQL communication,
    *   timeout handling, and error mapping to
    *   `WordpressApiService.gqlRequest()`.
-   * - Returns the `createComment` property from the GraphQL response.
+   * - **Response Extraction:** returns only the `success` flag from
+   *   `createComment`.
+   * - **Error Mapping:** any failure (including duplicate comments) is
+   *   surfaced as `COMMENT_ALREADY_EXISTS` (409).
    *
    * @example
-   * const comment = await wordpressService.createComment(
-   *   {
-   *     // CreateCommentVariablesWP fields
-   *   },
-   *   {
-   *     ip: "203.0.113.10",
-   *     userAgent: "Mozilla/5.0",
-   *   },
-   * );
+   * const result = await wordpressService.createComment({
+   *   commentOn: 123,
+   *   content: "Great post!",
+   *   displayName: "Alice",
+   *   ip: "203.0.113.10",
+   *   userAgent: "Mozilla/5.0",
+   * });
+   *
+   * // result?.success
    */
   async createComment(data: CreateWPCommentRequestService): Promise<CreateWPCommentResponseService | undefined> {
     const {userAgent, ip, ...others} = data;

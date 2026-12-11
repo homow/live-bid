@@ -32,8 +32,8 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  * GraphQL resolver for WordPress content operations.
  *
  * Acts as the gateway between GraphQL clients and the Core microservice,
- * delegating WordPress-related queries through the NestJS `ClientProxy`
- * transport.
+ * delegating WordPress-related queries and mutations through the NestJS
+ * `ClientProxy` transport.
  *
  * @remarks
  * - **Transport:** Communicates with the Core microservice using
@@ -42,9 +42,13 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  *   target WordPress operation.
  * - **Response Handling:** Converts the returned RxJS Observables into
  *   Promises using `firstValueFrom()`.
- * - **Input Validation:** Validates post pagination and comment
- *   retrieval arguments using `GetPostsSchema` and
- *   `GetPostCommentsWPSchema` through `ZodPipe`.
+ * - **Input Validation:** Validates pagination, comment retrieval, and
+ *   comment creation arguments using `GetPostsSchema`,
+ *   `GetPostCommentsWPSchema`, and `CreateWPCommentSchema` through
+ *   `ZodPipe`.
+ * - **Authorization:** Queries use `GetWPDecorators()`; the
+ *   `createPostComment` mutation additionally requires
+ *   `UserRoleEnum.USER` via `@Role()`.
  * - **Separation of Concerns:** Contains no direct WordPress API
  *   communication or content-fetching logic; those responsibilities
  *   belong to the Core service.
@@ -58,6 +62,12 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  * | `postCategories` | — | Retrieves all WordPress categories. |
  * | `postTags` | — | Retrieves all WordPress tags. |
  * | `postComments` | `input: GetCommentsInput` | Retrieves paginated comments for a WordPress post. |
+ *
+ * ### Exposed mutations
+ *
+ * | Mutation | Arguments | Description |
+ * |---|---|---|
+ * | `createPostComment` | `input: CreateCommentInput` | Creates a comment on a WordPress post. Requires `USER` role. |
  *
  * @example
  * query GetPost {
@@ -112,6 +122,16 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  *       rendered
  *     }
  *     first_reply_id
+ *   }
+ * }
+ *
+ * @example
+ * mutation CreatePostComment {
+ *   createPostComment(input: {
+ *     postId: 123
+ *     content: "Great post!"
+ *   }) {
+ *     success
  *   }
  * }
  */
@@ -336,6 +356,31 @@ export class WordpressResolver {
     );
   }
 
+  /**
+   * **Create a comment on a WordPress post**
+   *
+   * Exposes the `createPostComment` GraphQL mutation, validates the input,
+   * and forwards the comment payload to the Core microservice.
+   *
+   * @param input - Validated comment data containing the target post ID
+   *   and comment content.
+   * @param req - Express request used to forward the client IP and
+   *   User-Agent.
+   * @param user - Authenticated user providing role, ID, and display name.
+   *
+   * @returns The created comment returned by the Core service.
+   *
+   * @remarks
+   * - Requires `UserRoleEnum.USER`.
+   * - Validates input using `CreateWPCommentSchema` through `ZodPipe`.
+   * - Sends the request using `WORDPRESS_PATTERNS.CREATE_COMMENT`.
+   * - Forwards client metadata (`ip`, `userAgent`) so WordPress records
+   *   the original author source instead of the Core service.
+   * - Converts the response Observable into a Promise with
+   *   `firstValueFrom()`.
+   * - Errors from validation or the microservice propagate to the GraphQL
+   *   execution layer.
+   */
   @Role({
     requiredRole: UserRoleEnum.USER
   })
