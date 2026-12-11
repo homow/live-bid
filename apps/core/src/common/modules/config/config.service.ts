@@ -33,6 +33,8 @@ export class ConfigService {
       httpUrl: this.config.get('WORDPRESS_HTTP_URL', {infer: true}),
       secret: this.config.get('WORDPRESS_API_SECRET', {infer: true}),
       graphqlUrl: this.config.get('WORDPRESS_GRAPHQL_URL', {infer: true}),
+      postsPath: this.config.get('WORDPRESS_URL_LIVEBID_POSTS_PATH', {infer: true}),
+      usersPath: this.config.get('WORDPRESS_URL_LIVEBID_USERS_PATH', {infer: true}),
     };
   }
 

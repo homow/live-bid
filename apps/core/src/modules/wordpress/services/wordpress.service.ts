@@ -21,6 +21,7 @@ import {BaseOrderByEnum} from "@live-bid/contracts/enums";
 import {GET_POST, GET_CATEGORIES, GET_TAGS} from "../document";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {WordpressApiService} from "@app/core/modules/wordpress/services/wordpress-api.service";
+import {ConfigService} from "@app/core/common/modules";
 
 /**
  * **WordpressService**
@@ -53,7 +54,10 @@ import {WordpressApiService} from "@app/core/modules/wordpress/services/wordpres
  */
 @Injectable()
 export class WordpressService {
-  constructor(private readonly wordpressApiService: WordpressApiService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly wordpressApiService: WordpressApiService,
+  ) {}
 
   /**
    * Retrieves a paginated collection of WordPress posts.
@@ -105,7 +109,7 @@ export class WordpressService {
       ...(tags && {tags})
     });
 
-    const path = `livebid/v1/posts?${params.toString()}`;
+    const path = `${this.config.wordpress.postsPath}?${params.toString()}`;
 
     const data = await this.wordpressApiService.httpRequest<
       RequirePostsWP[],

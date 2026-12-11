@@ -1,7 +1,7 @@
 import {PinoLogger} from "nestjs-pino";
+import {Injectable} from "@nestjs/common";
 import {AppException} from "@live-bid/services/lib";
 import {ConfigService} from "@app/core/common/modules";
-import {Injectable, OnModuleInit} from "@nestjs/common";
 import type {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 
 /**
@@ -27,7 +27,7 @@ import type {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleR
  * @see WordpressService
  */
 @Injectable()
-export class WordpressApiService implements OnModuleInit {
+export class WordpressApiService {
   /**
    * Creates the WordPress service and configures its logger context.
    *
@@ -47,38 +47,6 @@ export class WordpressApiService implements OnModuleInit {
     private readonly config: ConfigService
   ) {
     this.logger.setContext(WordpressApiService.name);
-  }
-
-  /**
-   * **Validate WordPress integration configuration**
-   *
-   * Executes during NestJS module initialization to ensure that
-   * the required WordPress GraphQL configuration is available.
-   *
-   * @throws {Error} When `WORDPRESS_GRAPHQL_URL` or
-   * `WORDPRESS_GRAPHQL_SECRET` is missing or empty.
-   *
-   * @remarks
-   * - Runs automatically through the NestJS `OnModuleInit` lifecycle hook.
-   * - Performs fail-fast configuration validation.
-   * - Prevents the application from starting with an incomplete
-   *   WordPress integration configuration.
-   * - Avoids sending requests to an empty or invalid endpoint.
-   *
-   * @example
-   * // Required environment variables:
-   * WORDPRESS_GRAPHQL_URL=https://example.com/graphql
-   * WORDPRESS_GRAPHQL_SECRET=your-shared-secret
-   */
-  onModuleInit(): void {
-    // Better to crash at boot than to send every request to "".
-    if (
-      !this.config.wordpress.secret ||
-      !this.config.wordpress.httpUrl ||
-      !this.config.wordpress.graphqlUrl
-    ) {
-      throw new Error("WORDPRESS_GRAPHQL_URL and WORDPRESS_HTTP_URL and WORDPRESS_API_SECRET must be set");
-    }
   }
 
   /**
@@ -376,7 +344,11 @@ export class WordpressApiService implements OnModuleInit {
       operation,
       extraHeaders,
       action: 'http',
-      path: `${this.config.wordpress.httpUrl}/${path}`,
+      path: `${this.config.wordpress.httpUrl}/${
+        path.startsWith('/')
+          ? path.slice(1, path.length)
+          : path
+      }`,
     });
 
     const headers: Partial<THeader> = {};
