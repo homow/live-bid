@@ -1,5 +1,7 @@
 import {UserRoleEnum} from '@app/gateway/common/enums';
 import {Field, Int, ObjectType} from '@nestjs/graphql';
+import {BasePageInfoOutputWP} from "@live-bid/services/common";
+import type {GetCommentsRequireWP} from "@live-bid/services/types";
 
 @ObjectType()
 class LiveBidCommentAuthorOutput {
@@ -23,7 +25,7 @@ class GetCommentsContentOutput {
 }
 
 @ObjectType()
-export class GetCommentsOutput {
+export class CommentsOutput implements GetCommentsRequireWP {
   @Field(() => Int)
   id: number;
 
@@ -46,4 +48,13 @@ export class GetCommentsOutput {
 
   @Field(() => LiveBidCommentAuthorOutput, {nullable: true})
   livebid_author: LiveBidCommentAuthorOutput | null;
+}
+
+@ObjectType()
+export class GetCommentsOutput {
+  @Field(() => [CommentsOutput])
+  comments: CommentsOutput[];
+
+  @Field(() => BasePageInfoOutputWP)
+  pageInfo: BasePageInfoOutputWP;
 }

@@ -1,4 +1,4 @@
-import type {
+import {
   RequirePostsWP,
   GetTagsResponseWP,
   GetPostResponseWP,
@@ -14,7 +14,7 @@ import type {
   GetCommentsRequestService,
   CreateWPCommentRequestService,
   GetCategoriesResponseServiceWP,
-  CreateWPCommentResponseService,
+  CreateWPCommentResponseService, GetCommentsRequireWP,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
@@ -281,7 +281,7 @@ export class WordpressService {
       page,
       postId,
     }: GetCommentsRequestService
-  ): Promise<GetCommentsResponseWP[]> {
+  ): Promise<GetCommentsResponseWP> {
     const params = new URLSearchParams({
       post: String(postId),
       status: 'approve',
@@ -295,9 +295,26 @@ export class WordpressService {
     const path = `wp/v2/comments?${params.toString()}`;
 
     const result = await this.wordpressApiService
-      .httpRequest<GetCommentsResponseWP[]>(path, 'GetComments');
+      .httpRequest<
+        GetCommentsRequireWP[],
+        {
+          'x-wp-total': number | string;
+          'x-wp-totalpages': number | string;
+        }
+      >(
+        path,
+        'GetComments',
+        {},
+        ['x-wp-total', 'x-wp-totalpages']
+      );
 
-    return result.body;
+    return {
+      comments: result.body,
+      pageInfo: {
+        total: Number(result.headers["x-wp-total"] ?? 0),
+        totalPages: Number(result.headers["x-wp-totalpages"] ?? 0)
+      }
+    };
   }
 
   /**

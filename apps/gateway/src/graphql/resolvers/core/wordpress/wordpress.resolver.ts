@@ -14,7 +14,7 @@ import type {
   GetTagsResponseServiceWP,
   GetPostResponseServiceWP,
   GetCommentsRequestService,
-  GetCommentsResponseService,
+  GetCommentsResponseWPService,
   CreateWPCommentRequestService,
   CreateWPCommentResponseService,
   GetCategoriesResponseServiceWP,
@@ -393,15 +393,15 @@ export class WordpressResolver {
    *   and microservice errors propagate to the GraphQL execution layer.
    */
   @Decorators.GetWPDecorators()
-  @Query(() => [Outputs.GetCommentsOutput], {name: 'postComments'})
+  @Query(() => Outputs.GetCommentsOutput, {name: 'postComments'})
   async comments(
     @Args(
       'input',
       {type: () => Inputs.GetCommentsInput},
       new ZodPipe(GetPostCommentsWPSchema)
     ) input: GetPostCommentsWPSchemaType
-  ): Promise<Outputs.GetCommentsOutput[]> {
-    return firstValueFrom<GetCommentsResponseService[]>(
+  ): Promise<Outputs.GetCommentsOutput> {
+    return firstValueFrom<GetCommentsResponseWPService>(
       this.coreClient.send(
         WORDPRESS_PATTERNS.GET_COMMENTS,
         input satisfies GetCommentsRequestService

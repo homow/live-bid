@@ -219,7 +219,7 @@ export class WordpressController {
   @MessagePattern(WORDPRESS_PATTERNS.GET_COMMENTS)
   getComments(
     @Payload() pagination: GetCommentsRequestService
-  ): Promise<GetCommentsResponseWP[]> {
+  ): Promise<GetCommentsResponseWP> {
     return this.wordpressService.getComments(pagination);
   }
 
