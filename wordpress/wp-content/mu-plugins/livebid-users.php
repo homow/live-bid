@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Plugin Name: Live Bid Users

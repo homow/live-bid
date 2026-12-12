@@ -457,6 +457,13 @@ foreach ($attachments['items'] as $item) {
         $guid = str_replace($oldBaseUrl, $newBaseUrl, $guid);
     }
 
+    $fileType = wp_check_filetype($absoluteFile);
+    $mimeType = (string) lb_wp_value($item, 'post_mime_type');
+
+    if ($mimeType === '' && !empty($fileType['type'])) {
+        $mimeType = $fileType['type'];
+    }
+
     $postData = [
         'post_type' => 'attachment',
         'post_status' => lb_wp_value($item, 'status'),
@@ -469,7 +476,7 @@ foreach ($attachments['items'] as $item) {
         'post_author' => $authorId,
         'post_parent' => (int) lb_wp_value($item, 'post_parent'),
         'menu_order' => (int) lb_wp_value($item, 'menu_order'),
-        'post_mime_type' => lb_wp_value($item, 'post_mime_type'),
+        'post_mime_type' => $mimeType,
         'guid' => $guid,
     ];
 
@@ -507,6 +514,21 @@ foreach ($attachments['items'] as $item) {
     }
 
     lb_import_meta($item, (int) $result, $authorId);
+
+    $metadata = wp_get_attachment_metadata((int) $result);
+
+    if (!is_array($metadata) || empty($metadata['width']) || empty($metadata['height'])) {
+        $generatedMetadata = wp_generate_attachment_metadata(
+            (int) $result,
+            $absoluteFile
+        );
+
+        if (is_wp_error($generatedMetadata) || !is_array($generatedMetadata)) {
+            lb_fail("Cannot generate attachment metadata for ID {$sourceId}.");
+        }
+
+        wp_update_attachment_metadata((int) $result, $generatedMetadata);
+    }
 
     WP_CLI::log("Imported attachment ID {$sourceId}");
 }
