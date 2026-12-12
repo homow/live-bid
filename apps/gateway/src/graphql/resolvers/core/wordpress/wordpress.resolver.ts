@@ -1,3 +1,12 @@
+import {
+  GetPostsSchema,
+  CreateWPCommentSchema,
+  GetPostCommentsWPSchema,
+  type GetPostsSchemaType,
+  type CreateWPCommentSchemaType,
+  type GetPostCommentsWPSchemaType,
+} from "@live-bid/contracts/schemas";
+
 import type {
   UserAccess,
   GetPostsResponseWP,
@@ -24,7 +33,6 @@ import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {CurrentUser, Role} from "@app/gateway/common/decorators";
 import {Args, Context, Mutation, Query, Resolver} from "@nestjs/graphql";
-import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType, GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
 
 /**
  * # WordpressResolver
