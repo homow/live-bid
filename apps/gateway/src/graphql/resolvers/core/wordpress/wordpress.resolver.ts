@@ -11,10 +11,10 @@ import type {
   GetCategoriesResponseServiceWP,
 } from "@live-bid/services/types";
 
-import type {Request} from 'express';
 import * as Inputs from './inputs';
 import {firstValueFrom} from "rxjs";
 import * as Outputs from './outputs';
+import type {Request} from 'express';
 import {Inject} from "@nestjs/common";
 import * as Decorators from './decorators';
 import {ZodPipe} from "@app/gateway/common/pipes";
@@ -27,7 +27,7 @@ import {Args, Context, Mutation, Query, Resolver} from "@nestjs/graphql";
 import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWPSchema, type GetPostCommentsWPSchemaType, GetPostsSchema, type GetPostsSchemaType} from "@live-bid/contracts/schemas";
 
 /**
- * **WordpressResolver**
+ * # WordpressResolver
  *
  * GraphQL resolver for WordPress content operations.
  *
@@ -35,25 +35,36 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  * delegating WordPress-related queries and mutations through the NestJS
  * `ClientProxy` transport.
  *
- * @remarks
- * - **Transport:** Communicates with the Core microservice using
- *   `ClientProxy.send()`.
- * - **Message Routing:** Uses `WORDPRESS_PATTERNS` to identify the
- *   target WordPress operation.
- * - **Response Handling:** Converts the returned RxJS Observables into
- *   Promises using `firstValueFrom()`.
- * - **Input Validation:** Validates pagination, comment retrieval, and
- *   comment creation arguments using `GetPostsSchema`,
- *   `GetPostCommentsWPSchema`, and `CreateWPCommentSchema` through
- *   `ZodPipe`.
- * - **Authorization:** Queries use `GetWPDecorators()`; the
- *   `createPostComment` mutation additionally requires
- *   `UserRoleEnum.USER` via `@Role()`.
- * - **Separation of Concerns:** Contains no direct WordPress API
- *   communication or content-fetching logic; those responsibilities
- *   belong to the Core service.
+ * > **Note:** This resolver intentionally contains no WordPress API logic.
+ * > All content fetching, caching, and error handling are owned by the
+ * > Core service.
  *
- * ### Exposed queries
+ * ---
+ *
+ * ## Table of Contents
+ *
+ * - [Responsibilities](#responsibilities)
+ * - [Exposed Queries](#exposed-queries)
+ * - [Exposed Mutations](#exposed-mutations)
+ * - [Examples](#examples)
+ * - [See Also](#see-also)
+ *
+ * ---
+ *
+ * ## Responsibilities
+ *
+ * | Area | Details |
+ * |---|---|
+ * | **Transport** | Communicates with the Core microservice using `ClientProxy.send()`. |
+ * | **Message Routing** | Uses `WORDPRESS_PATTERNS` to identify the target WordPress operation. |
+ * | **Response Handling** | Converts returned RxJS Observables into Promises via `firstValueFrom()`. |
+ * | **Input Validation** | Validates pagination, comment retrieval, and comment creation arguments using `GetPostsSchema`, `GetPostCommentsWPSchema`, and `CreateWPCommentSchema` through `ZodPipe`. |
+ * | **Authorization** | Queries use `GetWPDecorators()`; the `createPostComment` mutation additionally requires `UserRoleEnum.USER` via `@Role()`. |
+ * | **Separation of Concerns** | Contains no direct WordPress API communication or content-fetching logic; those responsibilities belong to the Core service. |
+ *
+ * ---
+ *
+ * ## Exposed Queries
  *
  * | Query | Arguments | Description |
  * |---|---|---|
@@ -63,13 +74,19 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  * | `postTags` | — | Retrieves all WordPress tags. |
  * | `postComments` | `input: GetCommentsInput` | Retrieves paginated comments for a WordPress post. |
  *
- * ### Exposed mutations
+ * ## Exposed Mutations
  *
  * | Mutation | Arguments | Description |
  * |---|---|---|
  * | `createPostComment` | `input: CreateCommentInput` | Creates a comment on a WordPress post. Requires `USER` role. |
  *
- * @example
+ * ---
+ *
+ * ## Examples
+ *
+ * ### Query: Get a post by slug
+ *
+ * ```graphql
  * query GetPost {
  *   post(slug: "getting-started") {
  *     id
@@ -77,8 +94,11 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  *     content
  *   }
  * }
+ * ```
  *
- * @example
+ * ### Query: Get paginated posts
+ *
+ * ```graphql
  * query GetPosts {
  *   posts(input: {
  *     page: 1
@@ -96,8 +116,11 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  *     }
  *   }
  * }
+ * ```
  *
- * @example
+ * ### Query: Get categories
+ *
+ * ```graphql
  * query GetCategories {
  *   postCategories {
  *     databaseId
@@ -106,8 +129,11 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  *     count
  *   }
  * }
+ * ```
  *
- * @example
+ * ### Query: Get post comments
+ *
+ * ```graphql
  * query GetPostComments {
  *   postComments(input: {
  *     postId: 123
@@ -124,8 +150,11 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  *     first_reply_id
  *   }
  * }
+ * ```
  *
- * @example
+ * ### Mutation: Create a post comment
+ *
+ * ```graphql
  * mutation CreatePostComment {
  *   createPostComment(input: {
  *     postId: 123
@@ -134,6 +163,22 @@ import {CreateWPCommentSchema, type CreateWPCommentSchemaType, GetPostCommentsWP
  *     success
  *   }
  * }
+ * ```
+ *
+ * ---
+ *
+ * ## See Also
+ *
+ * - Core service message handlers for `WORDPRESS_PATTERNS`
+ * - {@link GetWPDecorators} — shared query decorators
+ * - {@link ZodPipe} — schema-based input validation
+ * - {@link UserRoleEnum} — role requirements for mutations
+ *
+ * @module WordpressResolver
+ * @file WordPress GraphQL resolver
+ * @since 1.0.0
+ * @author Live Bid Platform Team
+ * @see {@link https://docs.nestjs.com/graphql/quick-start NestJS GraphQL}
  */
 @Resolver()
 export class WordpressResolver {

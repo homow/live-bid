@@ -1,4 +1,4 @@
-import {
+import type {
   RequirePostsWP,
   GetTagsResponseWP,
   GetPostResponseWP,
@@ -14,15 +14,15 @@ import {
   GetCommentsRequestService,
   CreateWPCommentRequestService,
   GetCategoriesResponseServiceWP,
+  CreateWPCommentResponseService,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
 import {ConfigService} from "@app/core/common/modules";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
+import {WordpressApiService} from "./wordpress-api.service";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {GET_POST, GET_CATEGORIES, GET_TAGS, CREATE_COMMENT} from "../document";
-import {WordpressApiService} from "@app/core/modules/wordpress/services/wordpress-api.service";
-import {CreateWPCommentResponseService} from "@live-bid/services/types/services-response/core/wordpress/create-comment.response";
 
 /**
  * **WordpressService**
