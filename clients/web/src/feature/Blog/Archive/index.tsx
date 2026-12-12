@@ -99,8 +99,8 @@ export default async function Archive({searchParams}: ArchiveProps) {
   }
 
   const {posts, pageInfo} = result.data.posts;
-  const categories = categoriesResult.data.categories;
-  const availableTags: ArchiveTag[] = tagsResult.data.tags;
+  const categories = categoriesResult.data.postCategories;
+  const availableTags: ArchiveTag[] = tagsResult.data.postTags;
 
   const formattedPosts = posts.map((post) => ({
     ...post,
