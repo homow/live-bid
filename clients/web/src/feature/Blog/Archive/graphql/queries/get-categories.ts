@@ -8,14 +8,14 @@ export interface Category {
 }
 
 export interface GetCategoriesResponse {
-  categories: Category[];
+  postCategories: Category[];
 }
 
 export const GET_CATEGORIES: TypedDocumentNode<
   GetCategoriesResponse
 > = gql`
     query GetCategories {
-        categories {
+        postCategories {
             count
             databaseId
             name

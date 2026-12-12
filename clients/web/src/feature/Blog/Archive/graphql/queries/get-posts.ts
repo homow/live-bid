@@ -16,7 +16,7 @@ export const GET_POSTS: TypedDocumentNode<
   GetPostsResponse,
   GetPostsVariables
 > = gql`
-    query GetPosts($input: BasePaginationInputs!) {
+    query GetPosts($input: GetPostsInput!) {
         posts(input: $input) {
             posts {
                 databaseId

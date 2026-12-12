@@ -8,12 +8,12 @@ export interface ArchiveTag {
 }
 
 export interface GetTagsResponse {
-  tags: ArchiveTag[];
+  postTags: ArchiveTag[];
 }
 
 export const GET_TAGS: TypedDocumentNode<GetTagsResponse> = gql`
     query GetTags {
-        tags {
+        postTags {
             databaseId
             name
             slug
