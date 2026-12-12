@@ -1,3 +1,4 @@
+import { WpComments } from "@/feature/Blog/WpComments";
 import type {Post} from "@/feature/Blog/SinglePost/types";
 import {PostAuthor, PostContent, PostHero, PostMeta, PostTags} from "./components";
 
@@ -40,6 +41,7 @@ export default function SinglePost({post}: SinglePostProps) {
       <div className="container mt-10">
         <PostTags tags={post.tags}/>
       </div>
+      <WpComments postId={post.databaseId} />
     </article>
   );
 }
