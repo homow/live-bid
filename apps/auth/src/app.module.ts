@@ -3,12 +3,12 @@ import {Module} from '@nestjs/common';
 import {LoggerModule} from "nestjs-pino";
 import {CacheModule} from "@live-bid/services/cache";
 import {NodeEnvEnum} from "@live-bid/contracts/enums";
+import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {createLoggerConfig} from "@live-bid/services/lib";
-import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {ClientsModule, Transport} from "@nestjs/microservices";
 import * as drizzleSchemas from "@live-bid/services/database/schema";
-import {ConfigModule, ConfigService} from "@app/auth/common/modules";
 import {DrizzleModule, MailModule} from "@live-bid/services/modules";
+import {ConfigModule, ConfigService} from "@app/auth/common/modules";
 
 // noinspection DuplicatedCode
 @Module({
@@ -16,12 +16,12 @@ import {DrizzleModule, MailModule} from "@live-bid/services/modules";
     // Env Config Module
     ConfigModule,
 
-    // Config Core Microservice
+    // Config for event between microservices
     ClientsModule.registerAsync({
       isGlobal: true,
       clients: [
         {
-          name: CORE_SERVICE_NAME,
+          name: EVENT_BUS_NAME,
           inject: [ConfigService],
           useFactory: (config: ConfigService) => ({
             transport: Transport.REDIS,

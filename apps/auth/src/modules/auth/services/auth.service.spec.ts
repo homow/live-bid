@@ -9,8 +9,8 @@ import {AuthMailService} from "./auth-mail.service";
 import type {User} from "@live-bid/services/database";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
 import {ConfigService} from "@app/auth/common/modules";
+import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {DrizzleService} from "@live-bid/services/modules";
-import {CORE_SERVICE_NAME, EVENT_BUS_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "@app/auth/modules/users/services";
 import {beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
@@ -131,7 +131,6 @@ async function buildService(mocks: Mocks): Promise<AuthService> {
       {provide: DrizzleService, useValue: mocks.drizzle},
       {provide: AuthMailService, useValue: mocks.authMail},
       {provide: UsersCacheService, useValue: mocks.usersCache},
-      {provide: CORE_SERVICE_NAME, useValue: mocks.coreClient},
       {provide: EVENT_BUS_NAME, useValue: mocks.coreClient},
       {provide: AuthRepository, useValue: mocks.authRepository},
       {provide: UsersRepository, useValue: mocks.usersRepository},
