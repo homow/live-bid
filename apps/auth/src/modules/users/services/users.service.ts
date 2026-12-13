@@ -9,11 +9,14 @@ import type {
   PublicProfileResponseService,
 } from "@live-bid/services/types";
 
-import {Injectable} from "@nestjs/common";
+import {Inject, Injectable} from "@nestjs/common";
+import {ClientProxy} from "@nestjs/microservices";
+import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "./users-cache.service";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import type {UpdateProfileSchemaType} from "@live-bid/contracts/schemas";
 import {AppException, handleDrizzleError, throwNotFound} from "@live-bid/services/lib";
+import {USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
 
 /**
  * **UsersService**
@@ -29,8 +32,9 @@ import {AppException, handleDrizzleError, throwNotFound} from "@live-bid/service
 @Injectable()
 export class UsersService {
   constructor(
-    protected readonly usersRepository: UsersRepository,
+    private readonly usersRepository: UsersRepository,
     private readonly usersCacheService: UsersCacheService,
+    @Inject(EVENT_BUS_NAME) private readonly eventBus: ClientProxy
   ) {}
 
   /**
@@ -158,11 +162,12 @@ export class UsersService {
       // Change data in db
       await this.usersRepository.updateProfile(userId, finalData);
 
-      // Delete user cache(fire-and-forget)
-      void this.usersCacheService.deleteUserCache(userId);
-
       // Increment users list version
-      this.usersCacheService.incrementUserListVersion();
+      // Delete user cache(fire-and-forget)
+      this.eventBus.emit(USERS_EVENTS.USER_UPDATED, {
+          userId: userId,
+        } satisfies UsersEventsPayload['users.updated']
+      );
 
       return finalData;
     } catch (e) {
