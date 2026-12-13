@@ -15,8 +15,8 @@ import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "./users-cache.service";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import type {UpdateProfileSchemaType} from "@live-bid/contracts/schemas";
-import {AppException, handleDrizzleError, throwNotFound} from "@live-bid/services/lib";
 import {USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
+import {AppException, handleDrizzleError, throwNotFound} from "@live-bid/services/lib";
 
 /**
  * **UsersService**

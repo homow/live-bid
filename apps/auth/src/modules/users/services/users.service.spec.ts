@@ -1,6 +1,7 @@
 import {UsersService} from "./users.service";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
 import type {SafeUser} from "@live-bid/services/types";
+import {USERS_EVENTS} from "@live-bid/services/events";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {appErrorOf} from "../../../../../../test/helpers/errors";
 
@@ -21,17 +22,27 @@ const safeUser: SafeUser = {
 };
 
 function setup() {
-  const usersRepository = {findOne: vi.fn(), updateProfile: vi.fn().mockResolvedValue(undefined)};
+  const usersRepository = {
+    findOne: vi.fn(),
+    updateProfile: vi.fn().mockResolvedValue(undefined),
+  };
+
   const usersCache = {
     getOrSetUserCache: vi.fn().mockResolvedValue(safeUser),
-    deleteUserCache: vi.fn().mockResolvedValue(1),
-    incrementUserListVersion: vi.fn(),
     getOrSetCacheUserList: vi.fn(),
   };
 
-  const service = new UsersService(usersRepository as never, usersCache as never);
+  const eventBus = {
+    emit: vi.fn(),
+  };
 
-  return {service, usersRepository, usersCache};
+  const service = new UsersService(
+    usersRepository as never,
+    usersCache as never,
+    eventBus as never,
+  );
+
+  return {service, usersRepository, usersCache, eventBus};
 }
 
 describe("UsersService", () => {
@@ -99,8 +110,10 @@ describe("UsersService", () => {
     it("clears the user's cache and the cached users lists", async () => {
       await ctx.service.updateProfile({userId: USER_ID, updatableData: {display_name: "New Name"}});
 
-      expect(ctx.usersCache.deleteUserCache).toHaveBeenCalledWith(USER_ID);
-      expect(ctx.usersCache.incrementUserListVersion).toHaveBeenCalledTimes(1);
+      expect(ctx.eventBus.emit).toHaveBeenCalledWith(
+        USERS_EVENTS.USER_UPDATED,
+        {userId: USER_ID},
+      );
     });
 
     it.each([
@@ -111,8 +124,7 @@ describe("UsersService", () => {
 
       expect(error).toMatchObject({statusCode: 400, code: "NO_CHANGES"});
       expect(ctx.usersRepository.updateProfile).not.toHaveBeenCalled();
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
-      expect(ctx.usersCache.incrementUserListVersion).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
 
     it("answers 409 when the username is taken, and keeps the caches", async () => {
@@ -124,8 +136,7 @@ describe("UsersService", () => {
       );
 
       expect(error).toMatchObject({statusCode: 409, code: "CONFLICT"});
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
-      expect(ctx.usersCache.incrementUserListVersion).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
 
     it("lets unknown errors through untouched", async () => {

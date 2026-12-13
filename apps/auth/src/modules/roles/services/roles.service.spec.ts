@@ -1,6 +1,7 @@
 import {RolesService} from "./roles.service";
 import {RolesPolicy} from "./roles-policy.service";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
+import {USERS_EVENTS} from "@live-bid/services/events";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {appErrorOf} from "../../../../../../test/helpers/errors";
 
@@ -31,7 +32,7 @@ function setup() {
   const logger = {setContext: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn()};
   const drizzle = {db: {transaction: vi.fn((callback: (tx: unknown) => unknown) => callback(TX))}};
   const usersRepository = {findOne: vi.fn(), updateRole: vi.fn().mockResolvedValue(undefined)};
-  const usersCache = {deleteUserCache: vi.fn().mockResolvedValue(1)};
+  const eventBus = {emit: vi.fn()};
 
   usersRepository.findOne.mockResolvedValue({id: TARGET_ID, role: UserRoleEnum.USER});
 
@@ -40,10 +41,10 @@ function setup() {
     drizzle as never,
     new RolesPolicy(logger as never),
     usersRepository as never,
-    usersCache as never,
+    eventBus as never,
   );
 
-  return {service, drizzle, usersRepository, usersCache};
+  return {service, drizzle, usersRepository, eventBus};
 }
 
 describe("RolesService.modifyRole", () => {
@@ -73,29 +74,32 @@ describe("RolesService.modifyRole", () => {
     expect(ctx.usersRepository.findOne).toHaveBeenCalledWith({lock: true, id: TARGET_ID}, true, TX);
   });
 
-  it("clears the target's cache so the new role shows up right away", async () => {
+  it("publishes USER_UPDATED so the target cache is invalidated", async () => {
     await ctx.service.modifyRole(request());
 
-    expect(ctx.usersCache.deleteUserCache).toHaveBeenCalledWith(TARGET_ID);
+    expect(ctx.eventBus.emit).toHaveBeenCalledWith(
+      USERS_EVENTS.USER_UPDATED,
+      {userId: TARGET_ID},
+    );
   });
 
-  it("clears the cache only after the transaction has committed", async () => {
+  it("publishes the event only after the transaction has committed", async () => {
     let committed = false;
-    let committedWhenCacheWasCleared: boolean | undefined;
+    let committedWhenEventWasPublished: boolean | undefined;
 
     ctx.drizzle.db.transaction.mockImplementation(async (callback: (tx: unknown) => unknown) => {
       const result = await callback(TX);
       committed = true;
       return result;
     });
-    ctx.usersCache.deleteUserCache.mockImplementation(() => {
-      committedWhenCacheWasCleared = committed;
-      return 1;
+
+    ctx.eventBus.emit.mockImplementation(() => {
+      committedWhenEventWasPublished = committed;
     });
 
     await ctx.service.modifyRole(request());
 
-    expect(committedWhenCacheWasCleared).toBe(true);
+    expect(committedWhenEventWasPublished).toBe(true);
   });
 
   describe("rules that apply before the transaction opens", () => {
@@ -108,7 +112,7 @@ describe("RolesService.modifyRole", () => {
 
       expect(error).toMatchObject({statusCode: 403, code});
       expect(ctx.drizzle.db.transaction).not.toHaveBeenCalled();
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
   });
 
@@ -120,7 +124,7 @@ describe("RolesService.modifyRole", () => {
 
       expect(error).toMatchObject({statusCode: 404, code: "NOT_FOUND"});
       expect(ctx.usersRepository.updateRole).not.toHaveBeenCalled();
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
 
     it("refuses to demote an owner, judging by the stored role and not the request", async () => {
@@ -130,7 +134,7 @@ describe("RolesService.modifyRole", () => {
 
       expect(error).toMatchObject({statusCode: 403, code: "OWNER_DEMOTION_FORBIDDEN"});
       expect(ctx.usersRepository.updateRole).not.toHaveBeenCalled();
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
 
     it("answers 409 when the user already has that role", async () => {
@@ -140,7 +144,7 @@ describe("RolesService.modifyRole", () => {
 
       expect(error).toMatchObject({statusCode: 409, code: "ROLE_ALREADY_ASSIGNED"});
       expect(ctx.usersRepository.updateRole).not.toHaveBeenCalled();
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
 
     it("leaves the cache alone when the update itself fails", async () => {
@@ -148,7 +152,7 @@ describe("RolesService.modifyRole", () => {
 
       await expect(ctx.service.modifyRole(request())).rejects.toThrow("boom");
 
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
   });
 });
