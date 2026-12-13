@@ -1,1 +1,2 @@
-export * from './auth.events';
+export * from './types';
+export * from './events';
