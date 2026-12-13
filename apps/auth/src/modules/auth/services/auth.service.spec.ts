@@ -7,7 +7,6 @@ import {AuthService} from "./auth.service";
 import {AuthRepository} from "../auth.repository";
 import {AuthMailService} from "./auth-mail.service";
 import type {User} from "@live-bid/services/database";
-import {AUTH_EVENTS} from "@live-bid/services/events";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
 import {ConfigService} from "@app/auth/common/modules";
 import {DrizzleService} from "@live-bid/services/modules";
@@ -16,6 +15,7 @@ import {UsersCacheService} from "@app/auth/modules/users/services";
 import {beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import {AppException, type AppErrorPayload} from "@live-bid/services/lib";
+import {AUTH_EVENTS, type AuthEventPayload} from "@live-bid/services/events";
 import type {LoginUserSchemaType, RegisterUserSchemaType} from "@live-bid/contracts/schemas";
 import type {AccessTokenPayload, NormalizeClientInfoType, SafeUser} from "@live-bid/services/types";
 
@@ -207,7 +207,10 @@ describe("AuthService", () => {
       await service.register(input, clientInfo);
 
       expect(mocks.coreClient.emit).toHaveBeenCalledTimes(1);
-      expect(mocks.coreClient.emit).toHaveBeenCalledWith(AUTH_EVENTS.USER_REGISTERED, safeUser.id);
+      expect(mocks.coreClient.emit).toHaveBeenCalledWith(AUTH_EVENTS.USER_REGISTERED, {
+          userId: safeUser.id
+        } satisfies AuthEventPayload['auth.user_registered'],
+      );
     });
 
     it("sends the welcome email", async () => {

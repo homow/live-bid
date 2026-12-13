@@ -19,12 +19,12 @@ import {Inject, Injectable} from "@nestjs/common";
 import {compareSecret} from "@app/auth/lib/utils";
 import {AuthRepository} from "../auth.repository";
 import {AuthMailService} from "./auth-mail.service";
-import {AUTH_EVENTS} from "@live-bid/services/events";
 import {ConfigService} from "@app/auth/common/modules";
+import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {DrizzleService} from "@live-bid/services/modules";
-import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "@app/auth/modules/users/services";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
+import {AUTH_EVENTS, type AuthEventPayload} from "@live-bid/services/events";
 import type {RegisterUserSchemaType, LoginUserSchemaType} from "@live-bid/contracts/schemas";
 import {hashSecret, hashSecretToken, AppException, handleDrizzleError, throwNotFound, AppErrorPayload} from "@live-bid/services/lib";
 
@@ -78,7 +78,7 @@ export class AuthService {
     private readonly authRepository: AuthRepository,
     private readonly usersRepository: UsersRepository,
     private readonly usersCacheService: UsersCacheService,
-    @Inject(CORE_SERVICE_NAME) private readonly coreClient: ClientProxy,
+    @Inject(EVENT_BUS_NAME) private readonly eventBus: ClientProxy,
   ) {
     this.logger.setContext(AuthService.name);
   }
@@ -110,15 +110,15 @@ export class AuthService {
         "User registered successfully",
       );
 
-      // Increment users list version
-      this.usersCacheService.incrementUserListVersion();
-
       const dashboardLink: string = this.config.client.dashboardUrl;
 
+      // Increment users list version
       // Send an event for create wallet
-      this.coreClient.emit(
+      this.eventBus.emit(
         AUTH_EVENTS.USER_REGISTERED,
-        user.id
+        {
+          userId: user.id
+        } satisfies AuthEventPayload['auth.user_registered'],
       );
 
       // Send notif for user
@@ -126,7 +126,7 @@ export class AuthService {
         "register",
         userData.email,
         dashboardLink,
-        clientInfo
+        clientInfo,
       );
 
       return user;
