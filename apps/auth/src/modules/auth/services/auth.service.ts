@@ -14,14 +14,13 @@ import {v7} from "uuid";
 import {TokenUtil} from "../utils";
 import {PinoLogger} from "nestjs-pino";
 import {randomUUID} from "node:crypto";
-import {ClientProxy} from "@nestjs/microservices";
 import {Inject, Injectable} from "@nestjs/common";
 import {compareSecret} from "@app/auth/lib/utils";
 import {AuthRepository} from "../auth.repository";
 import {AuthMailService} from "./auth-mail.service";
 import {ConfigService} from "@app/auth/common/modules";
 import {EVENT_BUS_NAME} from "@live-bid/services/names";
-import {DrizzleService} from "@live-bid/services/modules";
+import {DrizzleService, EventBus} from "@live-bid/services/modules";
 import {UsersCacheService} from "@app/auth/modules/users/services";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import {AUTH_EVENTS, type AuthEventPayload} from "@live-bid/services/events";
@@ -78,7 +77,7 @@ export class AuthService {
     private readonly authRepository: AuthRepository,
     private readonly usersRepository: UsersRepository,
     private readonly usersCacheService: UsersCacheService,
-    @Inject(EVENT_BUS_NAME) private readonly eventBus: ClientProxy,
+    @Inject(EVENT_BUS_NAME) private readonly eventBus: EventBus,
   ) {
     this.logger.setContext(AuthService.name);
   }
@@ -114,12 +113,16 @@ export class AuthService {
 
       // Increment users list version
       // Send an event for create wallet
-      this.eventBus.emit(
-        AUTH_EVENTS.USER_REGISTERED,
-        {
-          userId: user.id
-        } satisfies AuthEventPayload['auth.user_registered'],
-      );
+      try {
+        this.eventBus.publish<AuthEventPayload['auth.user_registered']>(
+          AUTH_EVENTS.USER_REGISTERED,
+          {
+            userId: user.id
+          },
+        );
+      } catch (e) {
+        console.log(e);
+      }
 
       // Send notif for user
       void this.authMail.authNotification(

@@ -10,7 +10,7 @@ import type {
 } from "@live-bid/services/types";
 
 import {Inject, Injectable} from "@nestjs/common";
-import {ClientProxy} from "@nestjs/microservices";
+import {EventBus} from "@live-bid/services/modules";
 import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "./users-cache.service";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
@@ -34,7 +34,7 @@ export class UsersService {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly usersCacheService: UsersCacheService,
-    @Inject(EVENT_BUS_NAME) private readonly eventBus: ClientProxy
+    @Inject(EVENT_BUS_NAME) private readonly eventBus: EventBus,
   ) {}
 
   /**
@@ -164,10 +164,7 @@ export class UsersService {
 
       // Increment users list version
       // Delete user cache(fire-and-forget)
-      this.eventBus.emit(USERS_EVENTS.USER_UPDATED, {
-          userId: userId,
-        } satisfies UsersEventsPayload['users.updated']
-      );
+      this.eventBus.publish <UsersEventsPayload['users.updated']>(USERS_EVENTS.USER_UPDATED, {userId});
 
       return finalData;
     } catch (e) {

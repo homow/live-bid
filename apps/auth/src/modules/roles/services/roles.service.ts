@@ -1,15 +1,12 @@
 import {PinoLogger} from "nestjs-pino";
 import {Inject, Injectable} from "@nestjs/common";
 import {RolesPolicy} from "./roles-policy.service";
-import {DrizzleService} from "@live-bid/services/modules";
-import {UsersCacheService} from "@app/auth/modules/users/services";
+import {EVENT_BUS_NAME} from "@live-bid/services/names";
+import {DrizzleService, EventBus} from "@live-bid/services/modules";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
+import {USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
 import type {ModifyRoleRequestService, ModifyRoleResponseService} from "@live-bid/services/types";
-import {AUTH_EVENTS, AuthEventPayload, USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
-import {user} from "@live-bid/services/database";
-import {EVENT_BUS_NAME} from "@live-bid/services/names";
-import {ClientProxy} from "@nestjs/microservices";
 
 /**
  * **RolesService**
@@ -49,7 +46,7 @@ export class RolesService {
     private readonly drizzle: DrizzleService,
     private readonly rolesPolicy: RolesPolicy,
     private readonly usersRepository: UsersRepository,
-    @Inject(EVENT_BUS_NAME) private readonly eventBus: ClientProxy,
+    @Inject(EVENT_BUS_NAME) private readonly eventBus: EventBus,
   ) {
     this.logger.setContext(RolesService.name);
   }
@@ -113,11 +110,9 @@ export class RolesService {
     );
 
     // Invalidate user cache
-    this.eventBus.emit(
+    this.eventBus.publish<UsersEventsPayload['users.updated']>(
       USERS_EVENTS.USER_UPDATED,
-      {
-        userId: target.id,
-      } satisfies UsersEventsPayload['users.updated'],
+      {userId: target.id}
     );
     return result;
   }
