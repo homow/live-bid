@@ -6,6 +6,8 @@ import {CacheService} from "@live-bid/services/cache";
 import type {SafeUser} from "@live-bid/services/types";
 import {throwNotFound, ONE_HOUR_MS} from "@live-bid/services/lib";
 import {FindManyUsersSchemaType} from "@live-bid/contracts/schemas";
+import {EventPattern, Payload} from "@nestjs/microservices";
+import {AUTH_EVENTS, USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
 
 /**
  * **UsersCacheService**
@@ -116,17 +118,20 @@ export class UsersCacheService {
    * - If the key does not exist, Redis silently ignores the operation
    *   (no error is thrown).
    *
-   * @param id - The ID of the user whose cache should be invalidated.
    * @returns The result of the underlying Redis `DEL` command
    *          (typically the number of keys removed: `0` or `1`).
+   * @param payload
    */
-  async deleteUserCache(id: string) {
-    const key = RedisKey.getUserProfileKey(id);
+  @EventPattern(USERS_EVENTS.USER_UPDATED)
+  async deleteUserCache(
+    @Payload() payload: UsersEventsPayload['users.updated']
+  ) {
+    const key = RedisKey.getUserProfileKey(payload.userId);
 
     try {
       return await this.cache.delete(key);
     } catch (e) {
-      this.logger.error({e: e as Error, userId: id}, "Failed to delete user cache (non-fatal)");
+      this.logger.error({e: e as Error, userId: payload.userId}, "Failed to delete user cache (non-fatal)");
     }
   }
 
@@ -185,6 +190,16 @@ export class UsersCacheService {
       });
 
     return dbResult;
+  }
+
+  @EventPattern(USERS_EVENTS.USER_UPDATED)
+  handleUserUpdated() {
+    this.incrementUserListVersion();
+  }
+
+  @EventPattern(AUTH_EVENTS.USER_REGISTERED)
+  handleUserRegistered() {
+    this.incrementUserListVersion();
   }
 
   /**
