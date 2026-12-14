@@ -3,13 +3,14 @@ import {LoggerModule} from "nestjs-pino";
 import {GraphQLModule} from "@nestjs/graphql";
 import {AppController} from './app.controller';
 import {PassportModule} from "@nestjs/passport";
-import {ApolloDriver, ApolloDriverConfig} from "@nestjs/apollo";
 import {ThrottlerModule} from "@nestjs/throttler";
 import {CacheModule} from "@live-bid/services/cache";
 import {NodeEnvEnum} from "@live-bid/contracts/enums";
 import {GraphqlExceptionFilter} from "./common/filters";
+import {EventBusModule} from "@live-bid/services/modules";
 import {createLoggerConfig} from "@live-bid/services/lib";
 import {AccessStrategy} from "@app/gateway/common/strategies";
+import {ApolloDriver, ApolloDriverConfig} from "@nestjs/apollo";
 import {APP_FILTER, APP_GUARD, APP_INTERCEPTOR} from "@nestjs/core";
 import {AppGraphQLModule} from "@app/gateway/graphql/graphql.module";
 import {ConfigModule, ConfigService} from "@app/gateway/common/modules";
@@ -56,6 +57,16 @@ import {ComplexityCustom, createGraphqlConfigs, createThrottlerConfig} from "@ap
 
     // App GraphQL Module
     AppGraphQLModule,
+
+    EventBusModule.forRootAsync({
+      inject: [ConfigService],
+      imports: [ConfigModule],
+      useFactory: (config: ConfigService) => ({
+        db: 0,
+        port: config.redis.port,
+        host: config.redis.host,
+      })
+    })
   ],
   providers: [
     AccessStrategy,

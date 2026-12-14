@@ -3,12 +3,10 @@ import {Module} from '@nestjs/common';
 import {LoggerModule} from "nestjs-pino";
 import {CacheModule} from "@live-bid/services/cache";
 import {NodeEnvEnum} from "@live-bid/contracts/enums";
-import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {createLoggerConfig} from "@live-bid/services/lib";
-import {ClientsModule, Transport} from "@nestjs/microservices";
 import * as drizzleSchemas from "@live-bid/services/database/schema";
-import {DrizzleModule, MailModule} from "@live-bid/services/modules";
 import {ConfigService, ConfigModule} from "@app/core/common/modules";
+import {DrizzleModule, EventBusModule, MailModule} from "@live-bid/services/modules";
 
 //noinspection DuplicatedCode
 @Module({
@@ -17,23 +15,14 @@ import {ConfigService, ConfigModule} from "@app/core/common/modules";
     ConfigModule,
 
     // Config for event between microservices
-    ClientsModule.registerAsync({
-      isGlobal: true,
-      clients: [
-        {
-          name: EVENT_BUS_NAME,
-          inject: [ConfigService],
-          useFactory: (config: ConfigService) => ({
-            transport: Transport.REDIS,
-            options: {
-              host: config.redis.host,
-              port: config.redis.port,
-              retryAttempts: 5,
-              retryDelay: 1000,
-            }
-          })
-        }
-      ]
+    EventBusModule.forRootAsync({
+      inject: [ConfigService],
+      imports: [ConfigModule],
+      useFactory: (config: ConfigService) => ({
+        db: 0,
+        port: config.redis.port,
+        host: config.redis.host,
+      })
     }),
 
     // Logger Config

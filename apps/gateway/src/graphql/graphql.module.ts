@@ -14,6 +14,7 @@ import {AUTH_SERVICE_NAME, CORE_SERVICE_NAME} from "@live-bid/services/names";
         useFactory: (config: ConfigService) => ({
           transport: Transport.REDIS,
           options: {
+            db: 0,
             host: config.redis.host,
             port: config.redis.port,
             retryAttempts: 5,
@@ -29,6 +30,7 @@ import {AUTH_SERVICE_NAME, CORE_SERVICE_NAME} from "@live-bid/services/names";
         useFactory: (config: ConfigService) => ({
           transport: Transport.REDIS,
           options: {
+            db: 0,
             host: config.redis.host,
             port: config.redis.port,
             retryAttempts: 5,
