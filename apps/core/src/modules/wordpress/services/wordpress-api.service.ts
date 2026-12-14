@@ -293,6 +293,7 @@ export class WordpressApiService {
    * @param getHeaders - Names of response headers to extract.
    * Defaults to an empty array.
    *
+   * @param reqBody
    * @returns {Promise<{ body: TData; headers: Partial<THeader> }>}
    * An object containing the parsed response body and the requested response headers.
    *
@@ -333,16 +334,19 @@ export class WordpressApiService {
    */
   public async httpRequest<
     TData,
-    THeader extends Record<string, unknown> = Record<string, never>
+    THeader extends Record<string, unknown> = Record<string, never>,
+    TBody extends Record<string, unknown> = Record<string, never>
   >(
     path: string,
     operation: WordpressHttpOperation,
     extraHeaders: Record<string, string> = {},
     getHeaders: string[] = [],
+    reqBody?: TBody,
   ): Promise<HttpRequestResponseService<TData, Partial<THeader>>> {
     const res = await this.handleResponse({
       operation,
       extraHeaders,
+      body: reqBody,
       action: 'http',
       path: `${this.config.wordpress.httpUrl}/${
         path.startsWith('/')

@@ -162,6 +162,13 @@ export class UsersService {
       updatableData.display_name !== user.display_name
     ) {
       finalData.display_name = updatableData.display_name;
+
+      // Update display name in WP table
+      this.eventBus.publish(USERS_EVENTS.USER_UPDATED_WP, {
+        avatar_url: null,
+        livebid_user_id: userId,
+        display_name: updatableData.display_name,
+      });
     }
 
     // Has anything to change?

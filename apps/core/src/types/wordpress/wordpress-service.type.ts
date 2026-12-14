@@ -8,7 +8,8 @@ export type WordpressGqlOperation =
 
 export type WordpressHttpOperation =
   | 'GetPosts'
-  | 'GetComments';
+  | 'GetComments'
+  | 'UpdateUserData';
 
 export interface WordpressResponse<TData> {
   data?: TData;
@@ -28,6 +29,7 @@ export type WordpressHandleResponseParams = (
 }
   ) & {
   extraHeaders?: Record<string, string>;
+  body?: Record<string, unknown>;
 };
 
 export interface HttpRequestResponseService<TData, THeader extends Record<string, unknown>> {
