@@ -1,11 +1,12 @@
 import {Module} from "@nestjs/common";
 import * as Services from "./services";
 import {UsersRepository} from "./users.repository";
-import {UsersController} from "./users.controller";
+import {UsersController, UsersEventsController} from "./controllers";
 
 @Module({
   controllers: [
-    UsersController
+    UsersController,
+    UsersEventsController
   ],
   providers: [
     UsersRepository,

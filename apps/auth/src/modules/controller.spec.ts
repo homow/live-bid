@@ -2,10 +2,10 @@ import "reflect-metadata";
 import {describe, expect, it, vi} from "vitest";
 import {PATTERN_METADATA} from "@nestjs/microservices/constants";
 
+import {UsersController} from "./users/controllers";
 import {AuthController} from "./auth/auth.controller";
-import {UsersController} from "./users/users.controller";
 import {RolesController} from "./roles/roles.controller";
-import {AUTH_PATTERNS, ROLES_MESSAGES, USERS_PATTERNS} from "@live-bid/services/messages";
+import {AUTH_PATTERNS, ROLES_PATTERNS, USERS_PATTERNS} from "@live-bid/services/messages";
 
 /**
  * The controllers are supposed to be thin: pick the right pieces out of the
@@ -101,10 +101,10 @@ describe("UsersController", () => {
   const controller = new UsersController(service as never);
 
   it("passes the user id through for both profile reads", async () => {
-    await expect(controller.getPublicProfile("u1")).resolves.toBe("public");
+    await expect(controller.getPublicProfile({user_id: 'u1'})).resolves.toBe("public");
     await expect(controller.getMyProfile("u1")).resolves.toBe("mine");
 
-    expect(service.getPublicProfile).toHaveBeenCalledWith("u1");
+    expect(service.getPublicProfile).toHaveBeenCalledWith({user_id: "u1"});
     expect(service.getMyProfile).toHaveBeenCalledWith("u1");
   });
 
@@ -145,6 +145,6 @@ describe("RolesController", () => {
 
   it("listens for the modify-role pattern", () => {
     // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(patternOf(RolesController.prototype.modifyRole)).toEqual([ROLES_MESSAGES.MODIFY_ROLE]);
+    expect(patternOf(RolesController.prototype.modifyRole)).toEqual([ROLES_PATTERNS.MODIFY_ROLE]);
   });
 });

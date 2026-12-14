@@ -1,6 +1,7 @@
 # 🎯 Live Bid
 
-یک پلتفرم مزایده آنلاین و بلادرنگ که کاربران می‌توانند در آن مزایده ایجاد کنند، در مزایده‌های فعال شرکت کنند، کیف پول خود را مدیریت کنند و پروفایل شخصی بسازند.
+یک پلتفرم مزایده آنلاین و بلادرنگ که کاربران می‌توانند در آن مزایده ایجاد کنند، در مزایده‌های فعال شرکت کنند، کیف پول خود را مدیریت کنند و پروفایل شخصی بسازند. محتوای وبلاگ نیز از
+طریق WordPress مدیریت و در پلتفرم نمایش داده می‌شود.
 
 قابلیت گفت‌وگو (Chat) برای هر مزایده نیز در برنامه توسعه نسخه‌های آینده قرار دارد.
 
@@ -131,7 +132,7 @@ Backend پروژه بر پایه معماری Microservices و با استفاد
 
 برای مشاهده مستندات کامل Backend:
 
-- [README.server.md](README.SERVER.md) — مستندات کامل Backend
+- [README.SERVER.md](README.SERVER.md) — مستندات کامل Backend
 - [apps/README.md](apps/README.md) — معرفی سرویس‌ها و ساختار آن‌ها
 
 ### 🏗️ Architecture
@@ -139,32 +140,50 @@ Backend پروژه بر پایه معماری Microservices و با استفاد
 <!-- @formatter:off -->
 ```mermaid
 flowchart TB
-   Gateway["Gateway<br/>GraphQL API"]
-   Auth["Auth<br/>Users · Tokens"]
-   Core["Core<br/>Auctions · Wallet"]
+    %% Application Services
+    subgraph APP["Application Services"]
+        direction LR
+        Gateway["Gateway<br/>GraphQL API"]
+        Auth["Auth<br/>Users · Tokens"]
+        Core["Core<br/>Auctions · Wallet"]
+    end
 
-   Gateway --> Auth
-   Gateway --> Core
+    %% External Content Platform
+    WordPress["WordPress<br/>REST API · WPGraphQL"]
 
-   Gateway --> Redis[("Redis<br/>Cache · Pub/Sub")]
-   Auth --> Redis
-   Core --> Redis
+    %% Infrastructure
+    Redis[("Redis<br/>Cache · Pub/Sub")]
+    DB[("PostgreSQL<br/>Drizzle ORM")]
 
-   Gateway --> DB[("PostgreSQL<br/>Drizzle ORM")]
-   Auth --> DB
-   Core --> DB
+    %% Service Communication
+    Gateway --> Auth
+    Gateway --> Core
+    Core --> WordPress
 
-   classDef service fill:#202B3C,stroke:#64748B,color:#E2E8F0,stroke-width:1.5px;
-   classDef gateway fill:#243B53,stroke:#60A5FA,color:#F0F9FF,stroke-width:2px;
-   classDef cache fill:#292F46,stroke:#A78BFA,color:#EDE9FE,stroke-width:1.5px;
-   classDef database fill:#263B35,stroke:#6EE7B7,color:#D1FAE5,stroke-width:1.5px;
+    %% Cache Connections
+    Gateway --> Redis
+    Auth --> Redis
+    Core --> Redis
 
-   class Gateway gateway;
-   class Auth,Core service;
-   class Redis cache;
-   class DB database;
+    %% Database Connections
+    Gateway --> DB
+    Auth --> DB
+    Core --> DB
 
-   linkStyle default stroke:#94A3B8,stroke-width:1.5px;
+    %% Styling
+    classDef gateway fill:#1E3A5F,stroke:#60A5FA,color:#EFF6FF,stroke-width:2px;
+    classDef service fill:#263449,stroke:#64748B,color:#E2E8F0,stroke-width:1.5px;
+    classDef external fill:#3B2F24,stroke:#D6A76C,color:#FEF3C7,stroke-width:1.5px;
+    classDef cache fill:#302B4A,stroke:#A78BFA,color:#EDE9FE,stroke-width:1.5px;
+    classDef database fill:#203B35,stroke:#6EE7B7,color:#D1FAE5,stroke-width:1.5px;
+
+    class Gateway gateway;
+    class Auth,Core service;
+    class WordPress external;
+    class Redis cache;
+    class DB database;
+
+    linkStyle default stroke:#94A3B8,stroke-width:1.5px;
 ```
 <!-- @formatter:on -->
 
@@ -174,19 +193,19 @@ flowchart TB
 |-----------|-------------------------------------------------------------------------|
 | `gateway` | GraphQL API عمومی، احراز هویت، Guards، Cache، Rate Limiting و WebSocket |
 | `auth`    | ثبت‌نام و ورود کاربران، مدیریت JWT، Refresh Token و Roleها               |
-| `core`    | منطق اصلی دامنه شامل مزایده‌ها و کیف پول — در حال حاضر حداقلی            |
+| `core`    | منطق دامنه، کیف پول و یکپارچه‌سازی WordPress برای محتوای وبلاگ |
 
 ### 📂 Structure
 
 ```text
 apps/
-├── gateway/        # Apollo GraphQL + guards, interceptors, WS
-├── auth/           # Auth module, users, tokens
-└── core/           # (future) auctions, wallet, chat
+├── gateway/        # Public GraphQL API, guards, interceptors, WebSockets
+├── auth/           # Authentication, users, roles, and tokens
+└── core/           # Core domain services, wallet, and WordPress integration
 
 packages/
-├── contracts/      # Shared Zod schemas, enums (client + server)
-└── services/       # DB schema, cache, messaging, internal types
+├── contracts/      # Shared Zod schemas and enums (client + server)
+└── services/       # Database schema, cache, messaging, and internal types
 ```
 
 ### 🛠️ Backend Tech Stack
@@ -251,9 +270,70 @@ npm run dev
 
 سرویس Gateway روی پورتی که در تنظیمات پروژه مشخص شده اجرا می‌شود.
 
-برای مشاهده یا تغییر تنظیمات، فایل زیر را بررسی کنید:
+### ⚙️ Config Management
 
-`apps/gateway/src/lib/configs/env.ts`
+هر سرویس Backend تنظیمات و اعتبارسنجی متغیرهای محیطی خودش را به‌صورت مستقل مدیریت می‌کند.
+
+ساختار ماژول Config در هر سه سرویس به شکل زیر است:
+
+```text
+apps/
+├── gateway/src/common/modules/config/
+│   ├── config.module.ts
+│   ├── config.service.ts
+│   ├── env.schema.ts
+│   └── index.ts
+├── auth/src/common/modules/config/
+│   ├── config.module.ts
+│   ├── config.service.ts
+│   ├── env.schema.ts
+│   └── index.ts
+└── core/src/common/modules/config/
+    ├── config.module.ts
+    ├── config.service.ts
+    ├── env.schema.ts
+    └── index.ts
+```
+
+| File | Responsibility |
+|------|----------------|
+| `config.module.ts` | ثبت و ارائه ماژول تنظیمات در سرویس |
+| `config.service.ts` | دسترسی تایپ‌سیف به مقادیر تنظیمات |
+| `env.schema.ts` | تعریف و اعتبارسنجی متغیرهای محیطی |
+| `index.ts` | خروجی‌های عمومی ماژول Config |
+
+فایل محیطی هر سرویس در مسیر خودش قرار دارد:
+
+- `apps/gateway/.env`
+- `apps/auth/.env`
+- `apps/core/.env`
+
+در کد برنامه، برای دسترسی به تنظیمات از `ConfigService` همان سرویس استفاده کنید و مستقیما به `process.env` وابسته نشوید.
+
+### 📰 Blog — WordPress Integration
+
+قابلیت وبلاگ از طریق سرویس Core و با اتصال به WordPress پیاده‌سازی شده است.
+
+مسیر ماژول:
+
+```text
+apps/core/src/modules/wordpress/
+```
+
+این یکپارچه‌سازی از هر دو رابط REST API و WPGraphQL برای دریافت محتوای WordPress استفاده می‌کند.
+
+در حال حاضر عملیات زیر از طریق GraphQL در Gateway در دسترس هستند:
+
+- دریافت فهرست نوشته‌ها
+- دریافت یک نوشته
+- دریافت دسته‌بندی‌ها
+- دریافت برچسب‌ها
+
+تنظیمات اتصال WordPress از طریق `ConfigService` سرویس Core مدیریت می‌شوند:
+
+- `WORDPRESS_HTTP_URL`
+- `WORDPRESS_GRAPHQL_URL`
+- `WORDPRESS_API_SECRET`
 
 ### 📜 Useful Scripts
 

@@ -1,4 +1,4 @@
-import HomePage from "@/featuer/Home";
+import HomePage from "@/feature/Home";
 
 export default function Home() {
   return (

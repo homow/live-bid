@@ -2,6 +2,7 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",
+    "strictPropertyInitialization": false,
     "declaration": true,
     "module": "NodeNext",
     "emitDecoratorMetadata": true,

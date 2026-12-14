@@ -1,9 +1,11 @@
 import {eq} from "drizzle-orm";
 import {randomBytes} from "node:crypto";
+import {PinoLogger} from "nestjs-pino";
 import {AuthRepository} from "./auth.repository";
 import {DrizzleService} from "@live-bid/services/modules";
 import {appErrorOf} from "../../../../../test/helpers/errors";
 import {refreshToken, user} from "@live-bid/services/database";
+import {pool, testDb} from "@live-bid/services/database/test-client";
 import {afterAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {closeDb, createUser, resetDb} from "../../../../../test/helpers/db";
 
@@ -28,7 +30,11 @@ const randomHash = () => randomBytes(32).toString("hex");
 const inOneHour = () => new Date(Date.now() + 60 * 60 * 1000);
 
 describe("AuthRepository (real Postgres)", () => {
-  const drizzle = new DrizzleService();
+  const drizzle = new DrizzleService(
+    new PinoLogger({}),
+    pool,
+    testDb
+  );
   const repo = new AuthRepository(logger as never, drizzle);
 
   /** Puts a session straight into the table, so the tests don't depend on insertRefreshToken */

@@ -1,8 +1,10 @@
 import {eq, sql} from "drizzle-orm";
+import {PinoLogger} from "nestjs-pino";
 import {user} from "@live-bid/services/database";
 import {UsersRepository} from "./users.repository";
 import {DrizzleService} from "@live-bid/services/modules";
 import {afterAll, beforeEach, describe, expect, it} from "vitest";
+import {pool, testDb} from "@live-bid/services/database/test-client";
 import {BaseSortByEnum, UserRoleEnum} from "@live-bid/contracts/enums";
 import type {FindManyUsersSchemaType} from "@live-bid/contracts/schemas";
 import {appErrorOf, pgErrorCode} from "../../../../../test/helpers/errors";
@@ -12,7 +14,11 @@ import {closeDb, createUser, resetDb} from "../../../../../test/helpers/db";
  * UsersRepository against a real Postgres (the *_test database).
  */
 describe("UsersRepository (real Postgres)", () => {
-  const drizzle = new DrizzleService();
+  const drizzle = new DrizzleService(
+    new PinoLogger({}),
+    pool,
+    testDb,
+  );
   const repo = new UsersRepository(drizzle);
 
   const loadUser = async (id: string) => {

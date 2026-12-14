@@ -1,4 +1,4 @@
-import {ConfigService} from "@nestjs/config";
+import {ConfigService} from "@app/gateway/common/modules";
 import {Controller, Get, VERSION_NEUTRAL} from "@nestjs/common";
 
 @Controller({
@@ -8,7 +8,7 @@ export class AppController {
   appName: string;
 
   constructor(private readonly config: ConfigService) {
-    this.appName = this.config.get<string>("APPLICATION_NAME") || "Live Bid";
+    this.appName = this.config.app.name;
   }
 
   @Get()

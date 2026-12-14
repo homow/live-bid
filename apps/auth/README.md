@@ -1,341 +1,318 @@
-# 🔐 `apps/auth/README.md`
+# 🔐 Auth Microservice
 
-The authentication microservice of Live Bid. Handles user registration, login, JWT/refresh-token generation, token rotation, and user caching. Communicates **only** over Redis
-transport — no HTTP, no GraphQL.
+The authentication microservice of Live Bid.
 
-> 📖 For overall backend architecture, see [`apps/README.md`](../README.md).
-> 📖 For full backend setup and environment, see [`../../README.SERVER.md`](../../README.SERVER.md).
+Handles user registration, login, token management, password recovery, user profiles, and role management.
+
+Communicates with the API Gateway through **Redis transport**. It does not expose HTTP or GraphQL endpoints.
+
+> 📖 [Backend Architecture](../README.md) · [Server Setup](../../README.SERVER.md)
 
 ---
 
 ## 🧭 Overview
 
-```
-gateway (GraphQL)
-       │  Redis transport
-       ▼
-┌──────────────────────────────────────┐
-│               auth                   │
-│                                      │
-│  AuthController  ──▶  AuthService    │
-│                          │           │
-│              ┌───────────┼──────────┐│
-│              ▼           ▼          ▼│
-│       AuthRepository  UserRepo  TokenUtil
-│       (refresh_tokens) (users)  (JWT)│
-└──────────────────────────────────────┘
-       │                      │
-       ▼                      ▼
-  PostgreSQL              Redis (cache)
-```
+<!-- @formatter:off -->
+```mermaid
+flowchart TB
+    Gateway["Gateway<br/>GraphQL"] <-->|Redis Transport| Auth
 
-- **No HTTP server** — bootstraps as `Transport.REDIS` microservice
-- **No GraphQL** — exposes handlers via `@MessagePattern`
-- **Owns two tables** — `users` and `refresh_tokens`
-- **Reads/writes user cache** — via `@live-bid/services/cache`
+    subgraph Auth["Auth Microservice"]
+        direction TB
+
+        AuthController["AuthController"]
+        AuthService["AuthService"]
+        UsersController["UsersController"]
+        UsersService["UsersService"]
+        RolesController["RolesController"]
+        RolesService["RolesService"]
+
+        AuthController --> AuthService
+        UsersController --> UsersService
+        RolesController --> RolesService
+
+        AuthService --> AuthRepository["AuthRepository"]
+        AuthService --> UsersRepository["UsersRepository"]
+        AuthService --> TokenUtil["TokenUtil"]
+        AuthService --> Cache["UsersCacheService"]
+    end
+
+    AuthRepository --> PostgreSQL[("PostgreSQL")]
+    UsersRepository --> PostgreSQL
+    Cache --> RedisCache[("Redis Cache")]
+    AuthService -.->|USER_REGISTERED event| Core["Core Microservice"]
+
+    classDef gateway fill:#334155,color:#fff,stroke:#64748b
+    classDef service fill:#581c87,color:#fff,stroke:#a855f7
+    classDef storage fill:#164e63,color:#fff,stroke:#22d3ee
+
+    class Gateway gateway
+    class AuthController,AuthService,UsersController,UsersService,RolesController,RolesService,AuthRepository,UsersRepository,TokenUtil,Cache service
+    class PostgreSQL,RedisCache,Core storage
+```
+<!-- @formatter:on -->
+
+- **Transport:** Redis microservice using NestJS `@MessagePattern`.
+- **Database:** PostgreSQL through Drizzle ORM.
+- **Cache:** Redis through `UsersCacheService`.
+- **Authentication:** JWT access tokens and opaque refresh tokens.
+- **Core integration:** Emits `USER_REGISTERED` after registration.
+- **Email:** Uses the shared `MailModule`.
+
+---
+
+## 📨 Message Patterns
+
+All controllers are transport layers. Business logic is handled by their respective services.
+
+### AuthController
+
+| Pattern | Operation |
+|---|---|
+| `AUTH_PATTERNS.REGISTER` | Register a user |
+| `AUTH_PATTERNS.LOGIN` | Authenticate and issue tokens |
+| `AUTH_PATTERNS.REFRESH` | Validate and rotate refresh tokens |
+| `AUTH_PATTERNS.LOGOUT` | Revoke a refresh token |
+| `AUTH_PATTERNS.CHANGE_PASSWORD` | Change password |
+| `AUTH_PATTERNS.FORGOT_PASSWORD` | Request password reset |
+| `AUTH_PATTERNS.RESET_PASSWORD` | Reset password |
+
+### UsersController
+
+| Pattern | Operation |
+|---|---|
+| `USERS_PATTERNS.PUBLIC_PROFILE` | Get public profile |
+| `USERS_PATTERNS.MY_PROFILE` | Get authenticated user's profile |
+| `USERS_PATTERNS.UPDATE_PROFILE` | Update profile |
+| `USERS_PATTERNS.FIND_ONE` | Find one user |
+| `USERS_PATTERNS.FIND_MANY` | Find multiple users |
+
+### RolesController
+
+| Pattern | Operation |
+|---|---|
+| `ROLES_PATTERNS.MODIFY_ROLE` | Modify a user's role |
+
+**Notes:**
+
+- All listed handlers use `@MessagePattern`.
+- `LOGOUT` is fire-and-forget.
+- Pattern constants are defined in `@live-bid/services/messages`.
+- Request and response types are defined in `@live-bid/services/types`.
 
 ---
 
 ## 📁 Structure
 
-```
+```text
 apps/auth/src/
-├── main.ts                     # Redis microservice bootstrap
-├── app.module.ts               # ConfigModule, Logger, Drizzle, Cache, AuthModule
+├── main.ts
+├── app.module.ts
+├── common/
+│   ├── constants/
+│   └── modules/
 ├── lib/
-│   ├── config/env.ts           # Loads apps/auth/.env
+│   ├── config/
 │   └── utils/
-│       ├── crypto.ts           # bcrypt hashing, SHA-256, random tokens
-│       └── index.ts
-└── modules/
-    ├── auth/
-    │   ├── auth.module.ts
-    │   ├── auth.controller.ts   # @MessagePattern handlers
-    │   ├── auth.repository.ts   # refresh_tokens queries
-    │   ├── services/auth.service.ts
-    │   └── utils/token.util.ts  # JWT + cookie options
-    └── user/
-        ├── user.module.ts
-        ├── user.controller.ts   # (empty — placeholder)
-        ├── user.repository.ts   # users queries
-        └── services/
-            ├── user.service.ts        # (empty — placeholder)
-            └── user-cache.service.ts  # Redis cache-aside
+├── modules/
+│   ├── auth/
+│   │   ├── auth.controller.ts
+│   │   ├── auth.module.ts
+│   │   ├── auth.repository.ts
+│   │   ├── services/
+│   │   │   ├── auth.service.ts
+│   │   │   └── auth-mail.service.ts
+│   │   └── utils/
+│   │       └── token.util.ts
+│   ├── roles/
+│   │   ├── roles.controller.ts
+│   │   ├── roles.module.ts
+│   │   └── services/
+│   └── users/
+│       ├── users.controller.ts
+│       ├── users.module.ts
+│       ├── users.repository.ts
+│       └── services/
+└── types/
 ```
 
 ---
 
-## 🔌 Message Handlers
-
-Every handler is registered in `AuthController` with `@MessagePattern`. Patterns come from `@live-bid/services/messages`:
-
-| Pattern (`AUTH_PATTERNS`) | Handler                  | Response                                                |
-|---------------------------|--------------------------|---------------------------------------------------------|
-| `REGISTER`                | `register()`             | `RegisterResponseService` (safe user)                   |
-| `LOGIN`                   | `login()`                | `LoginResponseService` (user + tokens + cookie options) |
-| `VALIDATE_REFRESH_TOKEN`  | `validateRefreshToken()` | `RefreshTokenPayload` (token record + user)             |
-| `REFRESH`                 | `refresh()`              | `LoginResponseService` (rotated tokens)                 |
-| `LOGOUT`                  | `logout()`               | `void` (fire-and-forget)                                |
-
-> ⚠️ `VALIDATE_REFRESH_TOKEN` has a typo (`vaildate`) in the pattern string. It's the current contract — fix in both `packages/services/src/messages/auth.messages.ts` and the
-> controller if you ever correct it.
-
----
-
-## 🔄 Auth Flows
+## 🔄 Authentication Flows
 
 ### Register
 
-```
-Gateway sends REGISTER { email, password, display_name }
-       ↓
-AuthService.register()
-       ↓
-1. bcrypt hash password (12 rounds)
-2. UserRepository.insertUser() → returns safe columns only
-3. Log success
-       ↓
-Returns safe user (no password)
-```
-
-**Notes:**
-
-- Password is hashed with `bcrypt` (12 salt rounds) — see `lib/utils/crypto.ts`
-- Duplicate email triggers `checkDrizzleError` → converted to a clean `AppException`
-- `USER_PUBLIC_COLUMNS` ensures `password` is never leaked
+1. Gateway sends `REGISTER`.
+2. `AuthService` hashes the password.
+3. `UsersRepository` inserts the user.
+4. User list cache version is incremented.
+5. `USER_REGISTERED` event is emitted to Core.
+6. Welcome email is sent asynchronously.
+7. The created user is returned.
 
 ### Login
 
-```
-Gateway sends LOGIN { userData, clientInfo }
-       ↓
-AuthService.login()
-       ↓
-1. UserRepository.findOne({email | username}, safe=false)  ← includes password
-2. compareSecret(password, user.password) via bcrypt
-3. Generate tokens via TokenUtil.getTokens():
-     - accessToken  → JWT (HS256, JWT_SECRET, JWT_EXPIRES)
-     - refreshToken → "<userId>:<64-byte-hex-random>"
-     - hashedRefreshToken → SHA-256 of full refresh token
-4. AuthRepository.insertRefreshToken()  ← stores hash + client info + remember_me
-5. UserCacheService.setCacheUserInfo(safeUser)  ← fire-and-forget (1h TTL)
-6. Return { user, accessToken, refreshToken, accessOptions, refreshOptions }
-```
+1. Find the user by email or username.
+2. Check account status and verify the password.
+3. Generate access and refresh tokens.
+4. Store the hashed refresh token in PostgreSQL.
+5. Update the user cache asynchronously.
+6. Send login notification asynchronously.
+7. Return user data, tokens, and cookie options.
 
-### Refresh (rotation)
+### Refresh Token
 
-```
-RefreshGuard in gateway → sends VALIDATE_REFRESH_TOKEN { userId, tokenHash }
-       ↓
-AuthService.validateRefresh()
-       ↓
-1. Try cache for user (UserCacheService.getCachedUserInfo)
-2. AuthRepository.findRefreshRecord(tokenHash)       ← if user cached
-   AuthRepository.findRefreshRecordWithUser(tokenHash) ← if not
-3. If token.is_revoked === true:
-     → revoke ALL user tokens (security measure)
-     → throw REFRESH_TOKEN_REVOKED with meta.clearAuthCookies = true
-4. Return { refreshRecord, user }
+Refresh validation and rotation are handled inside `AuthService.refresh()`.
 
-       ↓ (gateway then sends REFRESH)
+1. Retrieve user information from cache, or fetch it with the refresh record from PostgreSQL.
+2. Validate token existence, expiration, and revocation status.
+3. Generate new access and refresh tokens.
+4. Revoke the old token and insert the new token inside a database transaction.
+5. Return the new tokens and cookie options.
 
-AuthService.refresh()
-       ↓
-1. Generate new access + refresh tokens
-2. AuthRepository.rotateToken() — transaction:
-     - INSERT new token
-     - UPDATE old token: is_revoked = true, replace_by_token_id = new.id
-3. Return new tokens + cookie options
-```
-
-**Notes:**
-
-- Refresh tokens are **opaque** (not JWTs) — server-side revocable
-- Only the **SHA-256 hash** is stored (`token_hash` column) — the raw token never touches the DB
-- `rotateToken()` is wrapped in a **Drizzle transaction** — either both operations succeed or neither
+**Token reuse detection:** If an already-revoked token is reused, all sessions belonging to that user are revoked.
 
 ### Logout
 
-```
-Gateway sends LOGOUT { rawRefreshTokenId }  (fire-and-forget via emit)
-       ↓
-AuthService.logout()
-       ↓
-1. Hash the raw token (SHA-256)
-2. AuthRepository.revokeToken(hash) — UPDATE is_revoked = true
-       ↓
-Returns void immediately (no response sent back)
-```
+1. Receive the raw refresh token.
+2. Hash it using SHA-256.
+3. Revoke the matching database record.
+4. Return immediately without waiting for the revocation operation.
 
-**Notes:**
+The Gateway handles cookie clearing.
 
-- Called via `authClient.emit(...)`, not `send(...)` — the gateway doesn't wait
-- Cookies are cleared by the gateway **before** Auth even responds
+### Password Management
 
----
+| Operation | Behavior |
+|---|---|
+| Change password | Verifies the current password, updates the hash, and revokes all sessions |
+| Forgot password | Creates a password reset token with a 15-minute TTL and sends an email |
+| Reset password | Validates the reset token, updates the password, and revokes all sessions |
 
-## 🔑 Token Utilities
-
-### `TokenUtil` (`modules/auth/utils/token.util.ts`)
-
-| Method                             | Purpose                                                   |
-|------------------------------------|-----------------------------------------------------------|
-| `getTokens(payload, remember)`     | Generates access + refresh + hashed refresh + expiry date |
-| `generateAccessToken(payload)`     | Signs JWT with `JWT_SECRET` and `JWT_EXPIRES`             |
-| `getCookieOptions(type, remember)` | Cookie options for `access`, `refresh`, or `logout`       |
-| `getRefreshDate(remember)`         | 12h (default) or 7d (`remember: true`)                    |
-| `getAccessDate()`                  | Parses `JWT_EXPIRES` via `ms`                             |
-
-### Access token payload
-
-```ts
-{
-  sub: userId, 
-  role:  UserRoleEnum,
-  jti:  `${randomUUID()}${Date.now()}`,   // unique per token
-  display_name:  string,
-}
-```
-
-### Cookie options
-
-| Token              | `httpOnly` | `secure`  | `sameSite`                    | `maxAge`                    |
-|--------------------|------------|-----------|-------------------------------|-----------------------------|
-| **access**         | ✅         | prod only | `lax` (dev) / `strict` (prod) | `JWT_EXPIRES` (default 15m) |
-| **refresh**        | ✅         | prod only | `lax` (dev) / `strict` (prod) | 12h or 7d (`remember`)      |
-| **logout** (clear) | ✅         | prod only | same                          | —                           |
-
-> Cookie names come from `ACCESS_TOKEN_NAME` and `REFRESH_TOKEN_NAME` in `packages/services/src/names/token.names.ts`.
-
-### Crypto (`lib/utils/crypto.ts`)
-
-| Function                       | Algorithm                | Use                        |
-|--------------------------------|--------------------------|----------------------------|
-| `hashSecret(value, salt=12)`   | bcrypt                   | Password hashing           |
-| `compareSecret(value, hashed)` | bcrypt                   | Password verification      |
-| `generateRandomToken()`        | `crypto.randomBytes(64)` | Refresh token random part  |
-| `hashSecretToken(value)`       | SHA-256                  | Refresh token storage (DB) |
+Password updates and session revocation run inside a database transaction. Notification emails are sent asynchronously.
 
 ---
 
-## 🗄️ Repositories
+## 🔑 Token & Security
 
-### `UsersRepository` (`modules/user/user.repository.ts`)
+### Access and Refresh Tokens
 
-| Method                                        | Notes                                                                  |
-|-----------------------------------------------|------------------------------------------------------------------------|
-| `insertUser({password, email, display_name})` | Returns safe columns only                                              |
-| `findOne({id \| email \| username}, safe)`    | `safe: true` → `SafeUser`; `safe: false` → full `User` (with password) |
-| `buildUserQuery(where?)`                      | Base select builder (shared)                                           |
+| Token | Purpose |
+|---|---|
+| Access token | JWT used for authenticated requests |
+| Refresh token | Opaque token used to renew authentication |
 
-- `USER_PUBLIC_COLUMNS` exported for use in joins (e.g. `AuthRepository.findRefreshRecordWithUser`)
-- All queries use `groupBy(user.id)` to make joins safe with `leftJoin`
+- Access tokens are signed using JWT.
+- Refresh tokens are stored as SHA-256 hashes, never as raw values.
+- Refresh token rotation invalidates the previous token.
+- Cookie configuration is provided by `TokenUtil`.
 
-### `AuthRepository` (`modules/auth/auth.repository.ts`)
+### Crypto Utilities
 
-| Method                                 | Purpose                                                              |
-|----------------------------------------|----------------------------------------------------------------------|
-| `insertRefreshToken(data)`             | New session row                                                      |
-| `findRefreshRecord(tokenHash)`         | Token record only (fast path)                                        |
-| `findRefreshRecordWithUser(tokenHash)` | Token + joined user (cache miss path)                                |
-| `revokeAllUserTokens(userId)`          | Bulk revoke (on compromised token)                                   |
-| `rotateToken(oldId, newData)`          | **Transaction**: insert new + revoke old + set `replace_by_token_id` |
-| `revokeToken(tokenHash)`               | Single revoke (logout)                                               |
+Located in `lib/utils/crypto.ts`.
 
-- `REFRESH_TOKEN_PUBLIC_COLUMNS` exported — used for typed joins
-- Never selects or returns `client_info` outside the service layer
+| Function | Purpose |
+|---|---|
+| `hashSecret()` | Hash passwords |
+| `compareSecret()` | Verify passwords |
+| `generateRandomToken()` | Generate random token data |
+| `hashSecretToken()` | Hash refresh tokens |
 
 ---
 
-## ⚡ Caching (`UsersCacheService`)
+## 🗄️ Repositories & Cache
 
-Cache-aside pattern over Redis, via `@live-bid/services/cache`.
+### AuthRepository
 
-| Method                   | Behavior                                                                             |
-|--------------------------|--------------------------------------------------------------------------------------|
-| `setCacheUserInfo(user)` | Fire-and-forget, **1h TTL**, errors logged only                                      |
-| `getCachedUserInfo(id)`  | Returns `SafeUser \| null`                                                           |
-| `getOrSetUserCache(id)`  | Cache-aside: Redis → miss → DB → cache → return; throws `NotFound` if DB also misses |
+Responsible for refresh-token persistence and password updates.
 
-Key structure:
+| Method | Purpose |
+|---|---|
+| `insertRefreshToken()` | Store a new refresh-token record |
+| `findRefreshRecord()` | Find a token by hash |
+| `findRefreshRecordWithUser()` | Find a token with its associated user |
+| `rotateToken()` | Revoke old token and insert replacement |
+| `revokeToken()` | Revoke a single token |
+| `revokeAllUserTokens()` | Revoke all sessions for a user |
+| `changePassword()` | Update password hash |
 
-```
-user:profile:<userId>
-```
+### UsersRepository
 
-- Built with `RedisKey.build('user', ...RedisKey.getUserProfileKey(id))`
-- **Cache failures never throw** — the auth flow degrades gracefully to DB
+Handles user database operations, including insertion and lookup.
+
+### UsersCacheService
+
+Provides cached user information for authentication flows.
+
+- Used during refresh-token validation.
+- Supports cache lookup and cache population.
+- User list cache version is incremented after registration.
 
 ---
 
 ## 🧱 Module Wiring
 
-### `AuthModule`
+### AppModule
 
-```ts
-imports: [UserModule, JwtModule.register({})]
-controllers: [AuthController]
-providers: [AuthRepository, TokenUtil, AuthService]
+Registers shared infrastructure:
+
+- `ConfigModule`
+- `ClientsModule` — Redis connection to Core
+- `LoggerModule`
+- `DrizzleModule`
+- `MailModule`
+- `CacheModule`
+
+And application modules:
+
+- `AuthModule`
+- `UsersModule`
+- `RolesModule`
+
+### Module Dependencies
+
+<!-- @formatter:off -->
+```mermaid
+flowchart TD
+    AppModule --> AuthModule
+    AppModule --> UsersModule
+    AppModule --> RolesModule
+
+    AuthModule --> UsersModule
+    RolesModule --> UsersModule
 ```
+<!-- @formatter:on -->
 
-- `JwtModule.register({})` — options are passed **per call** in `TokenUtil` (from `ConfigService`)
-- Depends on `UsersModule`, which exports `UsersRepository`, `UsersService`, `UsersCacheService`
-
-### `UsersModule`
-
-```ts
-controllers: [UserController]                 // empty — placeholder
-providers:   [UserRepository, UserService, UserCacheService]
-exports:     [UserRepository, UserService, UserCacheService]
-```
-
-> 💡 `UsersController` and `UsersService` are currently empty. They exist as the home for future user-facing operations (profile update, account deletion, etc.). When you add
-> handlers, follow the same `@MessagePattern` + `@Payload` pattern as `AuthController`.
+- `AuthModule` provides `AuthService`, `AuthRepository`, `TokenUtil`, and `AuthMailService`.
+- `UsersModule` exports `UsersRepository`, `UsersService`, and `UsersCacheService`.
+- `RolesModule` depends on `UsersModule`.
 
 ---
 
-## ⚠️ Error Conventions
+## ⚠️ Error Handling
 
-All errors thrown from Auth follow the shared exception model in `@live-bid/services/lib`:
+Errors use the shared `AppException` model from `@live-bid/services/lib`.
 
-```ts
-throw new AppException({
-  statusCode: 401,
-  code: 'REFRESH_TOKEN_EXPIRE',
-  message: 'Invalid or expired refresh token',
-});
-```
+| Scenario | Error Code |
+|---|---|
+| Invalid credentials | `Invalid Credentials` |
+| Disabled account | `ACCOUNT_DISABLED` |
+| Expired refresh token | `REFRESH_TOKEN_EXPIRE` |
+| Revoked refresh token | `REFRESH_TOKEN_REVOKED` |
+| Refresh token reuse | `REFRESH_TOKEN_REUSE` |
+| Invalid password reset token | `INVALID_RESET_TOKEN` |
+| Incorrect current password | `Invalid Old Password` |
 
-The gateway's `GraphqlExceptionFilter` catches `RpcException` (which wraps these) and normalizes them into GraphQL errors.
-
-| Case                    | Code                    | Extra                         |
-|-------------------------|-------------------------|-------------------------------|
-| Invalid credentials     | `Invalid Credentials`   | —                             |
-| Missing user            | `NOT_FOUND`             | via `throwNotFoundEx('User')` |
-| Expired/invalid refresh | `REFRESH_TOKEN_EXPIRE`  | —                             |
-| Revoked refresh         | `REFRESH_TOKEN_REVOKED` | `meta.clearAuthCookies: true` |
+Errors are propagated through the microservice transport and handled by the Gateway.
 
 ---
 
-## 🛡️ Conventions
+## 🛠️ Development Notes
 
-- **Never store raw refresh tokens** — always `hashSecretToken()` first
-- **Never return `password`** — use `USER_PUBLIC_COLUMNS` or destructure it out
-- **All DB writes go through a repository** — services never touch `drizzle.db` directly
-- **Cache is optional** — never let a cache failure break an auth flow
-- **Message patterns from `@live-bid/services/messages`** — never inline strings
-- **Token names from `@live-bid/services/names`** — never inline `"accessToken"`
-- **Zod schemas from `@live-bid/contracts/schemas`** — the gateway validates; Auth trusts the payload
-
----
-
-## 🗺️ Roadmap (Auth)
-
-- [x] Register, login, refresh (rotation), logout
-- [x] Client info tracking (IP, device, geo, language)
-- [x] User cache (cache-aside, 1h TTL)
-- [ ] `UsersController` / `UsersService` — profile update, avatar, account deletion
-- [ ] Password reset flow (email token + TTL)
-- [ ] Email verification on register
-- [ ] Multi-device session management (list/revoke sessions per device)
-- [ ] Rate limiting per user inside the service (defense in depth)
+- Keep message patterns in `@live-bid/services/messages`.
+- Keep service request and response types in `@live-bid/services/types`.
+- Use shared Zod contracts from `@live-bid/contracts/schemas`.
+- Never store raw refresh tokens.
+- Never expose password hashes in user responses.
+- Use database transactions for operations that must update credentials and sessions atomically.
+- Keep controllers focused on message handling; business logic belongs in services.

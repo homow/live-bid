@@ -3,12 +3,15 @@ import type {
   GetProfileResponseService,
   FindOneUserRequestService,
   FindManyUsersRequestService,
+  PublicProfileRequestService,
   UpdateProfileRequestService,
   UpdateProfileResponseService,
   PublicProfileResponseService,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
+import {EventBus} from "@live-bid/services/modules";
+import {USERS_EVENTS} from "@live-bid/services/events";
 import {UsersCacheService} from "./users-cache.service";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import type {UpdateProfileSchemaType} from "@live-bid/contracts/schemas";
@@ -28,9 +31,26 @@ import {AppException, handleDrizzleError, throwNotFound} from "@live-bid/service
 @Injectable()
 export class UsersService {
   constructor(
-    protected readonly usersRepository: UsersRepository,
+    private readonly eventBus: EventBus,
+    private readonly usersRepository: UsersRepository,
     private readonly usersCacheService: UsersCacheService,
   ) {}
+
+  /**
+   * # Increment Users List Version
+   * */
+  invalidateUsersList(): void {
+    this.usersCacheService.incrementUserListVersion();
+  }
+
+  /**
+   * # Invalidate one user cache with id
+   * @param userId - String
+   * @return Promise<number | undefined>
+   * */
+  removeOneUserCache(userId: string): Promise<number | undefined> {
+    return this.usersCacheService.deleteUserCache(userId);
+  }
 
   /**
    * **Get a user's public profile**
@@ -51,11 +71,20 @@ export class UsersService {
    * );
    * // => { username, display_name, role, is_active }
    */
-  async getPublicProfile(userId: string): Promise<PublicProfileResponseService> {
-    const user = await this.usersCacheService.getOrSetUserCache(userId);
+  async getPublicProfile({username, user_id}: PublicProfileRequestService): Promise<PublicProfileResponseService> {
+    let user: SafeUser | null;
+
+    if (user_id) {
+      user = await this.usersCacheService.getOrSetUserCache(user_id);
+    } else {
+      user = await this.usersRepository.findOne({
+        username,
+      });
+    }
+
+    if (!user) throwNotFound('User', 'username');
 
     return {
-      role: user.role,
       username: user.username,
       is_active: user.is_active,
       display_name: user.display_name,
@@ -133,6 +162,13 @@ export class UsersService {
       updatableData.display_name !== user.display_name
     ) {
       finalData.display_name = updatableData.display_name;
+
+      // Update display name in WP table
+      this.eventBus.publish(USERS_EVENTS.USER_UPDATED_WP, {
+        avatar_url: null,
+        livebid_user_id: userId,
+        display_name: updatableData.display_name,
+      });
     }
 
     // Has anything to change?
@@ -148,11 +184,9 @@ export class UsersService {
       // Change data in db
       await this.usersRepository.updateProfile(userId, finalData);
 
-      // Delete user cache(fire-and-forget)
-      void this.usersCacheService.deleteUserCache(userId);
-
       // Increment users list version
-      this.usersCacheService.incrementUserListVersion();
+      // Delete user cache(fire-and-forget)
+      this.eventBus.publish(USERS_EVENTS.USER_UPDATED, {userId});
 
       return finalData;
     } catch (e) {

@@ -116,17 +116,17 @@ export class UsersCacheService {
    * - If the key does not exist, Redis silently ignores the operation
    *   (no error is thrown).
    *
-   * @param id - The ID of the user whose cache should be invalidated.
    * @returns The result of the underlying Redis `DEL` command
    *          (typically the number of keys removed: `0` or `1`).
+   * @param userId
    */
-  async deleteUserCache(id: string) {
-    const key = RedisKey.getUserProfileKey(id);
+  async deleteUserCache(userId: string): Promise<number | undefined> {
+    const key = RedisKey.getUserProfileKey(userId);
 
     try {
       return await this.cache.delete(key);
     } catch (e) {
-      this.logger.error({e: e as Error, userId: id}, "Failed to delete user cache (non-fatal)");
+      this.logger.error({e: e as Error, userId}, "Failed to delete user cache (non-fatal)");
     }
   }
 

@@ -1,0 +1,275 @@
+{
+  "post_id": 5,
+  "comments": [
+    {
+      "key": "rtx-reader-01",
+      "parent": "",
+      "author": "Reader 1",
+      "email": "reader1@example.test",
+      "content": "The 8-inch display is probably the most unusual part of this card. I wonder how customizable it really is.",
+      "date": "2026-12-11 10:07:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-01",
+      "parent": "rtx-reader-01",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "That is one of the standout features. MSI has shown custom visuals on it, although its long-term software support will be worth watching.",
+      "date": "2026-12-11 11:07:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-02",
+      "parent": "",
+      "author": "Reader 2",
+      "email": "reader2@example.test",
+      "content": "A 1,000W power limit on a graphics card still sounds unreal.",
+      "date": "2026-12-11 10:14:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-02",
+      "parent": "rtx-reader-02",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "It is extreme even by enthusiast hardware standards. The power supply and cooling requirements make it a very specialized product.",
+      "date": "2026-12-11 11:14:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-03",
+      "parent": "",
+      "author": "Reader 3",
+      "email": "reader3@example.test",
+      "content": "The price makes it hard to call this a gaming upgrade. The benchmark gains seem pretty small for the money.",
+      "date": "2026-12-11 10:21:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-03",
+      "parent": "rtx-reader-03",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "Agreed. The value is mostly in the limited production, engineering and overclocking headroom rather than ordinary gaming performance.",
+      "date": "2026-12-11 11:21:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-04",
+      "parent": "",
+      "author": "Reader 4",
+      "email": "reader4@example.test",
+      "content": "I would love to see a direct noise comparison with the Founders Edition under the same workload.",
+      "date": "2026-12-11 10:28:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-04",
+      "parent": "rtx-reader-04",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "That would be useful data. Cooling capacity is only part of the story; fan curves and noise levels matter just as much in daily use.",
+      "date": "2026-12-11 11:28:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-05",
+      "parent": "",
+      "author": "Reader 5",
+      "email": "reader5@example.test",
+      "content": "The 1,300-unit limit makes it feel more like a collector's item than a normal GPU.",
+      "date": "2026-12-11 10:35:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-05",
+      "parent": "rtx-reader-05",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "Exactly. The limited run is a major part of its appeal, especially for people who follow MSI's Lightning series.",
+      "date": "2026-12-11 11:35:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-06",
+      "parent": "",
+      "author": "Reader 6",
+      "email": "reader6@example.test",
+      "content": "I am curious whether the 360mm radiator can keep temperatures stable during long sessions.",
+      "date": "2026-12-12 10:42:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-06",
+      "parent": "rtx-reader-06",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "Sustained testing would answer that better than short benchmark runs. Ambient temperature and case airflow will also affect the result.",
+      "date": "2026-12-12 11:42:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-07",
+      "parent": "",
+      "author": "Reader 7",
+      "email": "reader7@example.test",
+      "content": "A 5 to 10 percent gaming uplift is not convincing at that price.",
+      "date": "2026-12-12 10:49:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-07",
+      "parent": "rtx-reader-07",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "For most gamers, it is difficult to justify. The card is aimed at a much narrower audience than people shopping for the fastest sensible GPU.",
+      "date": "2026-12-12 11:49:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-08",
+      "parent": "",
+      "author": "Reader 8",
+      "email": "reader8@example.test",
+      "content": "The XOC BIOS sounds interesting, but 2,500W is an absurd amount of power.",
+      "date": "2026-12-12 10:56:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-08",
+      "parent": "rtx-reader-08",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "It is intended for specialized overclocking sessions, not normal use. The article notes that liquid nitrogen cooling is required.",
+      "date": "2026-12-12 11:56:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-09",
+      "parent": "",
+      "author": "Reader 9",
+      "email": "reader9@example.test",
+      "content": "I wonder how many buyers will actually use the extreme BIOS instead of leaving it in the standard mode.",
+      "date": "2026-12-12 10:03:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-09",
+      "parent": "rtx-reader-09",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "Probably a small fraction. Most owners may be more interested in the hardware itself and its limited-edition status.",
+      "date": "2026-12-12 11:03:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-10",
+      "parent": "",
+      "author": "Reader 10",
+      "email": "reader10@example.test",
+      "content": "The carbon fiber details and serial plaque are a nice touch for a collector card.",
+      "date": "2026-12-12 10:10:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-10",
+      "parent": "rtx-reader-10",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "Those details help distinguish it from a standard high-end graphics card. The design clearly leans into its flagship identity.",
+      "date": "2026-12-12 11:10:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-11",
+      "parent": "",
+      "author": "Reader 11",
+      "email": "reader11@example.test",
+      "content": "Would the card make sense for someone who does rendering or AI workloads?",
+      "date": "2026-12-13 10:17:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-11",
+      "parent": "rtx-reader-11",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "That depends on the workload and software. The extra power limit does not automatically translate into proportional productivity gains.",
+      "date": "2026-12-13 11:17:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-12",
+      "parent": "",
+      "author": "Reader 12",
+      "email": "reader12@example.test",
+      "content": "The article says 17 records. It would be great to know which benchmarks those records came from.",
+      "date": "2026-12-13 10:24:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-12",
+      "parent": "rtx-reader-12",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "That is a fair point. A benchmark-by-benchmark list would make the overclocking claims easier to evaluate.",
+      "date": "2026-12-13 11:24:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-13",
+      "parent": "",
+      "author": "Reader 13",
+      "email": "reader13@example.test",
+      "content": "I like that the article points out diminishing returns instead of treating higher clocks as free performance.",
+      "date": "2026-12-13 10:31:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-13",
+      "parent": "rtx-reader-13",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "That distinction matters. Extra frequency can increase power draw dramatically while delivering only modest frame-rate improvements.",
+      "date": "2026-12-13 11:31:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-14",
+      "parent": "",
+      "author": "Reader 14",
+      "email": "reader14@example.test",
+      "content": "A minimum 1,600W PSU is already a serious requirement before even thinking about the extreme BIOS.",
+      "date": "2026-12-13 10:38:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-14",
+      "parent": "rtx-reader-14",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "Yes, the platform cost goes well beyond the graphics card itself. Power delivery is a major part of this product's ecosystem.",
+      "date": "2026-12-13 11:38:00",
+      "admin": true
+    },
+    {
+      "key": "rtx-reader-15",
+      "parent": "",
+      "author": "Reader 15",
+      "email": "reader15@example.test",
+      "content": "This is impressive engineering, but definitely not something I would recommend to a regular gamer.",
+      "date": "2026-12-13 10:45:00",
+      "admin": false
+    },
+    {
+      "key": "rtx-admin-15",
+      "parent": "rtx-reader-15",
+      "author": "Live Bid",
+      "email": "admin@example.com",
+      "content": "That is the right way to look at it. A standard RTX 5090 is a far more practical choice for most gaming builds.",
+      "date": "2026-12-13 11:45:00",
+      "admin": true
+    }
+  ]
+}

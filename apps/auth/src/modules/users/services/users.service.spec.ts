@@ -1,6 +1,7 @@
 import {UsersService} from "./users.service";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
 import type {SafeUser} from "@live-bid/services/types";
+import {USERS_EVENTS} from "@live-bid/services/events";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {appErrorOf} from "../../../../../../test/helpers/errors";
 
@@ -21,17 +22,27 @@ const safeUser: SafeUser = {
 };
 
 function setup() {
-  const usersRepository = {findOne: vi.fn(), updateProfile: vi.fn().mockResolvedValue(undefined)};
+  const usersRepository = {
+    findOne: vi.fn(),
+    updateProfile: vi.fn().mockResolvedValue(undefined),
+  };
+
   const usersCache = {
     getOrSetUserCache: vi.fn().mockResolvedValue(safeUser),
-    deleteUserCache: vi.fn().mockResolvedValue(1),
-    incrementUserListVersion: vi.fn(),
     getOrSetCacheUserList: vi.fn(),
   };
 
-  const service = new UsersService(usersRepository as never, usersCache as never);
+  const eventBus = {
+    emit: vi.fn(),
+  };
 
-  return {service, usersRepository, usersCache};
+  const service = new UsersService(
+    usersRepository as never,
+    usersCache as never,
+    eventBus as never,
+  );
+
+  return {service, usersRepository, usersCache, eventBus};
 }
 
 describe("UsersService", () => {
@@ -45,9 +56,8 @@ describe("UsersService", () => {
   // |     getPublicProfile     |
   // ============================
   describe("getPublicProfile", () => {
-    it("returns the four public fields and nothing else", async () => {
-      await expect(ctx.service.getPublicProfile(USER_ID)).resolves.toEqual({
-        role: safeUser.role,
+    it("returns the three public fields and nothing else", async () => {
+      await expect(ctx.service.getPublicProfile({user_id: USER_ID})).resolves.toEqual({
         username: safeUser.username,
         is_active: safeUser.is_active,
         display_name: safeUser.display_name,
@@ -55,7 +65,7 @@ describe("UsersService", () => {
     });
 
     it("never leaks the email, the id or the timestamps", async () => {
-      const profile = await ctx.service.getPublicProfile(USER_ID);
+      const profile = await ctx.service.getPublicProfile({user_id: USER_ID});
 
       expect(profile).not.toHaveProperty("email");
       expect(profile).not.toHaveProperty("id");
@@ -63,7 +73,7 @@ describe("UsersService", () => {
     });
 
     it("reads through the cache", async () => {
-      await ctx.service.getPublicProfile(USER_ID);
+      await ctx.service.getPublicProfile({user_id: USER_ID});
 
       expect(ctx.usersCache.getOrSetUserCache).toHaveBeenCalledWith(USER_ID);
     });
@@ -100,8 +110,10 @@ describe("UsersService", () => {
     it("clears the user's cache and the cached users lists", async () => {
       await ctx.service.updateProfile({userId: USER_ID, updatableData: {display_name: "New Name"}});
 
-      expect(ctx.usersCache.deleteUserCache).toHaveBeenCalledWith(USER_ID);
-      expect(ctx.usersCache.incrementUserListVersion).toHaveBeenCalledTimes(1);
+      expect(ctx.eventBus.emit).toHaveBeenCalledWith(
+        USERS_EVENTS.USER_UPDATED,
+        {userId: USER_ID},
+      );
     });
 
     it.each([
@@ -112,8 +124,7 @@ describe("UsersService", () => {
 
       expect(error).toMatchObject({statusCode: 400, code: "NO_CHANGES"});
       expect(ctx.usersRepository.updateProfile).not.toHaveBeenCalled();
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
-      expect(ctx.usersCache.incrementUserListVersion).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
 
     it("answers 409 when the username is taken, and keeps the caches", async () => {
@@ -125,8 +136,7 @@ describe("UsersService", () => {
       );
 
       expect(error).toMatchObject({statusCode: 409, code: "CONFLICT"});
-      expect(ctx.usersCache.deleteUserCache).not.toHaveBeenCalled();
-      expect(ctx.usersCache.incrementUserListVersion).not.toHaveBeenCalled();
+      expect(ctx.eventBus.emit).not.toHaveBeenCalled();
     });
 
     it("lets unknown errors through untouched", async () => {

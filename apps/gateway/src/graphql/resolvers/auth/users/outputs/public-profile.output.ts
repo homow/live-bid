@@ -1,5 +1,4 @@
 import {Field, ObjectType} from "@nestjs/graphql";
-import {UserRoleEnum} from "@live-bid/contracts/enums";
 
 @ObjectType()
 export class PublicProfileOutput {
@@ -8,9 +7,6 @@ export class PublicProfileOutput {
 
   @Field(() => String, {nullable: true})
   username: string | null;
-
-  @Field(() => UserRoleEnum)
-  role: UserRoleEnum;
 
   @Field(() => Boolean)
   is_active: boolean;

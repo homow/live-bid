@@ -1,4 +1,4 @@
-import LearnMore from "@/featuer/Home/LearnMore";
+import LearnMore from "@/feature/Home/LearnMore";
 
 const page = () => {
   return (

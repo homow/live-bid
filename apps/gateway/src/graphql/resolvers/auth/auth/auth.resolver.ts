@@ -109,7 +109,7 @@ export class AuthResolver {
    *   }
    * }
    */
-  @Decorators.RegisterDecorators()
+  @Decorators.MainAuthDecorator()
   @Mutation(() => Outputs.RegisterUserOutput)
   register(
     @Args(
@@ -153,7 +153,7 @@ export class AuthResolver {
    *   }
    * }
    */
-  @Decorators.LoginDecorators()
+  @Decorators.MainAuthDecorator()
   @Mutation(() => Outputs.LoginUserOutput)
   async login(
     @Args(
@@ -253,7 +253,7 @@ export class AuthResolver {
    * }
    * // Returns: "User logged out successfully."
    */
-  @Decorators.LogoutDecorators()
+  @Decorators.MainAuthDecorator()
   @Mutation(() => String)
   logout(
     @Context() context: GraphQLContext,
@@ -349,7 +349,7 @@ export class AuthResolver {
    * }
    * // variables: { "email": "user@example.com" }
    */
-  @Decorators.ForgotPasswordDecorators()
+  @Decorators.MainAuthDecorator()
   @Mutation(() => String)
   forgotPassword(
     @Args(
@@ -401,7 +401,7 @@ export class AuthResolver {
    * }
    * // variables: { "input": { "token": "<64-char-hex>", "newPassword": "new-secret" } }
    */
-  @Decorators.ResetPasswordDecorators()
+  @Decorators.MainAuthDecorator()
   @Mutation(() => String)
   async resetPassword(
     @Args(
