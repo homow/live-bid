@@ -2,8 +2,8 @@ import "reflect-metadata";
 import {describe, expect, it, vi} from "vitest";
 import {PATTERN_METADATA} from "@nestjs/microservices/constants";
 
+import {UsersController} from "./users/controllers";
 import {AuthController} from "./auth/auth.controller";
-import {UsersController} from "./users/users.controller";
 import {RolesController} from "./roles/roles.controller";
 import {AUTH_PATTERNS, ROLES_PATTERNS, USERS_PATTERNS} from "@live-bid/services/messages";
 

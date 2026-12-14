@@ -8,11 +8,10 @@ import type {
   PublicProfileResponseService,
 } from "@live-bid/services/types";
 
-import {UsersService} from "./services";
+import {UsersService} from "../services";
 import {Controller} from "@nestjs/common";
 import {USERS_PATTERNS} from "@live-bid/services/messages";
-import {AUTH_EVENTS, USERS_EVENTS} from "@live-bid/services/events";
-import {EventPattern, MessagePattern, Payload} from "@nestjs/microservices";
+import {MessagePattern, Payload} from "@nestjs/microservices";
 
 /**
  * **UsersController**
@@ -119,15 +118,5 @@ export class UsersController {
     @Payload() payload: FindManyUsersRequestService
   ): Promise<SafeUser[]> {
     return this.usersService.findMany(payload);
-  }
-
-  @EventPattern(USERS_EVENTS.USER_UPDATED)
-  handleUserUpdated() {
-    this.usersService.invalidateUsersList();
-  }
-
-  @EventPattern(AUTH_EVENTS.USER_REGISTERED)
-  handleUserRegistered() {
-    this.usersService.invalidateUsersList();
   }
 }

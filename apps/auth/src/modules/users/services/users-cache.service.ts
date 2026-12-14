@@ -4,10 +4,8 @@ import {RedisKey} from "@live-bid/services/cache";
 import {UsersRepository} from "../users.repository";
 import {CacheService} from "@live-bid/services/cache";
 import type {SafeUser} from "@live-bid/services/types";
-import {EventPattern, Payload} from "@nestjs/microservices";
 import {throwNotFound, ONE_HOUR_MS} from "@live-bid/services/lib";
 import {FindManyUsersSchemaType} from "@live-bid/contracts/schemas";
-import {USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
 
 /**
  * **UsersCacheService**
@@ -120,18 +118,15 @@ export class UsersCacheService {
    *
    * @returns The result of the underlying Redis `DEL` command
    *          (typically the number of keys removed: `0` or `1`).
-   * @param payload
+   * @param userId
    */
-  @EventPattern(USERS_EVENTS.USER_UPDATED)
-  async deleteUserCache(
-    @Payload() payload: UsersEventsPayload['users.updated']
-  ) {
-    const key = RedisKey.getUserProfileKey(payload.userId);
+  async deleteUserCache(userId: string): Promise<number | undefined> {
+    const key = RedisKey.getUserProfileKey(userId);
 
     try {
       return await this.cache.delete(key);
     } catch (e) {
-      this.logger.error({e: e as Error, userId: payload.userId}, "Failed to delete user cache (non-fatal)");
+      this.logger.error({e: e as Error, userId}, "Failed to delete user cache (non-fatal)");
     }
   }
 

@@ -2,8 +2,8 @@ import {PinoLogger} from "nestjs-pino";
 import {Injectable} from "@nestjs/common";
 import {RolesPolicy} from "./roles-policy.service";
 import {USERS_EVENTS} from "@live-bid/services/events";
-import {DrizzleService, EventBus} from "@live-bid/services/modules";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
+import {DrizzleService, EventBus} from "@live-bid/services/modules";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import type {ModifyRoleRequestService, ModifyRoleResponseService} from "@live-bid/services/types";
 

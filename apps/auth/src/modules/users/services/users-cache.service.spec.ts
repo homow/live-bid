@@ -135,7 +135,7 @@ describe("UsersCacheService", () => {
   describe("deleteUserCache", () => {
     it("deletes the profile key and returns how many keys went", async () => {
       await expect(
-        ctx.service.deleteUserCache({userId: USER_ID}),
+        ctx.service.deleteUserCache(USER_ID),
       ).resolves.toBe(1);
 
       expect(ctx.cache.delete).toHaveBeenCalledWith(
@@ -147,7 +147,7 @@ describe("UsersCacheService", () => {
       ctx.cache.delete.mockRejectedValue(new Error("redis is down"));
 
       await expect(
-        ctx.service.deleteUserCache({userId: USER_ID}),
+        ctx.service.deleteUserCache(USER_ID),
       ).resolves.toBeUndefined();
 
       expect(ctx.logger.error).toHaveBeenCalledTimes(1);

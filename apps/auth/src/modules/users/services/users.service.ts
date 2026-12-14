@@ -36,8 +36,15 @@ export class UsersService {
     private readonly usersCacheService: UsersCacheService,
   ) {}
 
+  /**
+   * # Increment Users List Version
+   * */
   invalidateUsersList() {
     this.usersCacheService.incrementUserListVersion();
+  }
+
+  removeOneUserCache(userId: string) {
+    return this.usersCacheService.deleteUserCache(userId);
   }
 
   /**
