@@ -1,1 +1,1 @@
-export type UserIdPayload = {userId: string};
+export type UserIdPayload = { userId: string };

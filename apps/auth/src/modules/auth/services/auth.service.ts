@@ -114,11 +114,9 @@ export class AuthService {
       // Increment users list version
       // Send an event for create wallet
       try {
-        this.eventBus.publish<AuthEventPayload['auth.user_registered']>(
+        this.eventBus.publish(
           AUTH_EVENTS.USER_REGISTERED,
-          {
-            userId: user.id
-          },
+          {userId: user.id}
         );
       } catch (e) {
         console.log(e);

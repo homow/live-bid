@@ -164,7 +164,7 @@ export class UsersService {
 
       // Increment users list version
       // Delete user cache(fire-and-forget)
-      this.eventBus.publish <UsersEventsPayload['users.updated']>(USERS_EVENTS.USER_UPDATED, {userId});
+      this.eventBus.publish(USERS_EVENTS.USER_UPDATED, {userId});
 
       return finalData;
     } catch (e) {
