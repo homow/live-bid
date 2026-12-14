@@ -1,8 +1,7 @@
 import {PinoLogger} from "nestjs-pino";
-import {Inject, Injectable} from "@nestjs/common";
+import {Injectable} from "@nestjs/common";
 import {RolesPolicy} from "./roles-policy.service";
 import {USERS_EVENTS} from "@live-bid/services/events";
-import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {DrizzleService, EventBus} from "@live-bid/services/modules";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
@@ -43,10 +42,10 @@ import type {ModifyRoleRequestService, ModifyRoleResponseService} from "@live-bi
 export class RolesService {
   constructor(
     private readonly logger: PinoLogger,
+    private readonly eventBus: EventBus,
     private readonly drizzle: DrizzleService,
     private readonly rolesPolicy: RolesPolicy,
     private readonly usersRepository: UsersRepository,
-    @Inject(EVENT_BUS_NAME) private readonly eventBus: EventBus,
   ) {
     this.logger.setContext(RolesService.name);
   }

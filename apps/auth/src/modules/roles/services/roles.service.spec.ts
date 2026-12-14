@@ -38,10 +38,10 @@ function setup() {
 
   const service = new RolesService(
     logger as never,
+    eventBus as never,
     drizzle as never,
     new RolesPolicy(logger as never),
     usersRepository as never,
-    eventBus as never,
   );
 
   return {service, drizzle, usersRepository, eventBus};

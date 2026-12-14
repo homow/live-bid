@@ -14,13 +14,12 @@ import {v7} from "uuid";
 import {TokenUtil} from "../utils";
 import {PinoLogger} from "nestjs-pino";
 import {randomUUID} from "node:crypto";
-import {Inject, Injectable} from "@nestjs/common";
+import {Injectable} from "@nestjs/common";
 import {compareSecret} from "@app/auth/lib/utils";
 import {AuthRepository} from "../auth.repository";
 import {AuthMailService} from "./auth-mail.service";
 import {AUTH_EVENTS} from "@live-bid/services/events";
 import {ConfigService} from "@app/auth/common/modules";
-import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "@app/auth/modules/users/services";
 import {DrizzleService, EventBus} from "@live-bid/services/modules";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
@@ -70,6 +69,7 @@ import {hashSecret, hashSecretToken, AppException, handleDrizzleError, throwNotF
 export class AuthService {
   constructor(
     private readonly logger: PinoLogger,
+    private readonly eventBus: EventBus,
     private readonly tokenUtil: TokenUtil,
     private readonly config: ConfigService,
     private readonly drizzle: DrizzleService,
@@ -77,7 +77,6 @@ export class AuthService {
     private readonly authRepository: AuthRepository,
     private readonly usersRepository: UsersRepository,
     private readonly usersCacheService: UsersCacheService,
-    @Inject(EVENT_BUS_NAME) private readonly eventBus: EventBus,
   ) {
     this.logger.setContext(AuthService.name);
   }
@@ -113,14 +112,10 @@ export class AuthService {
 
       // Increment users list version
       // Send an event for create wallet
-      try {
-        this.eventBus.publish(
-          AUTH_EVENTS.USER_REGISTERED,
-          {userId: user.id}
-        );
-      } catch (e) {
-        console.log(e);
-      }
+      this.eventBus.publish(
+        AUTH_EVENTS.USER_REGISTERED,
+        {userId: user.id}
+      );
 
       // Send notif for user
       void this.authMail.authNotification(

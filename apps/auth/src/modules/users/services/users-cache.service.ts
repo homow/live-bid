@@ -4,10 +4,10 @@ import {RedisKey} from "@live-bid/services/cache";
 import {UsersRepository} from "../users.repository";
 import {CacheService} from "@live-bid/services/cache";
 import type {SafeUser} from "@live-bid/services/types";
+import {EventPattern, Payload} from "@nestjs/microservices";
 import {throwNotFound, ONE_HOUR_MS} from "@live-bid/services/lib";
 import {FindManyUsersSchemaType} from "@live-bid/contracts/schemas";
-import {EventPattern, Payload} from "@nestjs/microservices";
-import {AUTH_EVENTS, USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
+import {USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
 
 /**
  * **UsersCacheService**
@@ -190,16 +190,6 @@ export class UsersCacheService {
       });
 
     return dbResult;
-  }
-
-  @EventPattern(USERS_EVENTS.USER_UPDATED)
-  handleUserUpdated() {
-    this.incrementUserListVersion();
-  }
-
-  @EventPattern(AUTH_EVENTS.USER_REGISTERED)
-  handleUserRegistered() {
-    this.incrementUserListVersion();
   }
 
   /**

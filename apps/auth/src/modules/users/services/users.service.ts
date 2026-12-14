@@ -9,10 +9,9 @@ import type {
   PublicProfileResponseService,
 } from "@live-bid/services/types";
 
-import {Inject, Injectable} from "@nestjs/common";
+import {Injectable} from "@nestjs/common";
 import {EventBus} from "@live-bid/services/modules";
 import {USERS_EVENTS} from "@live-bid/services/events";
-import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "./users-cache.service";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import type {UpdateProfileSchemaType} from "@live-bid/contracts/schemas";
@@ -32,10 +31,14 @@ import {AppException, handleDrizzleError, throwNotFound} from "@live-bid/service
 @Injectable()
 export class UsersService {
   constructor(
+    private readonly eventBus: EventBus,
     private readonly usersRepository: UsersRepository,
     private readonly usersCacheService: UsersCacheService,
-    @Inject(EVENT_BUS_NAME) private readonly eventBus: EventBus,
   ) {}
+
+  invalidateUsersList() {
+    this.usersCacheService.incrementUserListVersion();
+  }
 
   /**
    * **Get a user's public profile**
