@@ -1,3 +1,3 @@
-export const ROLES_MESSAGES = {
-  MODIFY_ROLE: "auth.modify_role",
+export const ROLES_PATTERNS = {
+  MODIFY_ROLE: "roles.modify_role",
 } as const;

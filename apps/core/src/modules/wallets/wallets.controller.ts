@@ -1,7 +1,7 @@
 import {WalletService} from "./services";
 import {Controller} from "@nestjs/common";
-import {AUTH_EVENTS} from "@live-bid/services/events";
 import {EventPattern, Payload} from "@nestjs/microservices";
+import {AUTH_EVENTS, type AuthEventPayload} from "@live-bid/services/events";
 
 /**
  * WalletController
@@ -30,7 +30,6 @@ export class WalletController {
   /**
    * Handles the user registration event and initiates wallet creation.
    *
-   * @param userId - Unique identifier of the newly registered user.
    *
    * @remarks
    * Delegates wallet creation to `WalletService` without implementing
@@ -39,11 +38,12 @@ export class WalletController {
    * @example
    * // Triggered by AUTH_EVENTS.USER_REGISTERED
    * createWallet(userId);
+   * @param payload
    */
   @EventPattern(AUTH_EVENTS.USER_REGISTERED)
   createWallet(
-    @Payload() userId: string,
+    @Payload() payload: AuthEventPayload['auth.user_registered'],
   ) {
-    return this.walletService.createWallet(userId);
+    return this.walletService.createWallet(payload.userId);
   }
 }

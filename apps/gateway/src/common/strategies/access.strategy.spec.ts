@@ -15,9 +15,15 @@ const jwt = new JwtService();
 const sign = (payload: Record<string, unknown>, secret = SECRET) =>
   jwt.sign(payload, {secret, expiresIn: "15m"});
 
-const config = (values: Record<string, string | undefined>) => ({get: (key: string) => values[key]});
-const makeStrategy = (values: Record<string, string | undefined> = {JWT_SECRET: SECRET}) =>
-  new AccessStrategy(config(values) as never);
+const config = (values: Record<string, string | undefined>) => ({
+  auth: {
+    jwtSecret: values.JWT_SECRET,
+  },
+});
+
+const makeStrategy = (
+  values: Record<string, string | undefined> = {JWT_SECRET: SECRET},
+) => new AccessStrategy(config(values) as never);
 
 type Outcome = { result: "success" | "fail" | "error"; user?: unknown };
 

@@ -14,16 +14,14 @@ import {v7} from "uuid";
 import {TokenUtil} from "../utils";
 import {PinoLogger} from "nestjs-pino";
 import {randomUUID} from "node:crypto";
-import {ConfigService} from "@nestjs/config";
-import {ClientProxy} from "@nestjs/microservices";
-import {Inject, Injectable} from "@nestjs/common";
+import {Injectable} from "@nestjs/common";
 import {compareSecret} from "@app/auth/lib/utils";
 import {AuthRepository} from "../auth.repository";
 import {AuthMailService} from "./auth-mail.service";
 import {AUTH_EVENTS} from "@live-bid/services/events";
-import {DrizzleService} from "@live-bid/services/modules";
-import {CORE_SERVICE_NAME} from "@live-bid/services/names";
+import {ConfigService} from "@app/auth/common/modules";
 import {UsersCacheService} from "@app/auth/modules/users/services";
+import {DrizzleService, EventBus} from "@live-bid/services/modules";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import type {RegisterUserSchemaType, LoginUserSchemaType} from "@live-bid/contracts/schemas";
 import {hashSecret, hashSecretToken, AppException, handleDrizzleError, throwNotFound, AppErrorPayload} from "@live-bid/services/lib";
@@ -71,6 +69,7 @@ import {hashSecret, hashSecretToken, AppException, handleDrizzleError, throwNotF
 export class AuthService {
   constructor(
     private readonly logger: PinoLogger,
+    private readonly eventBus: EventBus,
     private readonly tokenUtil: TokenUtil,
     private readonly config: ConfigService,
     private readonly drizzle: DrizzleService,
@@ -78,7 +77,6 @@ export class AuthService {
     private readonly authRepository: AuthRepository,
     private readonly usersRepository: UsersRepository,
     private readonly usersCacheService: UsersCacheService,
-    @Inject(CORE_SERVICE_NAME) private readonly coreClient: ClientProxy,
   ) {
     this.logger.setContext(AuthService.name);
   }
@@ -110,15 +108,13 @@ export class AuthService {
         "User registered successfully",
       );
 
+      const dashboardLink: string = this.config.client.dashboardUrl;
+
       // Increment users list version
-      this.usersCacheService.incrementUserListVersion();
-
-      const dashboardLink: string = this.config.get<string>("APPLICATION_DASHBOARD_URL") ?? "http://127.0.0.1:3000/dashboard";
-
       // Send an event for create wallet
-      this.coreClient.emit(
+      this.eventBus.publish(
         AUTH_EVENTS.USER_REGISTERED,
-        user.id
+        {userId: user.id}
       );
 
       // Send notif for user
@@ -126,7 +122,7 @@ export class AuthService {
         "register",
         userData.email,
         dashboardLink,
-        clientInfo
+        clientInfo,
       );
 
       return user;
@@ -194,6 +190,7 @@ export class AuthService {
         sub: user.id,
         role: user.role,
         jti: randomUUID() + Date.now(),
+        display_name: user.display_name,
       },
       userData.remember
     );
@@ -222,7 +219,7 @@ export class AuthService {
     void this.usersCacheService.setCacheUserInfo(safeUser);
     this.logger.info({userId: safeUser.id}, 'User logged in');
 
-    const dashboardLink: string = this.config.get<string>("APPLICATION_DASHBOARD_URL") ?? "http://127.0.0.1:3000/dashboard";
+    const dashboardLink: string = this.config.client.dashboardUrl;
 
     void this.authMail.authNotification(
       "login",
@@ -369,9 +366,10 @@ export class AuthService {
           // Generate refresh and access tokens
           const tokens = this.tokenUtil.getAccessAndRefreshTokens(
             {
+              jti: v7(),
               sub: user.id,
               role: user.role,
-              jti: v7(),
+              display_name: user.display_name,
             },
             remember_me
           );
@@ -451,7 +449,13 @@ export class AuthService {
   logout(rawRefreshTokenId: string | null) {
     if (rawRefreshTokenId !== null) {
       const hashedRefreshToken = hashSecretToken(rawRefreshTokenId);
-      void this.authRepository.revokeToken(hashedRefreshToken);
+
+      void this.authRepository.revokeToken(hashedRefreshToken)
+        .catch((e: Error) => this.logger.error(
+            {e},
+            'Failed to revoke refresh token during logout'
+          )
+        );
     }
   }
 

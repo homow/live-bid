@@ -4,10 +4,22 @@ import type {
   FindOneUserRequestService,
   GetProfileResponseService,
   UpdateProfileRequestService,
+  PublicProfileRequestService,
   FindManyUsersRequestService,
   UpdateProfileResponseService,
   PublicProfileResponseService,
 } from "@live-bid/services/types";
+
+import {
+  FindOneUserSchema,
+  PublicProfileSchema,
+  UpdateProfileSchema,
+  FindManyUsersSchema,
+  type FindOneUserSchemaType,
+  type FindManyUsersSchemaType,
+  type UpdateProfileSchemaType,
+  type PublicProfileSchemaType,
+} from "@live-bid/contracts/schemas";
 
 import * as Inputs from "./inputs";
 import {firstValueFrom} from "rxjs";
@@ -19,8 +31,7 @@ import {ClientProxy} from "@nestjs/microservices";
 import {CurrentUser} from "@app/gateway/common/decorators";
 import {AUTH_SERVICE_NAME} from "@live-bid/services/names";
 import {USERS_PATTERNS} from "@live-bid/services/messages";
-import {Args, ID, Mutation, Query, Resolver} from "@nestjs/graphql";
-import {type UpdateProfileSchemaType, UpdateProfileSchema, UUIDv7Schema, type FindManyUsersSchemaType, FindManyUsersSchema, FindOneUserSchema, type FindOneUserSchemaType} from "@live-bid/contracts/schemas";
+import {Args, Mutation, Query, Resolver} from "@nestjs/graphql";
 
 /**
  * **UserResolver**
@@ -62,7 +73,6 @@ export class UserResolver {
    * Returns the publicly visible data of a user by ID.
    * Sensitive fields (email, phone, role, etc.) are never exposed.
    *
-   * @param userId - Target user's UUIDv7 identifier
    * @returns PublicProfileOutput - The user's public profile
    *
    * @remarks
@@ -77,19 +87,20 @@ export class UserResolver {
    *     display_name
    *   }
    * }
+   * @param input
    */
-  @Decorators.GetPublicProfileDecorators()
+  @Decorators.GetMainUsersDecorators()
   @Query(() => Outputs.PublicProfileOutput, {name: 'publicProfile'})
   publicProfile(
     @Args(
-      'userId', {type: () => ID},
-      new ZodPipe(UUIDv7Schema)
-    ) userId: string
+      'input', {type: () => Inputs.PublicProfileInput},
+      new ZodPipe(PublicProfileSchema)
+    ) input: PublicProfileSchemaType
   ): Promise<Outputs.PublicProfileOutput> {
     return firstValueFrom<PublicProfileResponseService>(
       this.authClient.send(
         USERS_PATTERNS.PUBLIC_PROFILE,
-        userId
+        input satisfies PublicProfileRequestService
       )
     );
   }
@@ -119,7 +130,7 @@ export class UserResolver {
    *   }
    * }
    */
-  @Decorators.GetMyProfileDecorators()
+  @Decorators.GetMainUsersDecorators()
   @Query(() => Outputs.GetProfileOutput, {name: 'myProfile'})
   myProfile(
     @CurrentUser() user: UserAccess
@@ -158,7 +169,7 @@ export class UserResolver {
    *   }
    * }
    */
-  @Decorators.GetUpdateProfileDecorators()
+  @Decorators.GetMainUsersDecorators()
   @Mutation(() => Outputs.UpdateProfileOutput, {name: 'updateProfile'})
   updateProfile(
     @Args(
@@ -193,7 +204,7 @@ export class UserResolver {
    * @param input - User lookup criteria, such as ID, email, or username.
    * @returns A promise resolving to the matching user as `SafeUser`.
    */
-  @Decorators.GetFindOneUserDecorators()
+  @Decorators.GetAdminUsersDecorators()
   @Query(() => Outputs.FindOneOutput)
   user(
     @Args(
@@ -237,7 +248,7 @@ export class UserResolver {
    * @param input - Validated filtering, sorting, and pagination parameters.
    * @returns A promise resolving to the requested list of users.
    */
-  @Decorators.GetUsersListDecorators()
+  @Decorators.GetAdminUsersDecorators()
   @Query(() => [Outputs.FindOneOutput])
   users(
     @Args(

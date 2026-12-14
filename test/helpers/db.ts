@@ -1,5 +1,5 @@
 import {sql} from "drizzle-orm";
-import {db, pool, user} from "@live-bid/services/database";
+import {testDb, pool, user} from "@live-bid/services/database";
 
 function assertTestDatabase() {
   const url = process.env.DATABASE_URL;
@@ -15,7 +15,7 @@ function assertTestDatabase() {
 /** Wipes everything. Users cascade into tokens, wallets and wallet transactions. */
 export async function resetDb() {
   assertTestDatabase();
-  await db.execute(sql`TRUNCATE TABLE users CASCADE`);
+  await testDb.execute(sql`TRUNCATE TABLE users CASCADE`);
 }
 
 let counter = 0;
@@ -24,7 +24,7 @@ let counter = 0;
 export async function createUser(overrides: Partial<typeof user.$inferInsert> = {}) {
   counter += 1;
 
-  const [row] = await db
+  const [row] = await testDb
     .insert(user)
     .values({
       email: `user${counter}@example.com`,

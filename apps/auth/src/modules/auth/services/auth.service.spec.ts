@@ -4,18 +4,18 @@ import {hash, compare} from "bcrypt";
 import {PinoLogger} from "nestjs-pino";
 import {createHash} from "node:crypto";
 import {AuthService} from "./auth.service";
-import {ConfigService} from "@nestjs/config";
 import {AuthRepository} from "../auth.repository";
 import {AuthMailService} from "./auth-mail.service";
 import type {User} from "@live-bid/services/database";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
-import {AUTH_EVENTS} from "@live-bid/services/events";
+import {ConfigService} from "@app/auth/common/modules";
+import {EVENT_BUS_NAME} from "@live-bid/services/names";
 import {DrizzleService} from "@live-bid/services/modules";
-import {CORE_SERVICE_NAME} from "@live-bid/services/names";
 import {UsersCacheService} from "@app/auth/modules/users/services";
 import {beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {UsersRepository} from "@app/auth/modules/users/users.repository";
 import {AppException, type AppErrorPayload} from "@live-bid/services/lib";
+import {AUTH_EVENTS, type AuthEventPayload} from "@live-bid/services/events";
 import type {LoginUserSchemaType, RegisterUserSchemaType} from "@live-bid/contracts/schemas";
 import type {AccessTokenPayload, NormalizeClientInfoType, SafeUser} from "@live-bid/services/types";
 
@@ -82,7 +82,11 @@ const inOneHour = () => new Date(Date.now() + 60 * 60 * 1000);
 function createMocks() {
   return {
     logger: {setContext: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn()},
-    config: {get: vi.fn()},
+    config: {
+      client: {
+        dashboardUrl: "http://localhost:3000",
+      },
+    },
     tokenUtil: {
       getAccessAndRefreshTokens: vi.fn().mockReturnValue(TOKENS),
       getCookieOptions: vi.fn((type: string) => (type === "access" ? ACCESS_COOKIE : REFRESH_COOKIE)),
@@ -127,7 +131,7 @@ async function buildService(mocks: Mocks): Promise<AuthService> {
       {provide: DrizzleService, useValue: mocks.drizzle},
       {provide: AuthMailService, useValue: mocks.authMail},
       {provide: UsersCacheService, useValue: mocks.usersCache},
-      {provide: CORE_SERVICE_NAME, useValue: mocks.coreClient},
+      {provide: EVENT_BUS_NAME, useValue: mocks.coreClient},
       {provide: AuthRepository, useValue: mocks.authRepository},
       {provide: UsersRepository, useValue: mocks.usersRepository},
     ],
@@ -203,7 +207,10 @@ describe("AuthService", () => {
       await service.register(input, clientInfo);
 
       expect(mocks.coreClient.emit).toHaveBeenCalledTimes(1);
-      expect(mocks.coreClient.emit).toHaveBeenCalledWith(AUTH_EVENTS.USER_REGISTERED, safeUser.id);
+      expect(mocks.coreClient.emit).toHaveBeenCalledWith(AUTH_EVENTS.USER_REGISTERED, {
+          userId: safeUser.id
+        } satisfies AuthEventPayload['auth.user_registered'],
+      );
     });
 
     it("sends the welcome email", async () => {
@@ -217,11 +224,6 @@ describe("AuthService", () => {
       );
     });
 
-    it("invalidates the cached users list", async () => {
-      await service.register(input, clientInfo);
-
-      expect(mocks.usersCache.incrementUserListVersion).toHaveBeenCalledTimes(1);
-    });
 
     it("answers 409 for a duplicate email and triggers no side effects", async () => {
       // Postgres unique violation, wrapped under `cause` the way Drizzle does it
@@ -233,7 +235,7 @@ describe("AuthService", () => {
       expect(error).toMatchObject({statusCode: 409, code: "CONFLICT"});
       expect(mocks.coreClient.emit).not.toHaveBeenCalled();
       expect(mocks.authMail.authNotification).not.toHaveBeenCalled();
-      expect(mocks.usersCache.incrementUserListVersion).not.toHaveBeenCalled();
+      
     });
   });
 
