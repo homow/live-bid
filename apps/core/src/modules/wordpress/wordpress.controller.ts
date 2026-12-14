@@ -6,34 +6,37 @@ import type {
   GetTagsResponseServiceWP,
   GetCommentsRequestService,
   CreateWPCommentRequestService,
-  GetCategoriesResponseServiceWP,
+  GetCategoriesResponseServiceWP, UpdateLivebidUsersResponseWP,
 } from "@live-bid/services/types";
 
 import {Controller} from "@nestjs/common";
 import {WordpressService} from "./services";
 import {PostIdTypeWP} from "@live-bid/services/enums";
-import {EventPattern, MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
 import {USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
+import {EventPattern, MessagePattern, Payload} from "@nestjs/microservices";
 
 /**
  * **WordpressController**
  *
- * Microservice message controller responsible for handling
- * WordPress-related requests received by the Core service.
+ * Microservice controller responsible for handling WordPress-related
+ * requests and user synchronization events received by the Core service.
  *
  * Acts as the message-handling layer between incoming microservice
- * requests and the `WordpressService`, translating message payloads
- * into service method arguments.
+ * messages and the `WordpressService`, delegating operations to the
+ * appropriate service methods.
  *
  * @remarks
- * - **Transport:** Listens for incoming messages through NestJS
- *   microservice message patterns.
+ * - **Transport:** Handles request-response messages through NestJS
+ *   `@MessagePattern()` decorators and asynchronous events through
+ *   `@EventPattern()`.
  * - **Message Routing:** Uses `WORDPRESS_PATTERNS` to identify
- *   the requested WordPress operation.
- * - **Delegation:** Forwards WordPress operations to `WordpressService`.
+ *   WordPress content operations.
+ * - **Event Routing:** Uses `USERS_EVENTS` to handle user update events
+ *   that require synchronization with WordPress.
+ * - **Delegation:** Forwards incoming payloads to `WordpressService`.
  * - **Separation of Concerns:** Does not communicate directly with the
- *   WordPress API or implement content-fetching logic.
+ *   WordPress API or implement business logic.
  *
  * ### Handled messages
  *
@@ -46,11 +49,28 @@ import {USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
  * | `GET_COMMENTS` | `GetCommentsRequestService` | Retrieves paginated post comments. |
  * | `CREATE_COMMENT` | `CreateWPCommentRequestService` | Creates a comment on a WordPress post. |
  *
+ * ### Handled events
+ *
+ * | Event Pattern | Payload | Description |
+ * |---|---|---|
+ * | `USER_UPDATED_WP` | `UsersEventsPayload['users.updated-wp']` | Synchronizes updated user information with the WordPress users table. |
+ *
  * @example
  * // Incoming microservice message
  * {
  *   pattern: WORDPRESS_PATTERNS.GET_POST,
- *   data: "getting-started"
+ *   data: "getting-started",
+ * }
+ *
+ * @example
+ * // Incoming user update event
+ * {
+ *   pattern: USERS_EVENTS.USER_UPDATED_WP,
+ *   data: {
+ *     livebid_user_id: "user-uuid",
+ *     display_name: "Updated Name",
+ *     avatar_url: null,
+ *   },
  * }
  */
 @Controller()
@@ -248,10 +268,39 @@ export class WordpressController {
     return this.wordpressService.createComment(payload);
   }
 
+  /**
+   * Synchronizes an updated Live Bid user with the WordPress users table.
+   *
+   * Receives user update events from the microservice event transport
+   * and delegates the synchronization operation to `WordpressService`.
+   *
+   * @param payload - Updated user information containing the Live Bid user
+   * identifier and optional profile fields.
+   *
+   * @returns A promise resolving to the result of the WordPress user
+   * synchronization operation.
+   *
+   * @remarks
+   * - **Event Pattern:** Listens for `USERS_EVENTS.USER_UPDATED_WP`.
+   * - **Payload:** Receives `UsersEventsPayload['users.updated-wp']`.
+   * - **Delegation:** Forwards the event payload to
+   *   `WordpressService.updateLiveBidUser()`.
+   * - **Synchronization:** Keeps the corresponding WordPress user record
+   *   synchronized with the updated Live Bid profile.
+   * - **Error Handling:** Propagates errors rejected by the service.
+   *
+   * @example
+   * // Incoming event payload
+   * {
+   *   livebid_user_id: "user-uuid",
+   *   display_name: "Updated Name",
+   *   avatar_url: null,
+   * }
+   */
   @EventPattern(USERS_EVENTS.USER_UPDATED_WP)
   updateLiveBidUser(
     @Payload() payload: UsersEventsPayload['users.updated-wp']
-  ) {
+  ): Promise<UpdateLivebidUsersResponseWP> {
     return this.wordpressService.updateLiveBidUser(payload);
   }
 }

@@ -14,9 +14,10 @@ import {
   GetPostsRequestServiceWP,
   CreateCommentVariablesWP,
   GetCommentsRequestService,
+  UpdateLivebidUsersResponseWP,
   CreateWPCommentRequestService,
   GetCategoriesResponseServiceWP,
-  CreateWPCommentResponseService, UpdateLivebidUsersResponseWP,
+  CreateWPCommentResponseService,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
@@ -30,20 +31,25 @@ import {GET_POST, GET_CATEGORIES, GET_TAGS, CREATE_COMMENT} from "../document";
 /**
  * **WordpressService**
  *
- * Provides application-level operations for retrieving and managing
- * WordPress content through the Core microservice.
+ * Provides application-level operations for retrieving, managing, and
+ * synchronizing WordPress content and user data through the Core microservice.
  *
  * Delegates all external WordPress API communication to
  * {@link WordpressApiService}.
  *
  * @remarks
  * - **Responsibility:** Handles WordPress content operations including
- *   posts, categories, tags, comments, and comment creation.
- * - **API Delegation:** Uses `WordpressApiService` for REST and GraphQL
+ *   posts, categories, tags, comments, comment creation, and Live Bid user
+ *   synchronization.
+ * - **API Delegation:** Uses {@link WordpressApiService} for REST and GraphQL
  *   requests.
- * - **Separation of Concerns:** Keeps content-related operations separate
- *   from HTTP communication, authentication, timeout handling, and
- *   response processing.
+ * - **Content Management:** Retrieves posts, categories, tags, and comments,
+ *   and supports comment creation through the WordPress GraphQL API.
+ * - **User Synchronization:** Synchronizes Live Bid user profile information
+ *   with the custom WordPress users table through the WordPress REST API.
+ * - **Separation of Concerns:** Keeps application-level WordPress operations
+ *   separate from HTTP communication, authentication, timeout handling,
+ *   response parsing, and error processing.
  *
  * ### Supported operations
  *
@@ -53,8 +59,11 @@ import {GET_POST, GET_CATEGORIES, GET_TAGS, CREATE_COMMENT} from "../document";
  * | `getPost` | GraphQL | Retrieves a single post by its identifier. |
  * | `getCategories` | GraphQL | Retrieves WordPress categories. |
  * | `getTags` | GraphQL | Retrieves WordPress tags. |
- * | `getComments` | REST | Retrieves paginated approved top-level comments for a post. |
+ * | `getComments` | REST | Retrieves paginated approved comments for a post. |
  * | `createComment` | GraphQL | Creates a comment on a WordPress post. |
+ * | `updateLiveBidUser` | REST | Synchronizes Live Bid user profile information with WordPress. |
+ *
+ * @see WordpressApiService
  */
 @Injectable()
 export class WordpressService {
@@ -394,7 +403,37 @@ export class WordpressService {
     }
   }
 
-  async updateLiveBidUser({avatar_url, display_name, livebid_user_id}: UsersEventsPayload['users.updated-wp']) {
+  /**
+   * **Synchronize a Live Bid user profile with WordPress**
+   *
+   * Updates the corresponding user record in the custom WordPress users table
+   * using the Live Bid user identifier.
+   *
+   * @param data - User profile information received from the user update event.
+   * @param data.livebid_user_id - Unique Live Bid user identifier used to
+   * locate the corresponding WordPress user record.
+   * @param data.display_name - Updated user display name.
+   * @param data.avatar_url - Updated user avatar URL.
+   *
+   * @returns {Promise<UpdateLivebidUsersResponseWP>} The response returned by
+   * the WordPress REST API, containing the synchronization result and
+   * updated user information.
+   *
+   * @remarks
+   * - **Endpoint:** Sends a POST request to the configured WordPress users endpoint.
+   * - **Identification:** Uses `livebid_user_id` to identify the corresponding
+   *   user record.
+   * - **Partial Updates:** Includes `display_name` and `avatar_url` only when
+   *   their values are truthy.
+   * - **Request Delegation:** Delegates HTTP communication, authentication,
+   *   response parsing, and error handling to `WordpressApiService.httpRequest()`.
+   * - **Response:** Returns the parsed WordPress API response.
+   * - **Error Handling:** Propagates errors raised by `WordpressApiService`.
+   *
+   * @throws {AppException} 502 — WordPress returned an unsuccessful HTTP response.
+   * @throws {AppException} 502 — WordPress communication failed or returned an invalid response.
+   */
+  async updateLiveBidUser({avatar_url, display_name, livebid_user_id}: UsersEventsPayload['users.updated-wp']): Promise<UpdateLivebidUsersResponseWP> {
     const path = this.config.wordpress.usersPath;
 
     const finalData: UpdateLiveBidUserInputWP = {livebid_user_id};
@@ -407,11 +446,13 @@ export class WordpressService {
       finalData.display_name = display_name;
     }
 
-    return await this.wordpressApiService.httpRequest<UpdateLivebidUsersResponseWP, never, UpdateLiveBidUserInputWP>({
+    const res = await this.wordpressApiService.httpRequest<UpdateLivebidUsersResponseWP, never, UpdateLiveBidUserInputWP>({
       path,
       method: 'POST',
       reqBody: finalData,
       operation: 'UpdateUserData',
     });
+
+    return res.body;
   }
 }
