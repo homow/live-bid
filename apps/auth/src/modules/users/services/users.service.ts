@@ -39,11 +39,16 @@ export class UsersService {
   /**
    * # Increment Users List Version
    * */
-  invalidateUsersList() {
+  invalidateUsersList(): void {
     this.usersCacheService.incrementUserListVersion();
   }
 
-  removeOneUserCache(userId: string) {
+  /**
+   * # Invalidate one user cache with id
+   * @param userId - String
+   * @return Promise<number | undefined>
+   * */
+  removeOneUserCache(userId: string): Promise<number | undefined> {
     return this.usersCacheService.deleteUserCache(userId);
   }
 
