@@ -62,7 +62,7 @@ export const useLogin = (onSuccess: () => void) => {
       onSuccess();
 
       return response.login;
-    } catch (error) {
+    } catch {
       toast.error("Login failed. Please try again.");
       return null;
     }

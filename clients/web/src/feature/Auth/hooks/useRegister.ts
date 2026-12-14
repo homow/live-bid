@@ -33,7 +33,7 @@ export const useRegister = (onSuccess: () => void) => {
 
       toast.success("Registration successful :)");
       onSuccess();
-    } catch (error) {
+    } catch {
       toast.error("Registration failed. Please try again.");
     }
   };

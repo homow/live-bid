@@ -129,7 +129,7 @@ const LoginForm = ({
       </form>
 
       <Muted>
-        Don't have an account?{" "}
+        Don&apos;t have an account?{" "}
         <Button type="button" onClick={onRegisterClick} variant="link">
           Create one
         </Button>

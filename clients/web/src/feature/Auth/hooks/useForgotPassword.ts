@@ -24,7 +24,7 @@ export const useForgotPassword = () => {
       });
 
       return true;
-    } catch (error) {
+    } catch {
       toast.error("Something went wrong. Please try again.");
       return false;
     }

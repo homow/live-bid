@@ -58,12 +58,12 @@ const ForgotPassword = ({
           <h3 className="text-lg font-semibold">Check Your Email</h3>
 
           <p className="text-sm leading-6 text-muted-foreground">
-            If an account with this email exists, we've sent a password reset
+            If an account with this email exists, we&apos;ve sent a password reset
             link. Please check your inbox.
           </p>
 
           <p className="text-xs text-muted-foreground">
-            Don't forget to check your spam folder.
+            Don&apos;t forget to check your spam folder.
           </p>
         </div>
 
