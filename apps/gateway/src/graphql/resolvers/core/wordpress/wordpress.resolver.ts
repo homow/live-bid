@@ -449,13 +449,12 @@ export class WordpressResolver {
   ): Promise<Outputs.CreateCommentOutput> {
     return firstValueFrom<CreateWPCommentResponseService>(
       this.coreClient.send(WORDPRESS_PATTERNS.CREATE_COMMENT, {
-          commentOn: input.postId,
-          content: input.content,
           ip: req.ip,
-          userAgent: req.headers['user-agent'],
-          role: user.role,
+          content: input.content,
+          commentOn: input.postId,
           livebidUserId: user.userId,
           displayName: user.display_name,
+          userAgent: req.headers['user-agent'],
         } satisfies CreateWPCommentRequestService
       )
     );

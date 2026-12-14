@@ -1,5 +1,4 @@
 import type {CommentStatusEnumWP} from '../../../enums';
-import type {UserRoleEnum} from "@live-bid/contracts/enums";
 
 export interface CreateCommentInputWP {
   author?: string;
@@ -16,7 +15,7 @@ export interface CreateCommentInputWP {
   /**
    * **Live Bid fields**
    * */
-  livebidUserId: string;
+  avatarUrl?: string;
   displayName: string;
-  role: UserRoleEnum;
+  livebidUserId: string;
 }

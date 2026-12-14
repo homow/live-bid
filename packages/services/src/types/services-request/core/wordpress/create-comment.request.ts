@@ -1,9 +1,9 @@
 import type {CreateCommentInputWP} from "../../../wordpress";
 
 export type CreateWPCommentRequestService = Pick<CreateCommentInputWP,
-  | 'role'
   | 'content'
   | 'commentOn'
+  | 'avatarUrl'
   | 'displayName'
   | 'livebidUserId'
 > & {

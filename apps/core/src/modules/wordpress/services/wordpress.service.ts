@@ -392,4 +392,8 @@ export class WordpressService {
       });
     }
   }
+
+  updateUser() {
+
+  }
 }

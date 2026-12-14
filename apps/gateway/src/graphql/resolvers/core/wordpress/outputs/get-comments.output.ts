@@ -1,10 +1,9 @@
-import {UserRoleEnum} from '@app/gateway/common/enums';
 import {Field, Int, ObjectType} from '@nestjs/graphql';
 import {BasePageInfoOutputWP} from "@live-bid/services/common";
-import type {GetCommentsRequireWP} from "@live-bid/services/types";
+import type {GetCommentsRequireWP, LiveBidCommentAuthor} from "@live-bid/services/types";
 
 @ObjectType()
-class LiveBidCommentAuthorOutput {
+class LiveBidCommentAuthorOutput implements LiveBidCommentAuthor {
   @Field(() => String)
   livebid_user_id: string;
 
@@ -13,9 +12,6 @@ class LiveBidCommentAuthorOutput {
 
   @Field(() => String, {nullable: true})
   avatar_url: string | null;
-
-  @Field(() => UserRoleEnum)
-  role: UserRoleEnum;
 }
 
 @ObjectType()

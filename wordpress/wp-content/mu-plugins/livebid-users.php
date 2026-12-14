@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('LIVEBID_USERS_DB_VERSION', '1.1.0');
+define('LIVEBID_USERS_DB_VERSION', '1.2.0');
 
 /**
  * Create or upgrade the Live Bid users table.
@@ -31,8 +31,7 @@ function livebid_users_install_table(): void
         id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
         livebid_user_id char(36) NOT NULL,
         display_name varchar(191) NOT NULL DEFAULT '',
-        role varchar(16) NOT NULL DEFAULT 'USER',
-        avatar_url text DEFAULT NULL,
+         avatar_url text DEFAULT NULL,
         created_at datetime NOT NULL,
         updated_at datetime NOT NULL,
         PRIMARY KEY  (id),
@@ -58,14 +57,6 @@ function livebid_users_validate_uuid($value): bool
         ) === 1;
 }
 
-/**
- * Validate a Live Bid role.
- */
-function livebid_users_validate_role($value): bool
-{
-    return is_string($value)
-        && in_array($value, ['USER', 'ADMIN', 'OWNER'], true);
-}
 
 /**
  * Register Live Bid user REST endpoint.
@@ -90,13 +81,6 @@ function livebid_users_register_routes(): void
                         && trim($value) !== ''
                         && mb_strlen(trim($value)) <= 191;
                 },
-            ],
-            'role' => [
-                'required' => false,
-                'type' => 'string',
-                'default' => 'USER',
-                'sanitize_callback' => 'strtoupper',
-                'validate_callback' => 'livebid_users_validate_role',
             ],
             'avatar_url' => [
                 'required' => false,
@@ -133,30 +117,26 @@ function livebid_users_upsert(WP_REST_Request $request): WP_REST_Response|WP_Err
 
     $user_id = strtolower($request->get_param('livebid_user_id'));
     $display_name = trim($request->get_param('display_name'));
-    $role = strtoupper($request->get_param('role') ?: 'USER');
     $avatar_url = $request->get_param('avatar_url');
 
     $now = current_time('mysql', true);
 
     $sql = $wpdb->prepare(
         "INSERT INTO {$table_name}
-            (livebid_user_id, display_name, role, avatar_url, created_at, updated_at)
-         VALUES (%s, %s, %s, %s, %s, %s)
+            (livebid_user_id, display_name, avatar_url, created_at, updated_at)
+         VALUES (%s, %s, %s, %s, %s)
          ON DUPLICATE KEY UPDATE
             updated_at = IF(
                 NOT (display_name <=> VALUES(display_name))
-                OR NOT (role <=> VALUES(role))
-                OR NOT (avatar_url <=> VALUES(avatar_url)),
+                 OR NOT (avatar_url <=> VALUES(avatar_url)),
                 VALUES(updated_at),
                 updated_at
             ),
             display_name = VALUES(display_name),
-            role = VALUES(role),
-            avatar_url = VALUES(avatar_url)",
+             avatar_url = VALUES(avatar_url)",
         $user_id,
         $display_name,
-        $role,
-        $avatar_url,
+         $avatar_url,
         $now,
         $now
     );
@@ -173,7 +153,7 @@ function livebid_users_upsert(WP_REST_Request $request): WP_REST_Response|WP_Err
 
     $user = $wpdb->get_row(
         $wpdb->prepare(
-            "SELECT livebid_user_id, display_name, role, avatar_url, created_at, updated_at
+            "SELECT livebid_user_id, display_name, avatar_url, created_at, updated_at
              FROM {$table_name}
              WHERE livebid_user_id = %s",
             $user_id
@@ -216,9 +196,6 @@ function livebid_users_register_comment_author_field(): void
                 'avatar_url' => [
                     'type' => ['string', 'null'],
                 ],
-                'role' => [
-                    'type' => 'string',
-                ],
             ],
         ],
     ]);
@@ -253,7 +230,7 @@ function livebid_users_get_comment_author(array $comment): ?array
 
     $user = $wpdb->get_row(
         $wpdb->prepare(
-            "SELECT livebid_user_id, display_name, avatar_url, role
+            "SELECT livebid_user_id, display_name, avatar_url
              FROM {$table_name}
              WHERE livebid_user_id = %s
              LIMIT 1",
@@ -280,10 +257,6 @@ function livebid_users_register_graphql_comment_fields(): void
         'description' => 'Live Bid user display name.',
     ]);
 
-    register_graphql_field('CreateCommentInput', 'role', [
-        'type' => ['non_null' => 'String'],
-        'description' => 'Live Bid user role.',
-    ]);
 }
 
 add_action('graphql_register_types', 'livebid_users_register_graphql_comment_fields');
@@ -302,8 +275,7 @@ function livebid_users_validate_graphql_comment(
 
     $user_id = strtolower(trim((string) ($input['livebidUserId'] ?? '')));
     $display_name = trim((string) ($input['displayName'] ?? ''));
-    $role = strtoupper(trim((string) ($input['role'] ?? '')));
-
+ 
     if (!livebid_users_validate_uuid($user_id)) {
         throw new \GraphQL\Error\UserError('Invalid Live Bid user ID.');
     }
@@ -312,9 +284,6 @@ function livebid_users_validate_graphql_comment(
         throw new \GraphQL\Error\UserError('Invalid Live Bid display name.');
     }
 
-    if (!livebid_users_validate_role($role)) {
-        throw new \GraphQL\Error\UserError('Invalid Live Bid user role.');
-    }
 
     return $comment_args;
 }
@@ -344,14 +313,12 @@ function livebid_users_attach_graphql_comment_author(
 
     $user_id = strtolower(trim((string) ($input['livebidUserId'] ?? '')));
     $display_name = trim((string) ($input['displayName'] ?? ''));
-    $role = strtoupper(trim((string) ($input['role'] ?? '')));
-
+ 
     if (
         !livebid_users_validate_uuid($user_id)
         || $display_name === ''
         || mb_strlen($display_name) > 191
-        || !livebid_users_validate_role($role)
-    ) {
+     ) {
         return;
     }
 
@@ -363,12 +330,11 @@ function livebid_users_attach_graphql_comment_author(
     $result = $wpdb->query(
         $wpdb->prepare(
             "INSERT IGNORE INTO {$table_name}
-                (livebid_user_id, display_name, role, avatar_url, created_at, updated_at)
-             VALUES (%s, %s, %s, NULL, %s, %s)",
+                (livebid_user_id, display_name, avatar_url, created_at, updated_at)
+             VALUES (%s, %s, NULL, %s, %s)",
             $user_id,
             $display_name,
-            $role,
-            $now,
+                 $now,
             $now
         )
     );
