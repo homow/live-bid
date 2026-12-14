@@ -1,5 +1,3 @@
-import { Gavel } from "lucide-react";
-
 import {
   SectionTitle,
   Lead,

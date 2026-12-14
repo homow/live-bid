@@ -40,7 +40,7 @@ export default function ProfileForm({
     mode: "onBlur",
   });
 
-  async function onSubmit(data: UpdateProfileSchemaType) {}
+  async function onSubmit() {}
 
   return (
     <section className="min-w-0 rounded-xl border border-border bg-card p-5 sm:p-7">
