@@ -12,8 +12,9 @@ import type {
 import {Controller} from "@nestjs/common";
 import {WordpressService} from "./services";
 import {PostIdTypeWP} from "@live-bid/services/enums";
-import {MessagePattern, Payload} from "@nestjs/microservices";
+import {EventPattern, MessagePattern, Payload} from "@nestjs/microservices";
 import {WORDPRESS_PATTERNS} from "@live-bid/services/messages";
+import {USERS_EVENTS, UsersEventsPayload} from "@live-bid/services/events";
 
 /**
  * **WordpressController**
@@ -245,5 +246,12 @@ export class WordpressController {
     @Payload() payload: CreateWPCommentRequestService,
   ) {
     return this.wordpressService.createComment(payload);
+  }
+
+  @EventPattern(USERS_EVENTS.USER_UPDATED_WP)
+  updateLiveBidUser(
+    @Payload() payload: UsersEventsPayload['users.updated-wp']
+  ) {
+    return this.wordpressService.updateLiveBidUser(payload);
   }
 }

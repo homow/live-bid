@@ -16,17 +16,26 @@ export interface WordpressResponse<TData> {
   errors?: { message: string }[]
 }
 
+export interface BaseWordpressHttpRequestParams {
+  path: string;
+  action: 'http';
+  method?: 'POST' | 'GET';
+  operation: WordpressHttpOperation;
+}
+
+export interface WordpressHttpRequestParams<TBody extends Record<string, unknown>> extends Omit<BaseWordpressHttpRequestParams, 'action'> {
+  reqBody?: TBody;
+  getHeaders?: string[];
+  extraHeaders?: Record<string, string>;
+}
+
 export type WordpressHandleResponseParams = (
   | {
   action: 'gql';
   query: string;
   variables: object;
   operation: WordpressGqlOperation;
-} | {
-  path: string;
-  action: 'http';
-  operation: WordpressHttpOperation;
-}
+} | BaseWordpressHttpRequestParams
   ) & {
   extraHeaders?: Record<string, string>;
   body?: Record<string, unknown>;

@@ -4,23 +4,26 @@ import {
   GetPostResponseWP,
   GetPostsResponseWP,
   GetPostVariablesWP,
+  GetCommentsRequireWP,
   GetCommentsResponseWP,
   CreateCommentResponseWP,
   GetCategoriesResponseWP,
   GetPostResponseServiceWP,
   GetTagsResponseServiceWP,
+  UpdateLiveBidUserInputWP,
   GetPostsRequestServiceWP,
   CreateCommentVariablesWP,
   GetCommentsRequestService,
   CreateWPCommentRequestService,
   GetCategoriesResponseServiceWP,
-  CreateWPCommentResponseService, GetCommentsRequireWP,
+  CreateWPCommentResponseService, UpdateLivebidUsersResponseWP,
 } from "@live-bid/services/types";
 
 import {Injectable} from "@nestjs/common";
 import {ConfigService} from "@app/core/common/modules";
 import {BaseOrderByEnum} from "@live-bid/contracts/enums";
 import {WordpressApiService} from "./wordpress-api.service";
+import {UsersEventsPayload} from "@live-bid/services/events";
 import {AppException, throwNotFound} from "@live-bid/services/lib";
 import {GET_POST, GET_CATEGORIES, GET_TAGS, CREATE_COMMENT} from "../document";
 
@@ -118,12 +121,11 @@ export class WordpressService {
         'x-wp-total': number | string;
         'x-wp-totalpages': number | string;
       }
-    >(
+    >({
       path,
-      'GetPosts',
-      {},
-      ['x-wp-total', 'x-wp-totalpages']
-    );
+      operation: 'GetPosts',
+      getHeaders: ['x-wp-total', 'x-wp-totalpages']
+    });
 
     return {
       posts: data.body,
@@ -301,12 +303,11 @@ export class WordpressService {
           'x-wp-total': number | string;
           'x-wp-totalpages': number | string;
         }
-      >(
+      >({
         path,
-        'GetComments',
-        {},
-        ['x-wp-total', 'x-wp-totalpages']
-      );
+        operation: 'GetComments',
+        getHeaders: ['x-wp-total', 'x-wp-totalpages'],
+      });
 
     return {
       comments: result.body,
@@ -393,7 +394,24 @@ export class WordpressService {
     }
   }
 
-  updateUser() {
+  async updateLiveBidUser({avatar_url, display_name, livebid_user_id}: UsersEventsPayload['users.updated-wp']) {
+    const path = this.config.wordpress.usersPath;
 
+    const finalData: UpdateLiveBidUserInputWP = {livebid_user_id};
+
+    if (avatar_url) {
+      finalData.avatar_url = avatar_url;
+    }
+
+    if (display_name) {
+      finalData.display_name = display_name;
+    }
+
+    return await this.wordpressApiService.httpRequest<UpdateLivebidUsersResponseWP, never, UpdateLiveBidUserInputWP>({
+      path,
+      method: 'POST',
+      reqBody: finalData,
+      operation: 'UpdateUserData',
+    });
   }
 }

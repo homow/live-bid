@@ -1,8 +1,15 @@
+import type {
+  WordpressResponse,
+  WordpressGqlOperation,
+  WordpressHttpRequestParams,
+  HttpRequestResponseService,
+  WordpressHandleResponseParams,
+} from "@app/core/types/wordpress";
+
 import {PinoLogger} from "nestjs-pino";
 import {Injectable} from "@nestjs/common";
 import {AppException} from "@live-bid/services/lib";
 import {ConfigService} from "@app/core/common/modules";
-import type {HttpRequestResponseService, WordpressGqlOperation, WordpressHandleResponseParams, WordpressHttpOperation, WordpressResponse} from "@app/core/types/wordpress";
 
 /**
  * Provides a centralized client for communicating with the WordPress API.
@@ -98,8 +105,8 @@ export class WordpressApiService {
     try {
       body = await res.json() as T;
       return body;
-    } catch {
-      this.logger.error(`${operation} returned a non-JSON body`);
+    } catch (e) {
+      this.logger.error(`${operation} returned a non-JSON body`, {error: (e as Error)});
       throw new AppException({
         statusCode: 502,
         code: "WORDPRESS_ERROR",
@@ -166,6 +173,7 @@ export class WordpressApiService {
         "X-LiveBid-Secret": this.config.wordpress.secret,
       },
       signal: AbortSignal.timeout(5000),
+      body: params.body ? JSON.stringify(params.body) : JSON.stringify({}),
     };
 
     if (params.action === 'gql') {
@@ -176,7 +184,7 @@ export class WordpressApiService {
       requestInit.body = JSON.stringify({operationName: operation, query, variables});
     } else {
       url = params.path;
-      requestInit.method = 'GET';
+      requestInit.method = params.method;
     }
 
     try {
@@ -288,6 +296,7 @@ export class WordpressApiService {
    *
    * @param path - Relative REST API path appended to the configured HTTP base URL.
    * @param operation - Operation identifier used for logging and error reporting.
+   * @param method
    * @param extraHeaders - Additional HTTP request headers.
    * Defaults to an empty object.
    * @param getHeaders - Names of response headers to extract.
@@ -336,14 +345,17 @@ export class WordpressApiService {
     TData,
     THeader extends Record<string, unknown> = Record<string, never>,
     TBody extends Record<string, unknown> = Record<string, never>
-  >(
-    path: string,
-    operation: WordpressHttpOperation,
-    extraHeaders: Record<string, string> = {},
-    getHeaders: string[] = [],
-    reqBody?: TBody,
+  >({
+      path,
+      operation,
+      reqBody,
+      method = 'GET',
+      getHeaders = [],
+      extraHeaders = {},
+    }: WordpressHttpRequestParams<TBody>
   ): Promise<HttpRequestResponseService<TData, Partial<THeader>>> {
     const res = await this.handleResponse({
+      method,
       operation,
       extraHeaders,
       body: reqBody,
