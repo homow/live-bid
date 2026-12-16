@@ -1,23 +1,22 @@
 "use client";
 
-import { gql } from "@apollo/client";
-import { useMutation } from "@apollo/client/react";
-import { toast } from "sonner";
-
-import type { RegisterUserSchemaType } from "@live-bid/contracts/schemas";
+import {toast} from "sonner";
+import {gql} from "@apollo/client";
+import {useMutation} from "@apollo/client/react";
+import type {RegisterUserSchemaType} from "@live-bid/contracts/schemas";
 
 const REGISTER_MUTATION = gql`
-  mutation Register($input: RegisterUserInput!) {
-    register(input: $input) {
-      id
-      display_name
-      email
+    mutation Register($input: RegisterUserInput!) {
+        register(input: $input) {
+            id
+            display_name
+            email
+        }
     }
-  }
 `;
 
 export const useRegister = (onSuccess: () => void) => {
-  const [registerUser, { loading }] = useMutation(REGISTER_MUTATION);
+  const [registerUser, {loading}] = useMutation(REGISTER_MUTATION);
 
   const register = async (data: RegisterUserSchemaType) => {
     try {

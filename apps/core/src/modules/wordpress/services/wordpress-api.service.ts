@@ -173,7 +173,7 @@ export class WordpressApiService {
         "X-LiveBid-Secret": this.config.wordpress.secret,
       },
       signal: AbortSignal.timeout(5000),
-      body: params.body ? JSON.stringify(params.body) : JSON.stringify({}),
+      body: params.body ? JSON.stringify(params.body) : undefined,
     };
 
     if (params.action === 'gql') {
@@ -348,10 +348,10 @@ export class WordpressApiService {
   >({
       path,
       operation,
-      reqBody,
       method = 'GET',
       getHeaders = [],
       extraHeaders = {},
+      reqBody = undefined,
     }: WordpressHttpRequestParams<TBody>
   ): Promise<HttpRequestResponseService<TData, Partial<THeader>>> {
     const res = await this.handleResponse({

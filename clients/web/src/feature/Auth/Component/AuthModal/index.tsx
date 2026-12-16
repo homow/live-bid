@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import {useState} from "react";
 
 import {
   Dialog,
@@ -22,7 +22,7 @@ type AuthModalProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-const AuthModal = ({ open, onOpenChange }: AuthModalProps) => {
+const AuthModal = ({open, onOpenChange}: AuthModalProps) => {
   const [mode, setMode] = useState<AuthMode>("login");
 
   const handleSuccess = () => {
@@ -88,7 +88,7 @@ const AuthModal = ({ open, onOpenChange }: AuthModalProps) => {
               <DialogDescription>Enter your new password.</DialogDescription>
             </DialogHeader>
 
-            <ResetPassword onSuccess={() => setMode("login")} />
+            <ResetPassword onSuccess={() => setMode("login")}/>
           </>
         )}
       </DialogContent>

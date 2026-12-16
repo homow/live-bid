@@ -132,6 +132,7 @@ export class WordpressService {
       }
     >({
       path,
+      method: 'GET',
       operation: 'GetPosts',
       getHeaders: ['x-wp-total', 'x-wp-totalpages']
     });
@@ -314,6 +315,7 @@ export class WordpressService {
         }
       >({
         path,
+        method: 'GET',
         operation: 'GetComments',
         getHeaders: ['x-wp-total', 'x-wp-totalpages'],
       });
