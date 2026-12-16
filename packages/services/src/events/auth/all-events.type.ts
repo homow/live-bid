@@ -1,4 +1,4 @@
-import {AuthEventPayload} from './auth.event.type';
-import {UsersEventsPayload} from './users.event.type';
+import type {AuthEventPayload} from './auth.event.type';
+import type {UsersEventsPayload} from './users.event.type';
 
 export type AllAuthEventsType = AuthEventPayload & UsersEventsPayload;

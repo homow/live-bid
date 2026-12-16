@@ -8,7 +8,7 @@ import * as drizzleSchemas from "@live-bid/services/database/schema";
 import {ConfigService, ConfigModule} from "@app/core/common/modules";
 import {DrizzleModule, EventBusModule, MailModule} from "@live-bid/services/modules";
 
-//noinspection DuplicatedCode
+// noinspection DuplicatedCode
 @Module({
   imports: [
     // Env Config Module
