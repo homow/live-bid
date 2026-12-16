@@ -221,6 +221,12 @@ export class AuthService {
 
     const dashboardLink: string = this.config.client.dashboardUrl;
 
+    // Publish an event to send notification for user with email
+    this.eventBus.publish(
+      AUTH_EVENTS.USER_LOGGED_IN,
+      {userId: user.id}
+    );
+
     void this.authMail.authNotification(
       "login",
       safeUser.email,

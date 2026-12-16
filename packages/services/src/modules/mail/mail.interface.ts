@@ -1,5 +1,5 @@
 import type {MailerOptions} from "@nestjs-modules/mailer";
-import type {DynamicModule, ForwardReference, InjectionToken, ModuleMetadata, OptionalFactoryDependency, Type} from "@nestjs/common";
+import type {InjectionToken, ModuleMetadata, OptionalFactoryDependency} from "@nestjs/common";
 
 export const MAIL_OPTIONS = Symbol("MAIL_OPTIONS");
 
@@ -10,8 +10,6 @@ export interface MailServiceOptions {
 }
 
 export interface MailModuleAsyncOptions extends Pick<ModuleMetadata, 'imports'> {
-  imports?: (Type | DynamicModule | Promise<DynamicModule> | ForwardReference)[];
-
   inject?: (InjectionToken | OptionalFactoryDependency)[];
 
   useFactory: (

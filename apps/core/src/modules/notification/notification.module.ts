@@ -1,4 +1,9 @@
 import {Module} from "@nestjs/common";
+import {NotificationEventsListener} from './events';
 
-@Module({})
+@Module({
+  controllers: [
+    NotificationEventsListener
+  ]
+})
 export class NotificationModule {}

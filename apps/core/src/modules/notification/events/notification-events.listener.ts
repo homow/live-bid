@@ -4,11 +4,10 @@ import {AUTH_EVENTS, type AuthEventPayload} from "@live-bid/services/events";
 
 @Controller()
 export class NotificationEventsListener {
-
-  @EventPattern(AUTH_EVENTS.USER_REGISTERED)
-  userRegistered(
-    @Payload() payload: AuthEventPayload[typeof AUTH_EVENTS.USER_REGISTERED],
+  @EventPattern(AUTH_EVENTS.USER_LOGGED_IN)
+  onUserLoggedIn(
+    @Payload() payload: AuthEventPayload[typeof AUTH_EVENTS.USER_LOGGED_IN],
   ) {
-    console.log(payload.userId);
+    console.log("Received: ", payload.userId);
   }
 }
