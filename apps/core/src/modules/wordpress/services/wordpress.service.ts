@@ -168,7 +168,11 @@ export class WordpressService {
    * @throws {AppException} 404 — The requested post was not found.
    */
   async getPost(variables: GetPostVariablesWP): Promise<GetPostResponseServiceWP> {
-    const data = await this.wordpressApiService.gqlRequest<GetPostResponseWP['data']>('GetPost', GET_POST, variables);
+    const data = await this.wordpressApiService.gqlRequest<GetPostResponseWP['data'], GetPostVariablesWP>({
+      variables,
+      query: GET_POST,
+      operation: "GetPost",
+    });
 
     const post = data?.post;
     if (!post) throwNotFound('Post', 'slug');
@@ -213,7 +217,10 @@ export class WordpressService {
    * // ]
    */
   async getCategories(): Promise<GetCategoriesResponseServiceWP> {
-    const result = await this.wordpressApiService.gqlRequest<GetCategoriesResponseWP['data']>('GetCategories', GET_CATEGORIES);
+    const result = await this.wordpressApiService.gqlRequest<GetCategoriesResponseWP['data']>({
+      query: GET_CATEGORIES,
+      operation: 'GetCategories',
+    });
 
     if (!result || !result.categories.nodes.length) throw new AppException({
       statusCode: 404,
@@ -259,7 +266,10 @@ export class WordpressService {
    * // ]
    */
   async getTags(): Promise<GetTagsResponseServiceWP> {
-    const result = await this.wordpressApiService.gqlRequest<GetTagsResponseWP['data']>('GetTags', GET_TAGS);
+    const result = await this.wordpressApiService.gqlRequest<GetTagsResponseWP['data']>({
+      query: GET_TAGS,
+      operation: "GetTags",
+    });
 
     if (!result || !result.tags.nodes.length) throw new AppException({
       statusCode: 404,
@@ -391,9 +401,12 @@ export class WordpressService {
 
     try {
       const response =
-        await this.wordpressApiService.gqlRequest<
-          CreateCommentResponseWP['data']
-        >('CreateComment', CREATE_COMMENT, variables, headers);
+        await this.wordpressApiService.gqlRequest<CreateCommentResponseWP['data'], CreateCommentVariablesWP>({
+          variables,
+          extraHeaders: headers,
+          query: CREATE_COMMENT,
+          operation: 'CreateComment',
+        });
 
       return {success: response?.createComment.success};
     } catch {
