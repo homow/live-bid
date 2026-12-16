@@ -16,7 +16,6 @@ export const GET_POST_COMMENTS = gql`
           livebid_user_id
           display_name
           avatar_url
-          role
         }
       }
       pageInfo {

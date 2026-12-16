@@ -2,7 +2,6 @@ export interface WpCommentAuthor {
   livebid_user_id: string;
   display_name: string;
   avatar_url: string | null;
-  role: string;
 }
 
 export interface WpComment {
