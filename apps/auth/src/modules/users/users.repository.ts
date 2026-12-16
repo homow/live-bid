@@ -1,9 +1,9 @@
 import {Injectable} from "@nestjs/common";
+import type {FindOneUserParams} from "./types";
 import {and, asc, desc, eq, SQL} from "drizzle-orm";
 import {AppException} from "@live-bid/services/lib";
 import {DrizzleService} from "@live-bid/services/modules";
 import {type User, user} from "@live-bid/services/database";
-import type {FindOneUserParams} from "@app/auth/types/users";
 import {USER_SAFE_COLUMNS} from "@app/auth/common/constants";
 import {BaseSortByEnum, UserRoleEnum} from "@live-bid/contracts/enums";
 import type {DrizzleTransaction, SafeUser} from "@live-bid/services/types";

@@ -1,5 +1,5 @@
 export interface ChangePasswordRepositoryParams {
-  email?: string;
   id?: string;
+  email?: string;
   password: string;
 }
