@@ -1,10 +1,10 @@
-import type {
+import {
   WordpressResponse,
-  WordpressGqlOperation,
+  WordpressGqlRequestParams,
   WordpressHttpRequestParams,
   HttpRequestResponseService,
   WordpressHandleResponseParams,
-} from "@app/core/types/wordpress";
+} from "../types";
 
 import {PinoLogger} from "nestjs-pino";
 import {Injectable} from "@nestjs/common";
@@ -162,7 +162,7 @@ export class WordpressApiService {
    *   },
    * });
    */
-  private async handleResponse(params: WordpressHandleResponseParams): Promise<Response> {
+  private async handleResponse<TVariables>(params: WordpressHandleResponseParams<TVariables>): Promise<Response> {
     let res: Response;
     let url: string;
 
@@ -253,13 +253,15 @@ export class WordpressApiService {
    *   },
    * );
    */
-  public async gqlRequest<TData>(
-    operation: WordpressGqlOperation,
-    query: string,
-    variables: object = {},
-    extraHeaders: Record<string, string> = {},
+  public async gqlRequest<TData, TVariables = Record<string, unknown>>(
+    {
+      query,
+      operation,
+      variables,
+      extraHeaders = {},
+    }: WordpressGqlRequestParams<TVariables>
   ): Promise<TData> {
-    const res = await this.handleResponse({
+    const res = await this.handleResponse<TVariables>({
       query,
       variables,
       operation,
