@@ -2,7 +2,8 @@ import {
   WordpressResponse,
   WordpressGqlRequestParams,
   WordpressHttpRequestParams,
-  HttpRequestResponseService,
+  WordpressRecordStringUnknown,
+  WordpressHttpRequestResponse,
   WordpressHandleResponseParams,
 } from "../types";
 
@@ -253,7 +254,7 @@ export class WordpressApiService {
    *   },
    * );
    */
-  public async gqlRequest<TData, TVariables = Record<string, unknown>>(
+  public async gqlRequest<TData, TVariables = WordpressRecordStringUnknown>(
     {
       query,
       operation,
@@ -355,7 +356,7 @@ export class WordpressApiService {
       extraHeaders = {},
       reqBody = undefined,
     }: WordpressHttpRequestParams<TBody>
-  ): Promise<HttpRequestResponseService<TData, Partial<THeader>>> {
+  ): Promise<WordpressHttpRequestResponse<TData, Partial<THeader>>> {
     const res = await this.handleResponse({
       method,
       operation,

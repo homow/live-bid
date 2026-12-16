@@ -23,33 +23,33 @@ export interface BaseWordpressHttpRequestParams {
   operation: WordpressHttpOperation;
 }
 
-type RecordStringUnknown = Record<string, unknown>;
+export type WordpressRecordStringUnknown = Record<string, unknown>;
 
-export interface WordpressHttpRequestParams<TBody extends RecordStringUnknown> extends Omit<BaseWordpressHttpRequestParams, 'action'> {
+export interface WordpressHttpRequestParams<TBody extends WordpressRecordStringUnknown> extends Omit<BaseWordpressHttpRequestParams, 'action'> {
   reqBody?: TBody;
   getHeaders?: string[];
-  extraHeaders?: RecordStringUnknown;
+  extraHeaders?: WordpressRecordStringUnknown;
 }
 
-export interface BaseWordpressGqlRequestParams<TVariables = RecordStringUnknown> {
+export interface BaseWordpressGqlRequestParams<TVariables = WordpressRecordStringUnknown> {
   action: 'gql';
   query: string;
   variables?: TVariables;
   operation: WordpressGqlOperation;
 }
 
-export interface WordpressGqlRequestParams<TVariables = RecordStringUnknown> extends Omit<BaseWordpressGqlRequestParams<TVariables>, 'action'> {
-  extraHeaders?: RecordStringUnknown;
+export interface WordpressGqlRequestParams<TVariables = WordpressRecordStringUnknown> extends Omit<BaseWordpressGqlRequestParams<TVariables>, 'action'> {
+  extraHeaders?: WordpressRecordStringUnknown;
 }
 
-export type WordpressHandleResponseParams<TVariables = RecordStringUnknown> = (
+export type WordpressHandleResponseParams<TVariables = WordpressRecordStringUnknown> = (
   BaseWordpressGqlRequestParams<TVariables> | BaseWordpressHttpRequestParams
   ) & {
-  body?: RecordStringUnknown;
-  extraHeaders?: RecordStringUnknown;
+  body?: WordpressRecordStringUnknown;
+  extraHeaders?: WordpressRecordStringUnknown;
 };
 
-export interface HttpRequestResponseService<TData, THeader extends RecordStringUnknown> {
+export interface WordpressHttpRequestResponse<TData, THeader extends WordpressRecordStringUnknown> {
   body: TData;
   headers: Partial<THeader>;
 }
