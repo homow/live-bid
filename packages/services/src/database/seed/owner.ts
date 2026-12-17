@@ -4,7 +4,7 @@ import * as dotenv from "dotenv";
 dotenv.config();
 
 import {hashSecret} from "../../lib";
-import {user, wallet} from "../schema";
+import {user, wallet} from "../schemas";
 import {seedDb, seedPool} from './seed-client';
 import * as readline from "node:readline/promises";
 import {UserRoleEnum} from "@live-bid/contracts/enums";

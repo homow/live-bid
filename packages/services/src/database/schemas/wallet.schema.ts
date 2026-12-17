@@ -1,6 +1,8 @@
 import {sql} from "drizzle-orm";
 import {user} from "./user.schema";
 import {baseDrizzleTable} from "./common";
+import {relations} from "drizzle-orm/relations";
+import {walletTransaction} from "./wallet-transaction.schema";
 import {bigint, check, pgTable, uuid} from "drizzle-orm/pg-core";
 
 export const wallet = pgTable('wallets', {
@@ -27,3 +29,12 @@ export const wallet = pgTable('wallets', {
 ]);
 
 export type Wallet = typeof wallet.$inferSelect;
+
+// noinspection JSUnusedGlobalSymbols
+export const walletRelations = relations(wallet, ({one, many}) => ({
+  user: one(user, {
+    fields: [wallet.user_id],
+    references: [user.id],
+  }),
+  transactions: many(walletTransaction)
+}));

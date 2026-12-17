@@ -4,8 +4,8 @@ import {LoggerModule} from "nestjs-pino";
 import {CacheModule} from "@live-bid/services/cache";
 import {NodeEnvEnum} from "@live-bid/contracts/enums";
 import {createLoggerConfig} from "@live-bid/services/lib";
-import * as drizzleSchemas from "@live-bid/services/database/schema";
 import {ConfigModule, ConfigService} from "@app/auth/common/modules";
+import * as drizzleSchemas from "@live-bid/services/database/schemas";
 import {DrizzleModule, EventBusModule, MailModule} from "@live-bid/services/modules";
 
 // noinspection DuplicatedCode

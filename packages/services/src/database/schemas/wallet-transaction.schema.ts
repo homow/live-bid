@@ -1,6 +1,7 @@
 import {sql} from "drizzle-orm";
 import {wallet} from "./wallet.schema";
 import {baseDrizzleTable} from "./common";
+import {relations} from "drizzle-orm/relations";
 import {WalletTransactionTypeEnum} from "@live-bid/contracts/enums";
 import {bigint, check, index, pgEnum, pgTable, unique, uuid, varchar} from "drizzle-orm/pg-core";
 
@@ -31,3 +32,11 @@ export const walletTransaction = pgTable('wallet_transactions', {
 ]);
 
 export type WalletTransaction = typeof walletTransaction.$inferSelect;
+
+// noinspection JSUnusedGlobalSymbols
+export const walletTransactionRelations = relations(walletTransaction, ({one}) => ({
+  wallet: one(wallet, {
+    fields: [walletTransaction.wallet_id],
+    references: [wallet.id]
+  }),
+}));

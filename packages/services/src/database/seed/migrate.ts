@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import {Pool} from "pg";
 import path from "node:path";
-import * as schema from '../schema';
+import * as schema from '../schemas';
 import {drizzle} from "drizzle-orm/node-postgres";
 import {migrate} from "drizzle-orm/node-postgres/migrator";
 

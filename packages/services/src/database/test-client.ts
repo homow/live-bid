@@ -1,5 +1,5 @@
 import {Pool} from "pg";
-import * as schema from "./schema";
+import * as schema from "./schemas";
 import {drizzle} from "drizzle-orm/node-postgres";
 import {ONE_MINUTE_MS, ONE_SECOND_MS} from "../lib";
 

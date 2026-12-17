@@ -1,4 +1,4 @@
-import * as schema from "./schema";
+import * as schema from "./schemas";
 import {PgTable} from "drizzle-orm/pg-core";
 
 export type TablesName = {

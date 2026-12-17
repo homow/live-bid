@@ -1,5 +1,8 @@
 import {sql} from "drizzle-orm";
+import {wallet} from './wallet.schema';
 import {baseDrizzleTable} from "./common";
+import {relations} from "drizzle-orm/relations";
+import {refreshToken} from "./refresh-token.schema";
 import {UserRoleEnum} from "@live-bid/contracts/enums";
 import {boolean, index, pgEnum, pgTable, varchar} from "drizzle-orm/pg-core";
 
@@ -41,3 +44,9 @@ export const user = pgTable(
 );
 
 export type User = typeof user.$inferSelect;
+
+// noinspection JSUnusedGlobalSymbols
+export const userRelations = relations(user, ({many, one}) => ({
+  wallet: one(wallet),
+  refreshTokens: many(refreshToken),
+}));

@@ -1,5 +1,5 @@
 import {Pool} from "pg";
-import * as schema from "../schema";
+import * as schema from "../schemas";
 import {drizzle} from "drizzle-orm/node-postgres";
 
 const seedPool = new Pool({
