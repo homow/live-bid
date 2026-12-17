@@ -415,7 +415,7 @@ Request و Response Typeهای مشترک بین سرویس‌ها نیز در �
 |--------------------------|------------------------------------------------------------------------|
 | Zod Schema (Validation)  | `packages/contracts/src/schemas/<domain>/<action>.schema.ts`           |
 | Enum (Shared Values)     | `packages/contracts/src/enums/<name>.enum.ts`                          |
-| DB Table (Drizzle)       | `packages/services/src/database/schema/<table>.schema.ts`              |
+| DB Table (Drizzle)       | `packages/services/src/database/schemas`              |
 | Message Pattern          | `packages/services/src/messages/<service>.messages.ts`                 |
 | Request / Response Types | `packages/services/src/types/services-request/` و `services-response/` |
 | Resolver (Gateway)       | `apps/gateway/src/graphql/resolvers/<domain>/`                         |
@@ -496,7 +496,7 @@ export const user = pgTable("users", {
 برای اضافه کردن یک قابلیت جدید، مراحل زیر را دنبال کنید:
 
 1. **Contract:** تعریف Zod Schema و Enumهای موردنیاز در `packages/contracts`
-2. **Database:** تعریف جدول Drizzle در `packages/services/src/database/schema/`
+2. **Database:** تعریف جدول Drizzle در `packages/services/src/database/schemas`
 3. **Migration:** اجرای دستورات `npm run db:generate` و `npm run db:migrate-dev`
 4. **Message Pattern:** تعریف الگوی ارتباطی در `packages/services/src/messages/`
 5. **Types:** تعریف Request و Response Typeها در `packages/services/src/types/`

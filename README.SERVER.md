@@ -401,7 +401,7 @@ setup for each supported development mode.
 | Add or update a GraphQL resolver       | `apps/gateway/src/graphql/resolvers/`                    |
 | Add a backend domain module            | `apps/auth/src/modules/` or `apps/core/src/modules/`     |
 | Add a shared enum or validation schema | `packages/contracts/src/`                                |
-| Add or update a database table schema  | `packages/services/src/database/schema/`                 |
+| Add or update a database table schema  | `packages/services/src/database/schemas`                 |
 | Add a migration                        | Root `migrations/`, using the project's Drizzle workflow |
 | Add an inter-service message pattern   | `packages/services/src/messages/`                        |
 | Add a shared backend module or utility | `packages/services/src/`                                 |

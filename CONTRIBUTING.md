@@ -224,7 +224,7 @@ npm run dev
 |-----------------------------|-----------------------------------------------------------------------|
 | Validation schemas (shared) | `packages/contracts/src/schemas/`                                     |
 | Enums (shared)              | `packages/contracts/src/enums/`                                       |
-| Database tables             | `packages/services/src/database/schema/`                              |
+| Database tables             | `packages/services/src/database/schemas`                              |
 | Message patterns            | `packages/services/src/messages/`                                     |
 | Service names & token names | `packages/services/src/names/`                                        |
 | Request/response types      | `packages/services/src/types/`                                        |
@@ -288,7 +288,7 @@ cd clients/web && npx playwright test
 
 If you add or change a table:
 
-1. Edit the schema in `packages/services/src/database/schema/`
+1. Edit the schema in `packages/services/src/database/schemas`
 2. Generate a migration: `npm run db:generate`
 3. Inspect the generated `.sql` in `migrations/` — **never blindly accept it**
 4. Apply locally: `npm run db:migrate-dev`

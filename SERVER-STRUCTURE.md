@@ -185,7 +185,7 @@ infra/
 └── docker-compose.yaml     → postgres:16 + redis:7 (dev only)
 ```
 
-Migrations are generated from `packages/services/src/database/schema/` — **never handwritten**.
+Migrations are generated from `packages/services/src/database/schemas` — **never handwritten**.
 
 ---
 
@@ -217,7 +217,7 @@ sequenceDiagram
 | You're adding…                   | Where it goes                                                                            |
 |----------------------------------|------------------------------------------------------------------------------------------|
 | A new **GraphQL mutation/query** | `apps/gateway/src/graphql/resolvers/<domain>/`                                           |
-| A new **DB table**               | `packages/services/src/database/schema/` → `npm run db:sync`                             |
+| A new **DB table**               | `packages/services/src/database/schemas` → `npm run db:sync`                             |
 | A new **Zod schema** (shared)    | `packages/contracts/src/schemas/<domain>/`                                               |
 | A new **message pattern**        | `packages/services/src/messages/<service>.messages.ts`                                   |
 | A new **request/response type**  | `packages/services/src/types/services-{request,response}/`                               |

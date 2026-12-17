@@ -386,7 +386,7 @@ A quick reference for where to place code when implementing new features. Follow
 |---|---|
 | **Zod schema** (validation) | `packages/contracts/src/schemas/<domain>/<action>.schema.ts` |
 | **Enum** (shared values) | `packages/contracts/src/enums/<name>.enum.ts` |
-| **DB table** (Drizzle) | `packages/services/src/database/schema/<table>.schema.ts` |
+| **DB table** (Drizzle) | `packages/services/src/database/schemas` |
 | **Message pattern** | `packages/services/src/messages/<service>.messages.ts` |
 | **Request/Response types** | `packages/services/src/types/services-request/` and `services-response/` |
 | **Resolver** (Gateway) | `apps/gateway/src/graphql/resolvers/<domain>/` |
@@ -460,7 +460,7 @@ export const user = pgTable("users", {
 ### Setup Checklist for a New Feature
 
 1. **Contract** — Define the Zod schema and enum in `packages/contracts/`.
-2. **DB** — Define the Drizzle table in `packages/services/src/database/schema/`.
+2. **DB** — Define the Drizzle table in `packages/services/src/database/schemas`.
 3. **Migration** — Run `npm run db:generate` and `npm run db:migrate-dev`.
 4. **Message pattern** — Add the message pattern to `packages/services/src/messages/`.
 5. **Types** — Define request and response types in `packages/services/src/types/`.
