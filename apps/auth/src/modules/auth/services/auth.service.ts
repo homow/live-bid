@@ -195,15 +195,14 @@ export class AuthService {
       userData.remember
     );
 
-    const {hashedRefreshToken, refreshToken, accessToken, expires_in} = tokens;
+    const {hashedRefreshToken, refreshToken, accessToken, expires_at} = tokens;
 
     // Create a session in db
     await this.authRepository.insertRefreshToken(
       {
-        expires_in,
+        expires_at,
         user_id: user.id,
         client_info: clientInfo,
-        replace_by_token_id: null,
         token_hash: hashedRefreshToken,
         remember_me: userData.remember,
       }
@@ -316,7 +315,7 @@ export class AuthService {
       };
     }
 
-    if (tokenRecord.refreshRecord.expires_in.getTime() <= Date.now()) {
+    if (tokenRecord.refreshRecord.expires_at.getTime() <= Date.now()) {
       throw new AppException({
         statusCode: 401,
         code: 'REFRESH_TOKEN_EXPIRE',
@@ -380,17 +379,16 @@ export class AuthService {
             remember_me
           );
 
-          const {hashedRefreshToken, refreshToken, accessToken, expires_in} = tokens;
+          const {hashedRefreshToken, refreshToken, accessToken, expires_at} = tokens;
 
           // Rotate token(revoke old token and insert new token in db)
           await this.authRepository.rotateToken(
             refreshPayload.refreshRecord.id,
             {
-              expires_in,
+              expires_at,
               client_info,
               remember_me,
               user_id: user.id,
-              replace_by_token_id: null,
               token_hash: hashedRefreshToken,
             },
             tx

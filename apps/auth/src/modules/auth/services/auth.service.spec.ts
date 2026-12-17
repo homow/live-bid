@@ -53,7 +53,7 @@ const TOKENS = {
   accessToken: "access.jwt.token",
   refreshToken: "user-id:raw-refresh-token",
   hashedRefreshToken: "sha256-of-the-refresh-token",
-  expires_in: new Date("2026-12-01T00:00:00Z"),
+  expires_at: new Date("2026-12-01T00:00:00Z"),
 };
 
 // Two different objects so we can tell which cookie options ended up where
@@ -69,7 +69,7 @@ const refreshRecord = (overrides: Record<string, unknown> = {}) => ({
   user_id: safeUser.id,
   token_hash: "hash-1",
   is_revoked: false,
-  expires_in: inOneHour(),
+  expires_at: inOneHour(),
   created_at: new Date("2026-01-01T00:00:00Z"),
   updated_at: new Date("2026-01-01T00:00:00Z"),
   remember_me: false,
@@ -286,7 +286,7 @@ describe("AuthService", () => {
       await service.login(input, clientInfo);
 
       expect(mocks.authRepository.insertRefreshToken).toHaveBeenCalledWith({
-        expires_in: TOKENS.expires_in,
+        expires_at: TOKENS.expires_at,
         user_id: safeUser.id,
         client_info: clientInfo,
         replace_by_token_id: null,
@@ -404,10 +404,10 @@ describe("AuthService", () => {
         });
       });
 
-      // Fails until validateRefresh looks at `expires_in`, see the notes
+      // Fails until validateRefresh looks at `expires_at`, see the notes
       it("rejects a token whose expiry date has passed", async () => {
         const expired = new Date(Date.now() - 1000);
-        mocks.authRepository.findRefreshRecord.mockResolvedValue([refreshRecord({expires_in: expired})]);
+        mocks.authRepository.findRefreshRecord.mockResolvedValue([refreshRecord({expires_at: expired})]);
 
         const error = await appErrorOf(service.validateRefresh(guard));
 
@@ -426,7 +426,7 @@ describe("AuthService", () => {
       it("loads token and user together, and returns them separated", async () => {
         const result = await service.validateRefresh(guard);
 
-        expect(result).toEqual({user: safeUser, refreshRecord: refreshRecord({expires_in: expect.any(Date)})});
+        expect(result).toEqual({user: safeUser, refreshRecord: refreshRecord({expires_at: expect.any(Date)})});
         expect(result.refreshRecord).not.toHaveProperty("user");
         expect(mocks.authRepository.findRefreshRecord).not.toHaveBeenCalled();
       });
@@ -513,7 +513,7 @@ describe("AuthService", () => {
       expect(mocks.authRepository.rotateToken).toHaveBeenCalledWith(
         "rt-1",
         {
-          expires_in: TOKENS.expires_in,
+          expires_at: TOKENS.expires_at,
           client_info: clientInfo,
           remember_me: false,
           user_id: safeUser.id,

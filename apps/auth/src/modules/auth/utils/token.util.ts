@@ -126,14 +126,14 @@ export class TokenUtil {
 
     const accessToken: string = this.generateAccessToken(payload);
 
-    const expires_in: Date = new Date(
+    const expires_at: Date = new Date(
       Date.now() + this.getRefreshDate(remember)
     );
 
     const hashedRefreshToken: string = hashSecretToken(refreshToken);
 
     return {
-      expires_in,
+      expires_at,
       accessToken,
       refreshToken,
       hashedRefreshToken,

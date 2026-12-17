@@ -5,7 +5,7 @@ export const REFRESH_TOKEN_PUBLIC_COLUMNS = {
   user_id: refreshToken.user_id,
   token_hash: refreshToken.token_hash,
   is_revoked: refreshToken.is_revoked,
-  expires_in: refreshToken.expires_in,
+  expires_at: refreshToken.expires_at,
   created_at: refreshToken.created_at,
   updated_at: refreshToken.updated_at,
   remember_me: refreshToken.remember_me,

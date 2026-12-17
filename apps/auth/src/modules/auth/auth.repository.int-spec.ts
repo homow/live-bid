@@ -44,7 +44,7 @@ describe("AuthRepository (real Postgres)", () => {
       .values({
         user_id: userId,
         token_hash: randomHash(),
-        expires_in: inOneHour(),
+        expires_at: inOneHour(),
         client_info: clientInfo,
         ...overrides,
       })
@@ -63,7 +63,7 @@ describe("AuthRepository (real Postgres)", () => {
   const newSession = (userId: string) => ({
     user_id: userId,
     token_hash: randomHash(),
-    expires_in: inOneHour(),
+    expires_at: inOneHour(),
     client_info: clientInfo,
     remember_me: false,
     replace_by_token_id: null,

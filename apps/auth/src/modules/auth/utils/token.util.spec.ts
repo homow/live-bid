@@ -206,8 +206,8 @@ describe("TokenUtil", () => {
       const {util} = setup();
       const now = Date.now();
 
-      expect(util.getAccessAndRefreshTokens(payload, false).expires_in.getTime()).toBe(now + TWELVE_HOURS_MS);
-      expect(util.getAccessAndRefreshTokens(payload, true).expires_in.getTime()).toBe(now + SEVEN_DAYS_MS);
+      expect(util.getAccessAndRefreshTokens(payload, false).expires_at.getTime()).toBe(now + TWELVE_HOURS_MS);
+      expect(util.getAccessAndRefreshTokens(payload, true).expires_at.getTime()).toBe(now + SEVEN_DAYS_MS);
     });
 
     it("returns an access token that verifies", () => {
