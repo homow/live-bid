@@ -9,8 +9,6 @@ export const DRIZZLE_OPTIONS = Symbol('DRIZZLE_OPTIONS');
 export type DrizzleSchema = typeof schemas;
 export type DrizzleDatabase = NodePgDatabase<DrizzleSchema>;
 
-type DatabaseQuery = DrizzleDatabase["query"]['refreshToken'];
-
 export interface DrizzleModuleOptions {
   connectionString: string;
   applicationName: string;
