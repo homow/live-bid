@@ -3,7 +3,7 @@ import {drizzle} from 'drizzle-orm/node-postgres';
 import {DrizzleService} from "./drizzle.service";
 import {ONE_MINUTE_MS, ONE_SECOND_MS} from "../../lib";
 import {DynamicModule, Global, Module} from "@nestjs/common";
-import {DRIZZLE_DB, DRIZZLE_OPTIONS, DRIZZLE_POOL, DrizzleModuleAsyncOptions, DrizzleModuleOptions} from './tokens';
+import {DRIZZLE_DB, DRIZZLE_OPTIONS, DRIZZLE_POOL, DrizzleModuleAsyncOptions, DrizzleModuleOptions, type DrizzleSchema} from './tokens';
 
 @Global()
 @Module({})
@@ -43,7 +43,7 @@ export class DrizzleModule {
         {
           provide: DRIZZLE_DB,
           inject: [DRIZZLE_OPTIONS, DRIZZLE_POOL],
-          useFactory: (options: DrizzleModuleOptions, pool: Pool) => drizzle(pool, {
+          useFactory: (options: DrizzleModuleOptions, pool: Pool) => drizzle<DrizzleSchema>(pool, {
             schema: options.schemas,
           }),
         },

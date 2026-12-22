@@ -1,7 +1,6 @@
 import {Pool} from "pg";
 import {PinoLogger} from "nestjs-pino";
-import {DRIZZLE_DB, DRIZZLE_POOL} from "./tokens";
-import type {drizzle} from "drizzle-orm/node-postgres";
+import {DRIZZLE_DB, DRIZZLE_POOL, type DrizzleDatabase} from "./tokens";
 import {Inject, Injectable, OnModuleInit, OnModuleDestroy} from "@nestjs/common";
 
 @Injectable()
@@ -9,7 +8,7 @@ export class DrizzleService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly logger: PinoLogger,
     @Inject(DRIZZLE_POOL) private readonly pool: Pool,
-    @Inject(DRIZZLE_DB) private readonly database: ReturnType<typeof drizzle>,
+    @Inject(DRIZZLE_DB) private readonly database: DrizzleDatabase,
   ) {
     this.logger.setContext(DrizzleService.name);
   }
