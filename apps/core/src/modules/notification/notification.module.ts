@@ -1,15 +1,14 @@
 import {Module} from "@nestjs/common";
-import * as Handlers from './handlers';
-import * as EventsListeners from './events';
+import * as Channels from './channels';
+import * as Listeners from './listeners';
 import {NotificationService} from "./notification.service";
 
 @Module({
   controllers: [
-    // Events Listeners
-    EventsListeners.AuthEventsListener,
+    // Events listeners in services
+    Listeners.AuthListener,
 
-    // Handlers
-    Handlers.AuthHandlers,
+    Channels.EmailChannel
   ],
   providers: [
     NotificationService
