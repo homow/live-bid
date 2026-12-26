@@ -3,7 +3,7 @@ import {EventPattern, Payload} from "@nestjs/microservices";
 import {AUTH_EVENTS, type AuthEventPayload} from "@live-bid/services/events";
 
 @Controller()
-export class NotificationEventsListener {
+export class AuthEventsListener {
   @EventPattern(AUTH_EVENTS.USER_LOGGED_IN)
   onUserLoggedIn(
     @Payload() payload: AuthEventPayload[typeof AUTH_EVENTS.USER_LOGGED_IN],

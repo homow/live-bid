@@ -1,1 +1,1 @@
-export * from './notification-events.listener';
+export * from './auth-events.listener';
