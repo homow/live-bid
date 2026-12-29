@@ -83,7 +83,7 @@ import {DrizzleModule, EventBusModule, MailModule} from "@live-bid/services/modu
     // App Modules
     Modules.WalletsModule,
     Modules.WordpressModule,
-    Modules.NotificationModule,
+    Modules.NotificationsModule,
   ],
 })
 export class AppModule {}
