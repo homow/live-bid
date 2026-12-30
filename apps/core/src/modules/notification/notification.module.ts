@@ -1,7 +1,7 @@
 import {Module} from "@nestjs/common";
 import * as Channels from './channels';
 import * as Listeners from './listeners';
-import {NotificationsService} from "./notification.service";
+import {NotificationService} from "./notification.service";
 
 @Module({
   controllers: [
@@ -12,7 +12,7 @@ import {NotificationsService} from "./notification.service";
     Channels.EmailChannel
   ],
   providers: [
-    NotificationsService
+    NotificationService
   ]
 })
-export class NotificationsModule {}
+export class NotificationModule {}

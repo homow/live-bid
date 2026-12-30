@@ -1,3 +1,3 @@
-import {AllAuthEventsType} from './auth';
+import type {AllAuthEventsType} from './auth';
 
 export type AppEventsType = AllAuthEventsType;
