@@ -1,5 +1,5 @@
 import {USERS_EVENTS} from './users.event';
-import type {UserIdPayload} from "./common.type";
+import type {UserIdPayload} from "./payloads";
 import type {LiveBidCommentAuthor} from "../../types";
 
 export interface UsersEventsPayload {
