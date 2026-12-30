@@ -114,7 +114,7 @@ export class AuthService {
       // Send an event for create wallet
       this.eventBus.publish(
         AUTH_EVENTS.USER_REGISTERED,
-        {userId: user.id}
+        {clientInfo, userEmail: user.id, userId: user.id},
       );
 
       // Send notif for user
