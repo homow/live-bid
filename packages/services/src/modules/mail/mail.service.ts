@@ -6,7 +6,7 @@ import {MAIL_OPTIONS, type MailServiceOptions} from "./mail.interface";
 export interface PayloadEventEmail {
   html: string;
   text?: string;
-  email: string;
+  to: string;
   force?: boolean;
   subject?: string;
 }
@@ -27,7 +27,7 @@ export class MailService {
 
     try {
       return await this.mailer.sendMail({
-        to: payload.email,
+        to: payload.to,
         html: payload.html,
         text: payload.text,
         from: this.options.defaultFrom,
@@ -36,7 +36,7 @@ export class MailService {
       });
     } catch (err) {
       this.logger.error(
-        {err, email: payload.email, subject: payload.subject},
+        {err, email: payload.to, subject: payload.subject},
         "Failed to send email",
       );
     }

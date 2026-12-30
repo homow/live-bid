@@ -50,7 +50,7 @@ export class AuthMailService {
     const isRegister = type === "register";
 
     return this.mail.send({
-      email,
+      to: email,
       force: false,
       subject: isRegister ? `Register Successfully - ${this.config.client.name}` : `Login Successfully - ${this.config.client.name}`,
       html: buildEmailHtml({
@@ -85,7 +85,7 @@ export class AuthMailService {
     action: 'reset' | 'change' = 'change'
   ) {
     return this.mail.send({
-      email,
+      to: email,
       force: false,
       subject: `Your password successfully ${action} - ${this.config.client.name}`,
       html: buildEmailHtml({
@@ -118,7 +118,7 @@ export class AuthMailService {
     expireMinutes: number = 15,
   ) {
     return this.mail.send({
-      email,
+      to: email,
       force: true,
       subject: `Reset Your Password - ${this.config.client.name}`,
       html: buildEmailHtml({
